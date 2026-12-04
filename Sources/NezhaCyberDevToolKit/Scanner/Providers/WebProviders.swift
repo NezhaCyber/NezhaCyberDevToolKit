@@ -82,7 +82,7 @@ struct RubyPHPScanner: ScanProvider {
     func scan(_ context: ScanContext) -> ScanBatch {
         let home = context.home
         var candidates: [TargetCandidate] = [
-            TargetCandidate(path: home.appendingPathComponent(".gem").path, title: "Ruby gem cache", ecosystem: .ruby, tier: .safe),
+            TargetCandidate(path: home.appendingPathComponent(".gem").path, title: "Ruby gem home", ecosystem: .ruby, tier: .rebuild),
             TargetCandidate(path: home.appendingPathComponent(".bundle/cache").path, title: "Bundler cache", ecosystem: .ruby, tier: .safe),
             TargetCandidate(path: home.appendingPathComponent("Library/Caches/composer").path, title: "Composer cache", ecosystem: .php, tier: .safe),
             TargetCandidate(path: home.appendingPathComponent(".composer/cache").path, title: "Composer cache (legacy)", ecosystem: .php, tier: .safe)

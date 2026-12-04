@@ -122,6 +122,14 @@ final class AppModel: ObservableObject {
         }
         scanning = true
         scanQueued = false
+        withAnimation(.easeInOut(duration: 0.2)) {
+            targets.removeAll()
+            apks.removeAll()
+        }
+        busyTargets.removeAll()
+        confirmingTargetID = nil
+        apkListExpanded = false
+        apkConfirming = false
         let home = paths.home
         let workspaceRoots = config.resolvedWorkspaceRoots(home: home)
         let exclusions = config.resolvedExclusions(home: home)
