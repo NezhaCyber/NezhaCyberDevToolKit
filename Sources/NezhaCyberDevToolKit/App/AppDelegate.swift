@@ -7,8 +7,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBar: MenuBarController?
     private var settingsWindow: NSWindowController?
     private var expandedWindow: NSWindowController?
+    private var activityWindow: NSWindowController?
     private var settingsObserver: WindowCloseObserver?
     private var expandedObserver: WindowCloseObserver?
+    private var activityObserver: WindowCloseObserver?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -20,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         model.openSettingsAction = { [weak self] in self?.showSettings() }
         model.openExpandedAction = { [weak self] in self?.showExpanded() }
+        model.openActivityAction = { [weak self] in self?.showActivity() }
 
         installMainMenu()
         menuBar.install()
@@ -116,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         let observer = WindowCloseObserver { [weak self] in
+            self?.model?.endMonitoring()
             self?.expandedWindow = nil
             self?.expandedObserver = nil
             self?.restoreActivationPolicy()
@@ -128,6 +132,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        model?.beginMonitoring()
+        controller.showWindow(nil)
+        window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { window.makeFirstResponder(nil) }
+    }
+
+    private func showActivity() {
+        menuBar?.closePopover()
+        if let window = activityWindow?.window {
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        let view = SystemActivityView(model: model!)
+        let hosting = NSHostingController(rootView: view)
+        let window = makeWindow(
+            title: model!.t(.systemActivity),
+            size: NSSize(width: 780, height: 680),
+            content: hosting,
+            minSize: NSSize(width: 680, height: 560)
+        )
+
+        let observer = WindowCloseObserver { [weak self] in
+            self?.model?.endMonitoring()
+            self?.activityWindow = nil
+            self?.activityObserver = nil
+            self?.restoreActivationPolicy()
+        }
+        window.delegate = observer
+        activityObserver = observer
+
+        let controller = NSWindowController(window: window)
+        activityWindow = controller
+
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        model?.beginMonitoring()
         controller.showWindow(nil)
         window.makeKeyAndOrderFront(nil)
         DispatchQueue.main.async { window.makeFirstResponder(nil) }
@@ -158,7 +201,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func restoreActivationPolicy() {
-        if settingsWindow == nil && expandedWindow == nil {
+        if settingsWindow == nil && expandedWindow == nil && activityWindow == nil {
             NSApp.setActivationPolicy(.accessory)
         }
     }

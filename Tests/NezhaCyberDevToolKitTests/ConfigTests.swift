@@ -12,13 +12,15 @@ final class ConfigTests: NezhaTestCase {
         language: .chinese,
         rescanOnOpen: false,
         pinPopover: true,
-        showSizeInMenuBar: false
+        showSizeInMenuBar: false,
+        monitorInterval: .thirtyMinutes
     )
 
     func testTOMLRoundTrip() {
         let text = TOML.encodeConfig(sample)
         XCTAssertEqual(TOML.decodeConfig(text), sample)
         XCTAssertTrue(text.contains("deletion_method = \"permanent\""))
+        XCTAssertTrue(text.contains("monitor_interval = \"thirtyMinutes\""))
     }
 
     func testInvalidValuesFallBackToDefaults() throws {

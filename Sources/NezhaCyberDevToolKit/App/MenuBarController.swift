@@ -65,6 +65,14 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         popover.performClose(nil)
     }
 
+    func popoverWillShow(_ notification: Notification) {
+        model.beginMonitoring()
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        model.endMonitoring()
+    }
+
     private func applyTitle(_ title: String, showSize: Bool) {
         guard let button = statusItem.button else { return }
         button.title = showSize ? " \(title)" : ""
@@ -102,6 +110,10 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         rescan.target = self
         menu.addItem(rescan)
 
+        let activity = NSMenuItem(title: model.t(.systemActivity), action: #selector(triggerActivity), keyEquivalent: "")
+        activity.target = self
+        menu.addItem(activity)
+
         let settings = NSMenuItem(title: model.t(.settings), action: #selector(triggerSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
@@ -127,6 +139,11 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
     @objc private func triggerRescan() {
         model.rescan()
+    }
+
+    @objc private func triggerActivity() {
+        closePopover()
+        model.openActivity()
     }
 
     @objc private func triggerSettings() {

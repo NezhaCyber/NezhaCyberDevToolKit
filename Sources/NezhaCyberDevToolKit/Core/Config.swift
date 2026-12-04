@@ -10,6 +10,7 @@ struct AppConfig: Codable, Equatable, Sendable {
     var rescanOnOpen: Bool
     var pinPopover: Bool
     var showSizeInMenuBar: Bool
+    var monitorInterval: MonitorInterval
 
     static let defaults = AppConfig(
         workspaceRoots: ["~/Projects", "~/Developer", "~/Code", "~/Desktop"],
@@ -20,7 +21,8 @@ struct AppConfig: Codable, Equatable, Sendable {
         language: .system,
         rescanOnOpen: true,
         pinPopover: false,
-        showSizeInMenuBar: true
+        showSizeInMenuBar: true,
+        monitorInterval: .realtime
     )
 
     func resolvedWorkspaceRoots(home: URL) -> [URL] {
@@ -79,6 +81,7 @@ enum TOML {
         lines.append("rescan_on_open = \(config.rescanOnOpen)")
         lines.append("pin_popover = \(config.pinPopover)")
         lines.append("show_size_in_menu_bar = \(config.showSizeInMenuBar)")
+        lines.append("monitor_interval = \"\(config.monitorInterval.rawValue)\"")
         lines.append("")
         return lines.joined(separator: "\n")
     }
@@ -120,6 +123,10 @@ enum TOML {
         }
         if let raw = values["show_size_in_menu_bar"], let flag = decodeBool(raw) {
             config.showSizeInMenuBar = flag
+        }
+        if let raw = values["monitor_interval"],
+           let interval = MonitorInterval(rawValue: unquote(raw)) {
+            config.monitorInterval = interval
         }
         return config
     }

@@ -12,6 +12,7 @@ struct SettingsView: View {
                 exclusionsCard
                 behaviorCard
                 languageCard
+                monitorCard
                 auditCard
                 aboutCard
             }
@@ -150,6 +151,22 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+        }
+    }
+
+    private var monitorCard: some View {
+        SettingsCard(title: model.t(.monitorInterval), subtitle: model.t(.monitorIntervalHint)) {
+            Picker("", selection: model.binding(\.monitorInterval)) {
+                ForEach(MonitorInterval.allCases) { interval in
+                    Text(model.t(interval.labelKey)).tag(interval)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Text(model.t(.activityHint))
+                .font(Typography.caption(9.5))
+                .foregroundColor(Palette.tertiary)
         }
     }
 

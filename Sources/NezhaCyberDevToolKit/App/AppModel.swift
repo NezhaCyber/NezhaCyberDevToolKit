@@ -18,6 +18,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var sweeping = false
     @Published private(set) var toast: ToastMessage?
     @Published private(set) var menuBarTitle = "—"
+    @Published private(set) var systemSnapshot: SystemSnapshot?
+    @Published private(set) var systemHistory: [SystemHistoryPoint] = []
+    @Published private(set) var isRefreshingSystem = false
 
     @Published var filter: FilterGroup = .all
     @Published var searchText = ""
@@ -27,6 +30,7 @@ final class AppModel: ObservableObject {
 
     var openSettingsAction: (() -> Void)?
     var openExpandedAction: (() -> Void)?
+    var openActivityAction: (() -> Void)?
 
     private let configStore: ConfigStore
     private var scanTask: Task<Void, Never>?
@@ -34,6 +38,9 @@ final class AppModel: ObservableObject {
     private var toastTask: Task<Void, Never>?
     private var scanQueued = false
     private var cleanEngine: CleanEngine?
+    private let systemSampler = SystemSampler()
+    private var monitorTask: Task<Void, Never>?
+    private var monitorConsumers = 0
 
     init(paths: AppPaths = .live) {
         let store = ConfigStore(paths: paths)
@@ -47,6 +54,7 @@ final class AppModel: ObservableObject {
         scanTask?.cancel()
         processTask?.cancel()
         toastTask?.cancel()
+        monitorTask?.cancel()
     }
 
     // MARK: - Derived state
@@ -413,6 +421,9 @@ final class AppModel: ObservableObject {
             cleanEngine = nil
             rescan()
         }
+        if updated.monitorInterval != previous.monitorInterval, monitorConsumers > 0 {
+            startMonitoringLoop()
+        }
         updateMenuBar()
     }
 
@@ -454,6 +465,63 @@ final class AppModel: ObservableObject {
 
     func openSettings() { openSettingsAction?() }
     func openExpanded() { openExpandedAction?() }
+    func openActivity() { openActivityAction?() }
+
+    // MARK: - System monitoring
+
+    func beginMonitoring() {
+        monitorConsumers += 1
+        guard monitorConsumers == 1 else { return }
+        startMonitoringLoop()
+    }
+
+    func endMonitoring() {
+        monitorConsumers = max(0, monitorConsumers - 1)
+        guard monitorConsumers == 0 else { return }
+        monitorTask?.cancel()
+        monitorTask = nil
+    }
+
+    private func startMonitoringLoop() {
+        monitorTask?.cancel()
+        monitorTask = Task { [weak self] in
+            guard let self else { return }
+            await self.refreshSystemMetrics()
+            while !Task.isCancelled {
+                let seconds = max(1, self.config.monitorInterval.seconds)
+                do {
+                    try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                } catch {
+                    return
+                }
+                await self.refreshSystemMetrics()
+            }
+        }
+    }
+
+    private func refreshSystemMetrics() async {
+        guard !isRefreshingSystem else { return }
+        isRefreshingSystem = true
+        let sampler = systemSampler
+        let snapshot = await Task.detached(priority: .utility) {
+            await sampler.sample()
+        }.value
+        systemSnapshot = snapshot
+        systemHistory.append(SystemHistoryPoint(
+            cpu: snapshot.cpuPercent / 100,
+            memory: snapshot.memory.fraction,
+            storage: snapshot.storage.fraction
+        ))
+        if systemHistory.count > 60 {
+            systemHistory.removeFirst(systemHistory.count - 60)
+        }
+        isRefreshingSystem = false
+    }
+
+    var systemUpdatedText: String {
+        guard let date = systemSnapshot?.sampledAt else { return t(.neverScanned) }
+        return f(.updatedAt, RelativeTime.string(since: date, language: language))
+    }
 
     func openAuditLog() {
         let log = AuditLog(paths: paths)

@@ -11,6 +11,9 @@ struct PopoverRootView: View {
             VStack(spacing: 0) {
                 HeaderView(model: model, expanded: expanded)
                 DividerLine()
+                SystemOverviewView(model: model)
+                    .padding(.vertical, 8)
+                DividerLine()
                 FilterStrip(model: model)
                 SearchBar(model: model)
 

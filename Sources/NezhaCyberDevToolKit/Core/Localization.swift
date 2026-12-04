@@ -69,6 +69,11 @@ enum TextKey: String, CaseIterable, Sendable {
     case scanNow, done
     case copied, revealInFinder, copyPath
     case overview, closingHint
+    case systemTitle, systemActivity, systemDetails, openActivity
+    case cpu, memory, storage, cpuCores, usedOfTotal, collectingMetrics
+    case topCPU, topMemory, browsers, noBrowsers, notRunning, processCount
+    case topConsumer, noActivity, updatedAt, activityHint
+    case monitorInterval, monitorIntervalHint, intervalRealtime, interval5m, interval15m, interval30m, interval50m, interval1h
 }
 
 enum L10n {
@@ -219,6 +224,35 @@ enum L10n {
         .revealInFinder: ("Reveal in Finder", "在 Finder 中显示"),
         .copyPath: ("Copy Path", "复制路径"),
         .overview: ("Overview", "概览"),
-        .closingHint: ("Click the menu bar icon to reopen.", "点击菜单栏图标可重新打开。")
+        .closingHint: ("Click the menu bar icon to reopen.", "点击菜单栏图标可重新打开。"),
+
+        .systemTitle: ("System", "系统"),
+        .systemActivity: ("System Activity", "系统活动"),
+        .systemDetails: ("Details", "详情"),
+        .openActivity: ("Open System Activity", "打开系统活动"),
+        .cpu: ("CPU", "CPU"),
+        .memory: ("Memory", "内存"),
+        .storage: ("Storage", "存储"),
+        .cpuCores: ("%d cores", "%d 核"),
+        .usedOfTotal: ("%@ of %@", "%@ / %@"),
+        .collectingMetrics: ("Collecting system metrics…", "正在收集系统指标…"),
+        .topCPU: ("Top CPU", "CPU 占用最高"),
+        .topMemory: ("Top Memory", "内存占用最高"),
+        .browsers: ("Browsers", "浏览器"),
+        .noBrowsers: ("No supported browsers running", "未检测到运行中的浏览器"),
+        .notRunning: ("Not running", "未运行"),
+        .processCount: ("%d processes", "%d 个进程"),
+        .topConsumer: ("Top: %@ · %@ CPU · %@", "最高：%@ · %@ CPU · %@"),
+        .noActivity: ("No active processes", "暂无活跃进程"),
+        .updatedAt: ("Updated %@", "更新于 %@"),
+        .activityHint: ("Process and browser figures are sampled locally; no data leaves this Mac.", "进程与浏览器数据均在本地采样，不会离开本机。"),
+        .monitorInterval: ("System refresh interval", "系统刷新间隔"),
+        .monitorIntervalHint: ("Monitoring runs while the popover or System Activity window is open.", "仅在面板或系统活动窗口打开时采样。"),
+        .intervalRealtime: ("Real time", "实时"),
+        .interval5m: ("5 minutes", "5 分钟"),
+        .interval15m: ("15 minutes", "15 分钟"),
+        .interval30m: ("30 minutes", "30 分钟"),
+        .interval50m: ("50 minutes", "50 分钟"),
+        .interval1h: ("1 hour", "1 小时")
     ]
 }

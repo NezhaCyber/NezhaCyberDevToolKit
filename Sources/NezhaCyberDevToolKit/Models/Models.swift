@@ -93,6 +93,39 @@ enum TargetAction: String, Codable, Sendable {
     var isDocker: Bool { self == .dockerBuilderPrune || self == .dockerImagePrune }
 }
 
+enum MonitorInterval: String, Codable, CaseIterable, Identifiable, Sendable {
+    case realtime
+    case fiveMinutes
+    case fifteenMinutes
+    case thirtyMinutes
+    case fiftyMinutes
+    case oneHour
+
+    var id: String { rawValue }
+
+    var seconds: TimeInterval {
+        switch self {
+        case .realtime: return 2
+        case .fiveMinutes: return 300
+        case .fifteenMinutes: return 900
+        case .thirtyMinutes: return 1_800
+        case .fiftyMinutes: return 3_000
+        case .oneHour: return 3_600
+        }
+    }
+
+    var labelKey: TextKey {
+        switch self {
+        case .realtime: return .intervalRealtime
+        case .fiveMinutes: return .interval5m
+        case .fifteenMinutes: return .interval15m
+        case .thirtyMinutes: return .interval30m
+        case .fiftyMinutes: return .interval50m
+        case .oneHour: return .interval1h
+        }
+    }
+}
+
 enum CleanMethod: String, Codable, CaseIterable, Sendable {
     case trash
     case permanent
