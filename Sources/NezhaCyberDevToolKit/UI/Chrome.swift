@@ -96,6 +96,17 @@ struct HeaderView: View {
                     .font(Typography.caption(9.5, weight: .medium))
                     .monospacedDigit()
                     .foregroundColor(Palette.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+
+                if model.scanProgress.itemsFound > 0 {
+                    Text("· \(model.scanProgress.itemsFound) \(model.t(.itemsLabel))")
+                        .font(Typography.caption(9))
+                        .monospacedDigit()
+                        .foregroundColor(Palette.tertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
             }
             .help(model.scanProgressDetail)
         } else {
