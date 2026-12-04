@@ -5,6 +5,7 @@ enum Ecosystem: String, CaseIterable, Codable, Identifiable, Sendable {
     case xcode
     case android
     case ai
+    case docker
     case node
     case go
     case python
@@ -14,7 +15,6 @@ enum Ecosystem: String, CaseIterable, Codable, Identifiable, Sendable {
     case cpp
     case ruby
     case php
-    case docker
     case system
 
     var id: String { rawValue }
@@ -87,10 +87,19 @@ enum TargetAction: String, Codable, Sendable {
     case delete
     case dockerBuilderPrune
     case dockerImagePrune
+    case dockerContainerPrune
+    case dockerUnusedImages
     case inspect
 
     var isCleanable: Bool { self != .inspect }
-    var isDocker: Bool { self == .dockerBuilderPrune || self == .dockerImagePrune }
+    var isDocker: Bool {
+        switch self {
+        case .dockerBuilderPrune, .dockerImagePrune, .dockerContainerPrune, .dockerUnusedImages:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 enum MonitorInterval: String, Codable, CaseIterable, Identifiable, Sendable {

@@ -37,7 +37,7 @@ final class CleanEngine: @unchecked Sendable {
                 return try cleanPrivileged(target)
             }
             return try cleanPath(target, method: method)
-        case .dockerBuilderPrune, .dockerImagePrune:
+        case .dockerBuilderPrune, .dockerImagePrune, .dockerContainerPrune, .dockerUnusedImages:
             return try pruneDocker(target)
         case .inspect:
             throw CleanRefusal.readOnlyTarget(target.path)
@@ -252,6 +252,8 @@ final class CleanEngine: @unchecked Sendable {
         switch target.action {
         case .dockerBuilderPrune: arguments = ["builder", "prune", "-f"]
         case .dockerImagePrune: arguments = ["image", "prune", "-f"]
+        case .dockerContainerPrune: arguments = ["container", "prune", "-f"]
+        case .dockerUnusedImages: arguments = ["image", "prune", "-a", "-f"]
         default: arguments = []
         }
 

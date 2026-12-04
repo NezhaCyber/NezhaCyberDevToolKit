@@ -322,7 +322,7 @@ final class AppModel: ObservableObject {
             }
             showToast(message, kind: .success)
             updateMenuBar()
-        case .dockerBuilderPrune, .dockerImagePrune:
+        case .dockerBuilderPrune, .dockerImagePrune, .dockerContainerPrune, .dockerUnusedImages:
             let message = receipt.bytes > 0
                 ? f(.freedExact, ByteFormat.precise(receipt.bytes), ByteFormat.exact(receipt.bytes))
                 : t(.dockerPruned)
