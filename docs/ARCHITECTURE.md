@@ -96,9 +96,12 @@ for whether a path may be removed:
    is treated as a repository root and refused.
 6. A symbolic link is never a deletion target.
 
-The Docker actions bypass path deletion and only invoke the fixed commands
-`docker builder prune -f` and `docker image prune -f`. `Docker.raw` is
-inspect-only.
+Docker actions bypass path deletion and invoke fixed commands only:
+`docker builder prune -f`, `docker image prune -f`,
+`docker image prune -a -f` for unused images and
+`docker container prune -f` for stopped containers. Volumes, running
+containers and in-use images are never removed. `Docker.raw` and volume
+reclaimables are inspect-only.
 
 ### Privileged deletion
 
@@ -175,11 +178,14 @@ local; no process list, browser list or metric is transmitted.
 
 ## Docker integration
 
-Docker is optional. The scanner reads the `Docker.raw` allocated footprint
-directly and, if the CLI and daemon are reachable, asks
-`docker system df --format '{{json .}}'` for build cache, image and container
-reclaimables. Only the two prune commands above are exposed. No volume or
-container data is deleted.
+Docker is optional. The scanner locates `Docker.raw`, Colima/Lima and Rancher
+Desktop VM disk images and reports their allocated footprint as inspect-only
+targets. If the CLI and daemon are reachable, it asks
+`docker system df --format '{{json .}}'` for build cache, image, container and
+volume reclaimables. Dangling images are measured with
+`docker image ls --filter dangling=true`; the remainder of the image
+reclaimable is exposed as unused images. Only the fixed prune commands above
+are exposed. Volumes, VM disk images and running containers are never deleted.
 
 ## Concurrency and memory
 

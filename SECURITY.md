@@ -37,7 +37,9 @@ problem.
   the normal deletion validator.
 - Trash is the default; permanent deletion is opt-in.
 - Every deletion attempt is recorded in `~/.local/share/devcache/cleanup.log`.
-- Docker volume deletion is not implemented.
+- Docker volume deletion is not implemented. Docker actions prune build
+  cache, dangling images, unused images and stopped containers only. Docker,
+  Colima, Lima and Rancher Desktop VM disk images are inspect-only.
 
 ## Accepted limitations
 

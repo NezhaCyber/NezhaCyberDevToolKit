@@ -63,7 +63,7 @@ DevCache 只清理**磁盘缓存**，不会清理内存、日志、凭据、浏�
 | **C / C++** | ccache、sccache | — |
 | **AI / ML** | Hugging Face hub/datasets、PyTorch、Keras、Ollama 模型、LM Studio、Whisper、MLX、Cursor/Windsurf 缓存 | — |
 | **System** | `/Library` 下固定共享缓存白名单（需要管理员认证） | — |
-| **Docker** | `Docker.raw` 占用、build cache、dangling images、stopped containers | — |
+| **Docker** | `Docker.raw`、Colima/Lima/Rancher Desktop 虚拟机磁盘（仅展示）、build cache、悬空/未使用镜像、已停止容器；卷仅展示 | — |
 | **Ruby** | gem home、Bundler 缓存、Homebrew 下载缓存 | `vendor/bundle/` |
 | **PHP / Laravel** | Composer 缓存 | `vendor/`、`bootstrap/cache/` |
 
@@ -176,7 +176,7 @@ swift test
 8. **管理员路径**：共享系统缓存使用独立的固定白名单，通过 `/usr/bin/osascript` 获取 macOS 原生管理员授权。Shell 命令固定，规范化路径通过 AppleScript `quoted form` 传入，并拒绝控制字符；该操作始终永久删除。
 9. **审计**：成功、拒绝和失败写入 `~/.local/share/devcache/cleanup.log`，超过 1 MiB 自动轮转。
 
-Docker 操作仅限 `docker builder prune -f` 与 `docker image prune -f`。卷、运行中的容器和正在使用的镜像不会被触碰；`Docker.raw` 仅展示。
+Docker 操作仅限 `docker builder prune -f`、`docker image prune -f`、`docker image prune -a -f`（未使用镜像）与 `docker container prune -f`（已停止容器）。卷、运行中的容器和正在使用的镜像不会被触碰；卷、虚拟机磁盘与 `Docker.raw` 仅展示。DevCache 也会识别 Colima、Lima 与 Rancher Desktop 虚拟机磁盘，即使当前 context 不是 Docker Desktop 也能看到运行时占用。Docker 服务不可用时，面板会显示守护进程状态。
 
 > DevCache 有意**不启用沙盒**：读取 `~/Library`、`~/.gradle`、SDK 与任意工作区需要广泛文件权限。本地构建使用 ad-hoc 签名。若要上架 Mac App Store，需要改用安全作用域书签和不同的存储层。
 
@@ -287,7 +287,7 @@ monitor_interval = "realtime"   # realtime | fiveMinutes | fifteenMinutes | thir
 - Xcode 内部 DerivedData 缓存（`ModuleCache.noindex`、`SDKStatCaches.noindex` 等）会从工程列表中过滤；自定义 `-derivedDataPath` 不会被扫描。
 - APK 发现仅遍历工作区下名为 `build/` 的目录。
 - 进程检测基于 `ps` 命令行，属于启发式判断。
-- Docker 支持需要本地 daemon 与 CLI。
+- Docker 支持需要本地 daemon 与 CLI。卷不会被清理；未使用镜像清理后可能需要重新拉取。虚拟机磁盘仅展示，删除会破坏容器运行时状态。
 - 共享系统缓存是固定白名单，不提供整目录 `/Library/Caches` 清理。
 - AI 模型缓存可能很大，清理后需重新下载模型或数据集。
 - 内存、日志、凭据、浏览器 Cookie 与废纸篓不在清理范围内；系统看板只读取内存与存储遥测。

@@ -62,7 +62,7 @@ DevCache removes **on-disk** caches only. It does not purge RAM, logs, credentia
 | **C / C++** | ccache and sccache | — |
 | **AI / ML** | Hugging Face hub/datasets, PyTorch, Keras, Ollama models, LM Studio, Whisper, MLX, Cursor/Windsurf caches | — |
 | **System** | Fixed shared-cache allowlist under `/Library` (requires administrator authentication) | — |
-| **Docker** | `Docker.raw` footprint, build cache, dangling images, stopped containers | — |
+| **Docker** | `Docker.raw`, Colima/Lima/Rancher Desktop VM disks (inspect-only), build cache, dangling/unused images, stopped containers; volumes are inspect-only | — |
 | **Ruby** | gem home, Bundler cache, Homebrew download cache | `vendor/bundle/` |
 | **PHP / Laravel** | Composer caches | `vendor/`, `bootstrap/cache/` |
 
@@ -162,7 +162,8 @@ The suite covers allocated-size walks, symlink and hard-link handling, path
 guard rules including the privileged allowlist, TOML configuration, cleanup
 receipts and audit rotation, APK discovery, AI/language cache discovery,
 Docker size parsing, administrator authorization cancellation and bounded
-subprocess execution. The GitHub
+subprocess execution. Docker CLI behavior is verified against a live daemon
+when available; tests do not require Docker. The GitHub
 Actions workflow in `.github/workflows/ci.yml` runs the SwiftPM build, the
 SwiftPM tests and an unsigned Xcode Debug build on macOS.
 
@@ -183,7 +184,7 @@ accessibility settings.
 8. **Administrator path** — shared system caches use a separate fixed allowlist and invoke `/usr/bin/osascript` to obtain the native macOS administrator prompt. The shell command is static; the canonical path is passed through AppleScript `quoted form`, and control characters are rejected. The operation is always permanent.
 9. **Audit** — successes, refusals and failures are recorded in `~/.local/share/devcache/cleanup.log`, rotated at 1 MiB.
 
-Docker actions are limited to `docker builder prune -f` and `docker image prune -f`. Volumes, running containers and in-use images are never touched; `Docker.raw` is inspect-only.
+Docker actions are limited to `docker builder prune -f`, `docker image prune -f`, `docker image prune -a -f` (unused images) and `docker container prune -f` (stopped containers). Volumes, running containers and in-use images are never touched; volumes, VM disk images and `Docker.raw` are inspect-only. DevCache also detects Colima, Lima and Rancher Desktop VM disk images so a large runtime disk is visible even when Docker Desktop is not the active context. The Docker section shows the daemon state when it is unreachable.
 
 > DevCache is intentionally **not sandboxed**: reading `~/Library`, `~/.gradle`, SDK directories and arbitrary workspace roots requires broad file access. Local builds are ad-hoc signed. Mac App Store distribution would require security-scoped bookmarks and a different storage layer.
 
@@ -294,7 +295,7 @@ Columns: timestamp · mode · action (`target`, `apk`, `docker`) · outcome · b
 - Xcode's internal DerivedData caches (`ModuleCache.noindex`, `SDKStatCaches.noindex`, and similar) are filtered from the project list. Custom `-derivedDataPath` locations are not inspected.
 - APK discovery only walks `build/` directories under configured workspace roots.
 - Process detection is heuristic and depends on `ps` command lines.
-- Docker support requires a reachable local daemon and CLI.
+- Docker support requires a reachable local daemon and CLI for cache actions. Volumes are never pruned; unused image cleanup can require re-pulling images. VM disk images are inspect-only because deleting them would destroy the container runtime's state.
 - Shared system caches are a curated list; there is no blanket `/Library/Caches` wipe.
 - AI model caches can be large and may require re-downloading models or datasets.
 - RAM, logs, credentials, browser cookies and Trash are intentionally out of scope for cleanup; the dashboard only reads memory and storage telemetry.
