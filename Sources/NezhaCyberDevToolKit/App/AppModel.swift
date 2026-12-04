@@ -125,14 +125,6 @@ final class AppModel: ObservableObject {
         }
         scanning = true
         scanQueued = false
-        withAnimation(.easeInOut(duration: 0.2)) {
-            targets.removeAll()
-            apks.removeAll()
-        }
-        busyTargets.removeAll()
-        confirmingTargetID = nil
-        apkListExpanded = false
-        apkConfirming = false
         let home = paths.home
         let workspaceRoots = config.resolvedWorkspaceRoots(home: home)
         let exclusions = config.resolvedExclusions(home: home)
@@ -144,11 +136,13 @@ final class AppModel: ObservableObject {
                 ScanContext(home: home, workspaceRoots: workspaceRoots, exclusions: exclusions)
             }.value
 
-            await ScanRunner.run(context: context) { [weak self] batch in
-                guard let self else { return }
-                self.merge(batch)
+            var collectedTargets: [ScanTarget] = []
+            var collectedApks: [ApkFile] = []
+            await ScanRunner.run(context: context) { batch in
+                collectedTargets.append(contentsOf: batch.targets)
+                collectedApks.append(contentsOf: batch.apks)
             }
-            self.finishScan()
+            self.applyScanResults(targets: collectedTargets, apks: collectedApks)
         }
         updateMenuBar()
     }
@@ -160,31 +154,32 @@ final class AppModel: ObservableObject {
         rescan()
     }
 
-    private func merge(_ batch: ScanBatch) {
-        var existing = Set(targets.map { $0.path.lowercased() })
-        for target in batch.targets where existing.insert(target.path.lowercased()).inserted {
-            targets.append(target)
-        }
+    private func applyScanResults(targets: [ScanTarget], apks: [ApkFile]) {
+        var seenTargets = Set<String>()
+        let uniqueTargets = targets.filter { seenTargets.insert($0.path.lowercased()).inserted }
+        var seenApks = Set<String>()
+        let uniqueApks = apks.filter { seenApks.insert($0.path.lowercased()).inserted }
 
-        var existingApks = Set(apks.map { $0.path.lowercased() })
-        for apk in batch.apks where existingApks.insert(apk.path.lowercased()).inserted {
-            apks.append(apk)
-        }
-
-        targets.sort { lhs, rhs in
-            if lhs.ecosystem != rhs.ecosystem {
-                return Ecosystem.allCases.firstIndex(of: lhs.ecosystem)! < Ecosystem.allCases.firstIndex(of: rhs.ecosystem)!
-            }
+        let sortedTargets = uniqueTargets.sorted { lhs, rhs in
+            let left = Ecosystem.allCases.firstIndex(of: lhs.ecosystem) ?? 0
+            let right = Ecosystem.allCases.firstIndex(of: rhs.ecosystem) ?? 0
+            if left != right { return left < right }
             return lhs.bytes > rhs.bytes
         }
-        apks.sort { $0.bytes > $1.bytes }
-        updateMenuBar()
-    }
+        let sortedApks = uniqueApks.sorted { $0.bytes > $1.bytes }
 
-    private func finishScan() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            self.targets = sortedTargets
+            self.apks = sortedApks
+        }
+        busyTargets.removeAll()
+        confirmingTargetID = nil
+        if sortedApks.isEmpty {
+            apkListExpanded = false
+            apkConfirming = false
+        }
         scanning = false
         lastScanAt = Date()
-        if apks.isEmpty { apkListExpanded = false; apkConfirming = false }
         updateMenuBar()
         if scanQueued {
             scanQueued = false

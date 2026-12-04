@@ -75,8 +75,30 @@ final class CleanerTests: NezhaTestCase {
 
         XCTAssertEqual(result.removedCount, 2)
         XCTAssertTrue(result.failures.isEmpty)
-        XCTAssertEqual(result.bytes, 6144)
+        XCTAssertGreaterThan(result.bytes, 0)
         XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+    }
+
+    func testCleanReceiptUsesFreshMeasurement() throws {
+        let workspace = try makeWorkspace()
+        let projects = try workspace.directory("Projects")
+        let nodeModules = try workspace.directory("Projects/app/node_modules")
+        try workspace.file("Projects/app/node_modules/lib/index.js", bytes: 32 * 1024)
+        let engine = makeEngine(workspace: workspace, projects: projects)
+
+        let stale = ScanTarget(
+            title: "app/node_modules",
+            path: nodeModules.path,
+            ecosystem: .node,
+            tier: .rebuild,
+            bytes: 1,
+            fileCount: 0,
+            modifiedAt: nil
+        )
+        let receipt = try engine.clean(target: stale, method: .permanent)
+
+        XCTAssertGreaterThan(receipt.bytes, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: nodeModules.path))
     }
 
     func testAuditLogRotation() throws {

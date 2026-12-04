@@ -34,17 +34,21 @@ final class CleanEngine: @unchecked Sendable {
         for apk in apks {
             do {
                 let url = try policy.validateAPK(path: apk.path)
-                try remove(url, method: method)
+                let measured = BlockSizer.measure(url).bytes
+                let freed = measured > 0 ? measured : apk.bytes
+                // Re-check after sizing so a replaced path cannot slip through.
+                let confirmed = try policy.validateAPK(path: url.path)
+                try remove(confirmed, method: method)
                 audit.record(
                     action: "apk",
                     path: url.path,
-                    bytes: apk.bytes,
+                    bytes: freed,
                     method: method,
                     outcome: "ok",
                     note: "project=\(apk.project)"
                 )
                 removed.append(apk)
-                bytes += apk.bytes
+                bytes += freed
             } catch {
                 audit.record(
                     action: "apk",
@@ -60,7 +64,6 @@ final class CleanEngine: @unchecked Sendable {
 
         return SweepResult(removed: removed, failures: failures, bytes: bytes, timestamp: Date())
     }
-
 
     private func cleanPath(_ target: ScanTarget, method: CleanMethod) throws -> CleanReceipt {
         let url: URL
@@ -78,13 +81,32 @@ final class CleanEngine: @unchecked Sendable {
             throw error
         }
 
+        let measured = BlockSizer.measure(url).bytes
+        let bytes = measured > 0 ? measured : target.bytes
+
+        // Re-check after sizing so a replaced path cannot slip through.
+        let confirmed: URL
         do {
-            try remove(url, method: method)
+            confirmed = try policy.validateDeletion(path: url.path)
         } catch {
             audit.record(
                 action: "target",
                 path: url.path,
-                bytes: target.bytes,
+                bytes: bytes,
+                method: method,
+                outcome: "refused",
+                note: error.localizedDescription
+            )
+            throw error
+        }
+
+        do {
+            try remove(confirmed, method: method)
+        } catch {
+            audit.record(
+                action: "target",
+                path: url.path,
+                bytes: bytes,
                 method: method,
                 outcome: "failed",
                 note: error.localizedDescription
@@ -94,16 +116,16 @@ final class CleanEngine: @unchecked Sendable {
 
         audit.record(
             action: "target",
-            path: url.path,
-            bytes: target.bytes,
+            path: confirmed.path,
+            bytes: bytes,
             method: method,
             outcome: "ok",
             note: target.title
         )
 
         return CleanReceipt(
-            path: url.path,
-            bytes: target.bytes,
+            path: confirmed.path,
+            bytes: bytes,
             method: method,
             removedCount: 1,
             note: nil,
