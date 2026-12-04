@@ -7,6 +7,16 @@ enum ByteFormat {
         format(bytes, preferredDecimals: nil)
     }
 
+    /// Exact byte count with locale grouping; decimal units are used elsewhere.
+    static func exact(_ bytes: Int64) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = .current
+        formatter.maximumFractionDigits = 0
+        let number = formatter.string(from: NSNumber(value: bytes)) ?? "\(bytes)"
+        return "\(number) B"
+    }
+
     static func compact(_ bytes: Int64) -> String {
         if bytes <= 0 { return "0 B" }
         let value = Double(bytes)
@@ -39,6 +49,16 @@ enum ByteFormat {
             decimals = 0
         }
         return String(format: "%.\(decimals)f %@", value, units[index])
+    }
+}
+
+enum DateText {
+    static func exact(_ date: Date, language: ResolvedLanguage) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = language.locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
     }
 }
 

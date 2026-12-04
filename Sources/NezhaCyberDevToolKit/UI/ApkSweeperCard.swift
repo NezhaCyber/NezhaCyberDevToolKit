@@ -35,6 +35,7 @@ struct ApkSweeperCard: View {
         .padding(.horizontal, 12)
         .animation(reduceMotion ? nil : Motion.spring, value: model.apkConfirming)
         .animation(reduceMotion ? nil : Motion.spring, value: model.apkListExpanded)
+        .animation(reduceMotion ? nil : Motion.spring, value: model.sweeping)
     }
 
     private var summary: some View {
@@ -57,29 +58,41 @@ struct ApkSweeperCard: View {
                 Text(model.f(.apkSubtitle, ByteFormat.precise(model.apkTotalBytes)))
                     .font(Typography.caption(10))
                     .foregroundColor(Palette.secondary)
+                    .help(model.apkDetail)
 
-                HStack(spacing: 7) {
-                    SoftButton(
-                        title: model.t(model.apkListExpanded ? .hideList : .viewList),
-                        systemImage: model.apkListExpanded ? "chevron.up" : "list.bullet"
-                    ) {
-                        withAnimation(reduceMotion ? nil : Motion.spring) {
-                            model.apkListExpanded.toggle()
+                if model.sweeping {
+                    HStack(spacing: 5) {
+                        ProgressView().controlSize(.mini)
+                        Text(model.t(.sweepingApks))
+                            .font(Typography.caption(10))
+                            .foregroundColor(Palette.secondary)
+                    }
+                    .padding(.top, 4)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                } else {
+                    HStack(spacing: 7) {
+                        SoftButton(
+                            title: model.t(model.apkListExpanded ? .hideList : .viewList),
+                            systemImage: model.apkListExpanded ? "chevron.up" : "list.bullet"
+                        ) {
+                            withAnimation(reduceMotion ? nil : Motion.spring) {
+                                model.apkListExpanded.toggle()
+                            }
+                        }
+
+                        SoftButton(
+                            title: model.t(.sweepAll),
+                            systemImage: "trash",
+                            role: .primary
+                        ) {
+                            withAnimation(reduceMotion ? nil : Motion.spring) {
+                                model.apkConfirming = true
+                            }
                         }
                     }
-
-                    SoftButton(
-                        title: model.t(.sweepAll),
-                        systemImage: "trash",
-                        role: .primary
-                    ) {
-                        withAnimation(reduceMotion ? nil : Motion.spring) {
-                            model.apkConfirming = true
-                        }
-                    }
-                    .disabled(model.sweeping)
+                    .padding(.top, 3)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
-                .padding(.top, 3)
             }
 
             Spacer(minLength: 0)
@@ -146,6 +159,7 @@ struct ApkSweeperCard: View {
             Text(ByteFormat.precise(apk.bytes))
                 .font(Typography.number(10))
                 .foregroundColor(Palette.ink)
+                .help(ByteFormat.exact(apk.bytes))
 
             Button {
                 model.deleteApk(apk)

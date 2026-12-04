@@ -150,6 +150,12 @@ struct ApkFile: Identifiable, Hashable, Codable, Sendable {
     var modifiedAt: Date?
 }
 
+struct ScanProgress: Equatable, Sendable {
+    var completed = 0
+    var total = 0
+    var itemsFound = 0
+}
+
 struct TargetSection: Identifiable, Sendable {
     var id: Ecosystem { ecosystem }
     var ecosystem: Ecosystem

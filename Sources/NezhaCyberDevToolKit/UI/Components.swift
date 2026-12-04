@@ -135,6 +135,7 @@ struct SoftButton: View {
 struct SectionLabel: View {
     let title: String
     let trailing: String
+    var help: String?
 
     var body: some View {
         HStack(spacing: 6) {
@@ -147,6 +148,7 @@ struct SectionLabel: View {
                 .foregroundColor(Palette.tertiary)
         }
         .padding(.horizontal, 14)
+        .help(help ?? "")
     }
 }
 

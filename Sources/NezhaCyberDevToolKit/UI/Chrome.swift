@@ -39,10 +39,12 @@ struct HeaderView: View {
                     color: Palette.ink
                 )
                 .animation(reduceMotion ? nil : Motion.numeric, value: model.totalReclaimable)
+                .help(model.totalDetail)
 
                 Text(model.t(.totalReclaimable))
                     .font(Typography.caption(10))
                     .foregroundColor(Palette.secondary)
+                    .help(model.totalDetail)
                 Spacer()
                 statusLabel
             }
@@ -81,12 +83,21 @@ struct HeaderView: View {
     @ViewBuilder
     private var statusLabel: some View {
         if model.scanning {
-            HStack(spacing: 4) {
-                ProgressView().controlSize(.mini)
-                Text(model.t(.scanning))
-                    .font(Typography.caption(9.5))
+            HStack(spacing: 5) {
+                ProgressView(
+                    value: Double(model.scanProgress.completed),
+                    total: Double(max(model.scanProgress.total, 1))
+                )
+                .progressViewStyle(.linear)
+                .frame(width: 56)
+                .animation(reduceMotion ? nil : Motion.quick, value: model.scanProgress.completed)
+
+                Text("\(model.t(.scanning)) \(model.scanProgress.completed)/\(model.scanProgress.total)")
+                    .font(Typography.caption(9.5, weight: .medium))
+                    .monospacedDigit()
                     .foregroundColor(Palette.secondary)
             }
+            .help(model.scanProgressDetail)
         } else {
             Text(model.scanAgeText)
                 .font(Typography.caption(9.5))
@@ -201,6 +212,10 @@ struct FooterBar: View {
                 .font(Typography.caption(9))
                 .foregroundColor(Palette.tertiary)
                 .lineLimit(1)
+            Image(systemName: "info.circle")
+                .font(.system(size: 9, weight: .medium))
+                .foregroundColor(Palette.tertiary)
+                .help(model.t(.allocationNote))
             Spacer(minLength: 6)
             Button {
                 model.openAuditLog()

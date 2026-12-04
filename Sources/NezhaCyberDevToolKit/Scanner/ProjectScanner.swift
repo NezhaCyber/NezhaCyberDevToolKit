@@ -246,33 +246,46 @@ enum ApkFinder {
 }
 
 enum ScanRunner {
-    static func run(context: ScanContext, onBatch: (ScanBatch) async -> Void) async {
-        let providers: [any ScanProvider] = [
-            FlutterCacheScanner(),
-            AndroidCacheScanner(),
-            XcodeCacheScanner(),
-            NodeCacheScanner(),
-            GoCacheScanner(),
-            PythonCacheScanner(),
-            RustCacheScanner(),
-            JavaCacheScanner(),
-            DotNetCacheScanner(),
-            NativeCacheScanner(),
-            AICacheScanner(),
-            DockerScanner(),
-            SystemCacheScanner(),
-            RubyPHPScanner(),
-            ProjectScanner()
-        ]
+    static let providers: [any ScanProvider] = [
+        FlutterCacheScanner(),
+        AndroidCacheScanner(),
+        XcodeCacheScanner(),
+        NodeCacheScanner(),
+        GoCacheScanner(),
+        PythonCacheScanner(),
+        RustCacheScanner(),
+        JavaCacheScanner(),
+        DotNetCacheScanner(),
+        NativeCacheScanner(),
+        AICacheScanner(),
+        DockerScanner(),
+        SystemCacheScanner(),
+        RubyPHPScanner(),
+        ProjectScanner()
+    ]
 
+    static var providerCount: Int { providers.count }
+
+    static func run(
+        context: ScanContext,
+        onBatch: (ScanBatch, ScanProgress) async -> Void
+    ) async {
         await withTaskGroup(of: ScanBatch.self) { group in
             for provider in providers {
                 group.addTask {
                     provider.scan(context)
                 }
             }
+
+            var completed = 0
+            var itemsFound = 0
             for await batch in group {
-                await onBatch(batch)
+                completed += 1
+                itemsFound += batch.targets.count + batch.apks.count
+                await onBatch(
+                    batch,
+                    ScanProgress(completed: completed, total: providers.count, itemsFound: itemsFound)
+                )
             }
         }
     }

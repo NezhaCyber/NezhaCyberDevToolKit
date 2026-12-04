@@ -38,6 +38,8 @@ enum ResolvedLanguage: String, Sendable {
 enum TextKey: String, CaseIterable, Sendable {
     case appName, tagline, madeBy
     case totalReclaimable, itemCount, apkCount
+    case totalDetail, allocationNote, scanProgressDetail
+    case sectionSummary, sectionDetail, targetSizeDetail, dockerSizeDetail, apkDetail
     case itemsLabel, apksLabel
     case rescan, scanning, settings, pin, unpin, expand, quit
     case searchPlaceholder, clear
@@ -45,7 +47,8 @@ enum TextKey: String, CaseIterable, Sendable {
     case safeCache, rebuildRequired, caution
     case apkTitle, apkSubtitle, viewList, hideList, sweepAll, sweepConfirmTitle, sweepConfirmBody
     case cancel, confirmSweep, apkSwept, apkSweepPartial, fileCount, lastModified
-    case clean, cleaning, deleteApks, confirmCleanTitle, cleanNow
+    case clean, cleaning, authorizing, deleteApks, confirmCleanTitle, cleanNow
+    case sweepingApks, freedExact, trashedExact
     case requiresAdmin, adminCleanBody, authorizeClean, authorizationCancelled
     case freed, trashed, cleanFailed
     case processWarning, processBlocked
@@ -78,7 +81,15 @@ enum L10n {
         .appName: ("DevCache", "DevCache"),
         .tagline: ("Developer cache manager for macOS.", "macOS 开发者缓存管理器。"),
         .madeBy: ("Made by NezhaCyber", "由 NezhaCyber 打造"),
-        .totalReclaimable: ("reclaimable", "可回收空间"),
+        .totalReclaimable: ("reclaimable · allocated", "可回收（实际占用）"),
+        .totalDetail: ("%d cleanable items · %@ allocated on disk. Decimal units. Trash mode releases space only after the Trash is emptied.", "%d 个可清理项 · 实际占用 %@。采用十进制单位。废纸篓模式需清空废纸篓后才会释放空间。"),
+        .allocationNote: ("Sizes are allocated disk bytes, decimal units.", "大小按磁盘实际分配字节统计，采用十进制单位。"),
+        .scanProgressDetail: ("Scanned %d of %d providers · %d items found", "已扫描 %d / %d 个扫描器 · 发现 %d 项"),
+        .sectionSummary: ("%d items · %@", "%d 项 · %@"),
+        .sectionDetail: ("%d items · %@ allocated on disk", "%d 项 · 实际占用 %@"),
+        .targetSizeDetail: ("%d files · %@ allocated on disk (decimal) · modified %@", "%d 个文件 · 实际占用 %@（十进制）· 修改于 %@"),
+        .dockerSizeDetail: ("Reclaimable reported by docker system df: %@", "docker system df 报告的可回收量：%@"),
+        .apkDetail: ("%d APKs · %@ allocated across %d projects", "%d 个 APK · 实际占用 %@ · 覆盖 %d 个工程"),
         .itemCount: ("%d items", "%d 项"),
         .apkCount: ("%d APKs", "%d 个 APK"),
         .itemsLabel: ("items", "项"),
@@ -107,7 +118,7 @@ enum L10n {
         .caution: ("Caution", "谨慎操作"),
 
         .apkTitle: ("Found %d Flutter APKs across %d projects", "发现 %d 个 Flutter APK，覆盖 %d 个工程"),
-        .apkSubtitle: ("%@ total · only .apk files are removed", "共 %@ · 仅删除 .apk 文件"),
+        .apkSubtitle: ("%@ allocated total · only .apk files are removed", "实际占用共 %@ · 仅删除 .apk 文件"),
         .viewList: ("View List", "查看列表"),
         .hideList: ("Hide List", "收起列表"),
         .sweepAll: ("Sweep All APKs", "一键清理 APK"),
@@ -115,13 +126,17 @@ enum L10n {
         .sweepConfirmBody: ("Only .apk files inside build folders are removed.", "仅删除 build 目录中的 .apk 文件。"),
         .cancel: ("Cancel", "取消"),
         .confirmSweep: ("Sweep", "确认清理"),
-        .apkSwept: ("Swept %d APKs · %@", "已清理 %d 个 APK · %@"),
+        .apkSwept: ("Swept %d APKs · %@ allocated", "已清理 %d 个 APK · 实际占用 %@"),
         .apkSweepPartial: ("%d removed · %d failed", "已删除 %d 个 · 失败 %d 个"),
         .fileCount: ("%d files", "%d 个文件"),
         .lastModified: ("Modified %@", "修改于 %@"),
 
         .clean: ("Clean", "清理"),
         .cleaning: ("Cleaning", "清理中"),
+        .authorizing: ("Authorizing", "授权中"),
+        .sweepingApks: ("Removing APKs", "正在删除 APK"),
+        .freedExact: ("Freed %@ (%@ allocated)", "已释放 %@（实际占用 %@）"),
+        .trashedExact: ("Moved %@ to Trash (not reclaimed; %@ allocated)", "已将 %@ 移至废纸篓（尚未释放；实际占用 %@）"),
         .deleteApks: ("Delete APKs", "删除 APK"),
         .confirmCleanTitle: ("Clean %@?", "确认清理 %@？"),
         .cleanNow: ("Clean Now", "立即清理"),

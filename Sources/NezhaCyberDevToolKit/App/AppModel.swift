@@ -11,6 +11,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var targets: [ScanTarget] = []
     @Published private(set) var apks: [ApkFile] = []
     @Published private(set) var scanning = false
+    @Published private(set) var scanProgress = ScanProgress()
     @Published private(set) var lastScanAt: Date?
     @Published private(set) var runningHabits: Set<ProcessHabit> = []
     @Published private(set) var busyTargets: Set<UUID> = []
@@ -88,6 +89,39 @@ final class AppModel: ObservableObject {
         targets.filter { group.includes($0.ecosystem) }.count
     }
 
+    var cleanableCount: Int {
+        targets.filter { $0.action.isCleanable }.count
+    }
+
+    var scanProgressDetail: String {
+        f(.scanProgressDetail, scanProgress.completed, scanProgress.total, scanProgress.itemsFound)
+    }
+
+    var totalDetail: String {
+        f(
+            .totalDetail,
+            cleanableCount,
+            ByteFormat.exact(totalReclaimable)
+        )
+    }
+
+    var apkDetail: String {
+        f(.apkDetail, apks.count, ByteFormat.exact(apkTotalBytes), apkProjectCount)
+    }
+
+    func targetSizeDetail(_ target: ScanTarget) -> String {
+        if target.action.isDocker {
+            return f(.dockerSizeDetail, ByteFormat.exact(target.bytes))
+        }
+        let modified = target.modifiedAt.map { DateText.exact($0, language: language) } ?? "—"
+        return f(
+            .targetSizeDetail,
+            target.fileCount,
+            ByteFormat.exact(target.bytes),
+            modified
+        )
+    }
+
     var scanAgeText: String {
         guard let lastScanAt else { return t(.neverScanned) }
         if Date().timeIntervalSince(lastScanAt) < 60 {
@@ -125,6 +159,7 @@ final class AppModel: ObservableObject {
         }
         scanning = true
         scanQueued = false
+        scanProgress = ScanProgress(completed: 0, total: ScanRunner.providerCount, itemsFound: 0)
         let home = paths.home
         let workspaceRoots = config.resolvedWorkspaceRoots(home: home)
         let exclusions = config.resolvedExclusions(home: home)
@@ -138,9 +173,12 @@ final class AppModel: ObservableObject {
 
             var collectedTargets: [ScanTarget] = []
             var collectedApks: [ApkFile] = []
-            await ScanRunner.run(context: context) { batch in
+            await ScanRunner.run(context: context) { batch, progress in
                 collectedTargets.append(contentsOf: batch.targets)
                 collectedApks.append(contentsOf: batch.apks)
+                await MainActor.run {
+                    self.scanProgress = progress
+                }
             }
             self.applyScanResults(targets: collectedTargets, apks: collectedApks)
         }
@@ -267,16 +305,18 @@ final class AppModel: ObservableObject {
                 targets.removeAll { $0.id == target.id }
             }
             let message: String
+            let precise = ByteFormat.precise(receipt.bytes)
+            let exact = ByteFormat.exact(receipt.bytes)
             if receipt.method == .trash {
-                message = f(.trashed, ByteFormat.precise(receipt.bytes))
+                message = f(.trashedExact, precise, exact)
             } else {
-                message = f(.freed, ByteFormat.precise(receipt.bytes))
+                message = f(.freedExact, precise, exact)
             }
             showToast(message, kind: .success)
             updateMenuBar()
         case .dockerBuilderPrune, .dockerImagePrune:
             let message = receipt.bytes > 0
-                ? f(.freed, ByteFormat.precise(receipt.bytes))
+                ? f(.freedExact, ByteFormat.precise(receipt.bytes), ByteFormat.exact(receipt.bytes))
                 : t(.dockerPruned)
             showToast(message, kind: .success)
             rescan()

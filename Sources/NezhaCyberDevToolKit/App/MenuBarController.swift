@@ -68,7 +68,9 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     private func applyTitle(_ title: String, showSize: Bool) {
         guard let button = statusItem.button else { return }
         button.title = showSize ? " \(title)" : ""
-        button.setAccessibilityLabel("DevCache \(title)")
+        let detail = model.totalDetail
+        button.toolTip = "DevCache — \(title) \(model.t(.totalReclaimable)) · \(ByteFormat.exact(model.totalReclaimable))"
+        button.setAccessibilityLabel("DevCache \(title). \(detail)")
     }
 
     @objc private func handleStatusClick() {

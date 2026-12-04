@@ -32,7 +32,16 @@ struct TargetsSectionView: View {
         VStack(spacing: 6) {
             SectionLabel(
                 title: section.ecosystem.displayName,
-                trailing: ByteFormat.precise(section.totalBytes)
+                trailing: model.f(
+                    .sectionSummary,
+                    section.targets.count,
+                    ByteFormat.precise(section.totalBytes)
+                ),
+                help: model.f(
+                    .sectionDetail,
+                    section.targets.count,
+                    ByteFormat.exact(section.totalBytes)
+                )
             )
 
             VStack(spacing: 0) {
@@ -131,6 +140,8 @@ struct TargetRow: View {
                     }
                 }
                 .frame(minWidth: 52, alignment: .trailing)
+                .help(model.targetSizeDetail(target))
+                .accessibilityLabel(model.targetSizeDetail(target))
 
                 trailingControl
             }
@@ -146,7 +157,7 @@ struct TargetRow: View {
         .background(
             isConfirming
                 ? Palette.accent.opacity(0.05)
-                : (hovering ? Color.primary.opacity(0.035) : Color.clear)
+                : (isBusy ? Palette.accent.opacity(0.035) : (hovering ? Color.primary.opacity(0.035) : Color.clear))
         )
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
@@ -172,9 +183,15 @@ struct TargetRow: View {
             .foregroundColor(Palette.tertiary)
             .fixedSize()
         } else if isBusy {
-            ProgressView()
-                .controlSize(.mini)
-                .frame(width: 48)
+            HStack(spacing: 4) {
+                ProgressView()
+                    .controlSize(.mini)
+                Text(model.t(target.requiresAdmin ? .authorizing : .cleaning))
+                    .font(Typography.caption(9))
+                    .foregroundColor(Palette.secondary)
+                    .lineLimit(1)
+            }
+            .fixedSize()
         } else if isConfirming {
             EmptyView()
         } else {
@@ -220,6 +237,7 @@ struct TargetRow: View {
                     .font(Typography.caption(10, weight: .medium))
                     .foregroundColor(Palette.ink)
                     .lineLimit(1)
+                    .help(ByteFormat.exact(target.bytes))
                 if target.requiresAdmin {
                     Text(model.t(.requiresAdmin))
                         .font(Typography.caption(9))
