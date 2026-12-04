@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Builds a runnable menu bar .app from the Swift package, ad-hoc signed so it
+# runs locally without an Apple Developer account.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG="${CONFIG:-release}"
+VERSION="${VERSION:-1.0.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-1}"
+SWIFT_EXTRA_ARGS="${SWIFT_EXTRA_ARGS:-}"
+APP_NAME="NezhaCyberDevToolKit"
+BUNDLE_ID="dev.nezha.cyber.devtoolkit"
+APP="$ROOT/dist/${APP_NAME}.app"
+
+if ! command -v swift >/dev/null 2>&1; then
+    echo "swift not found. Install Xcode or the Command Line Tools." >&2
+    exit 1
+fi
+
+echo "==> swift build -c $CONFIG"
+swift build --package-path "$ROOT" -c "$CONFIG" $SWIFT_EXTRA_ARGS
+
+BIN_DIR="$(swift build --package-path "$ROOT" -c "$CONFIG" $SWIFT_EXTRA_ARGS --show-bin-path)"
+BIN="$BIN_DIR/$APP_NAME"
+if [[ ! -x "$BIN" ]]; then
+    echo "build product not found at $BIN" >&2
+    exit 1
+fi
+
+echo "==> assemble $APP"
+if [[ -d "$APP" ]]; then
+    rm -r "$APP"
+fi
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+install -m 755 "$BIN" "$APP/Contents/MacOS/$APP_NAME"
+cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
+
+PLIST="$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $APP_NAME" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 13.0" "$PLIST"
+
+echo "==> ad-hoc codesign"
+codesign --force --sign - \
+    --entitlements "$ROOT/Resources/NezhaCyberDevToolKit.entitlements" \
+    "$APP"
+
+echo
+echo "Built: $APP"
+echo "Run:   open \"$APP\""

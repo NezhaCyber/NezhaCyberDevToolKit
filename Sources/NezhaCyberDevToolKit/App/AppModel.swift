@@ -1,0 +1,438 @@
+import AppKit
+import Combine
+import Foundation
+import SwiftUI
+
+@MainActor
+final class AppModel: ObservableObject {
+    let paths: AppPaths
+
+    @Published private(set) var config: AppConfig
+    @Published private(set) var targets: [ScanTarget] = []
+    @Published private(set) var apks: [ApkFile] = []
+    @Published private(set) var scanning = false
+    @Published private(set) var lastScanAt: Date?
+    @Published private(set) var runningHabits: Set<ProcessHabit> = []
+    @Published private(set) var busyTargets: Set<UUID> = []
+    @Published private(set) var sweeping = false
+    @Published private(set) var toast: ToastMessage?
+    @Published private(set) var menuBarTitle = "—"
+
+    @Published var filter: FilterGroup = .all
+    @Published var searchText = ""
+    @Published var confirmingTargetID: UUID?
+    @Published var apkListExpanded = false
+    @Published var apkConfirming = false
+
+    var openSettingsAction: (() -> Void)?
+    var openExpandedAction: (() -> Void)?
+
+    private let configStore: ConfigStore
+    private var scanTask: Task<Void, Never>?
+    private var processTask: Task<Void, Never>?
+    private var toastTask: Task<Void, Never>?
+    private var scanQueued = false
+    private var cleanEngine: CleanEngine?
+
+    init(paths: AppPaths = .live) {
+        let store = ConfigStore(paths: paths)
+        self.paths = paths
+        self.configStore = store
+        self.config = store.load()
+        try? paths.prepare()
+    }
+
+    deinit {
+        scanTask?.cancel()
+        processTask?.cancel()
+        toastTask?.cancel()
+    }
+
+    // MARK: - Derived state
+
+    var language: ResolvedLanguage { config.language.resolve() }
+
+    var totalReclaimable: Int64 {
+        targets.filter { $0.action.isCleanable }.reduce(0) { $0 + $1.bytes }
+    }
+
+    var apkTotalBytes: Int64 {
+        apks.reduce(0) { $0 + $1.bytes }
+    }
+
+    var apkProjectCount: Int {
+        Set(apks.map { $0.project }).count
+    }
+
+    var filteredTargets: [ScanTarget] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return targets.filter { target in
+            guard filter.includes(target.ecosystem) else { return false }
+            guard !query.isEmpty else { return true }
+            return target.title.lowercased().contains(query) || target.path.lowercased().contains(query)
+        }
+    }
+
+    var sections: [TargetSection] {
+        let filtered = filteredTargets
+        return Ecosystem.allCases.compactMap { ecosystem in
+            let items = filtered
+                .filter { $0.ecosystem == ecosystem }
+                .sorted { $0.bytes > $1.bytes }
+            guard !items.isEmpty else { return nil }
+            return TargetSection(ecosystem: ecosystem, targets: items)
+        }
+    }
+
+    func count(for group: FilterGroup) -> Int {
+        targets.filter { group.includes($0.ecosystem) }.count
+    }
+
+    var scanAgeText: String {
+        guard let lastScanAt else { return t(.neverScanned) }
+        return f(.scanAge, RelativeTime.string(since: lastScanAt, language: language))
+    }
+
+    func t(_ key: TextKey) -> String {
+        L10n.text(key, language)
+    }
+
+    func f(_ key: TextKey, _ arguments: CVarArg...) -> String {
+        String(format: L10n.text(key, language), arguments: arguments)
+    }
+
+    func warningHabit(for target: ScanTarget) -> ProcessHabit? {
+        runningHabits.first { $0.applies(to: target.ecosystem) }
+    }
+
+    func habitLabel(_ habit: ProcessHabit) -> String {
+        t(habit.labelKey)
+    }
+
+    func tierLabel(_ tier: SafetyTier) -> String {
+        t(tier.labelKey)
+    }
+
+    // MARK: - Scanning
+
+    func rescan() {
+        if scanning {
+            scanQueued = true
+            return
+        }
+        scanning = true
+        scanQueued = false
+        let home = paths.home
+        let workspaceRoots = config.resolvedWorkspaceRoots(home: home)
+        let exclusions = config.resolvedExclusions(home: home)
+
+        scanTask?.cancel()
+        scanTask = Task { [weak self] in
+            guard let self else { return }
+            let context = await Task.detached(priority: .userInitiated) {
+                ScanContext(home: home, workspaceRoots: workspaceRoots, exclusions: exclusions)
+            }.value
+
+            await ScanRunner.run(context: context) { [weak self] batch in
+                guard let self else { return }
+                self.merge(batch)
+            }
+            self.finishScan()
+        }
+        updateMenuBar()
+    }
+
+    func rescanIfNeeded() {
+        refreshProcesses()
+        guard config.rescanOnOpen else { return }
+        if let lastScanAt, Date().timeIntervalSince(lastScanAt) < 300 { return }
+        rescan()
+    }
+
+    private func merge(_ batch: ScanBatch) {
+        var existing = Set(targets.map { $0.path.lowercased() })
+        for target in batch.targets where existing.insert(target.path.lowercased()).inserted {
+            targets.append(target)
+        }
+
+        var existingApks = Set(apks.map { $0.path.lowercased() })
+        for apk in batch.apks where existingApks.insert(apk.path.lowercased()).inserted {
+            apks.append(apk)
+        }
+
+        targets.sort { lhs, rhs in
+            if lhs.ecosystem != rhs.ecosystem {
+                return Ecosystem.allCases.firstIndex(of: lhs.ecosystem)! < Ecosystem.allCases.firstIndex(of: rhs.ecosystem)!
+            }
+            return lhs.bytes > rhs.bytes
+        }
+        apks.sort { $0.bytes > $1.bytes }
+        updateMenuBar()
+    }
+
+    private func finishScan() {
+        scanning = false
+        lastScanAt = Date()
+        if apks.isEmpty { apkListExpanded = false; apkConfirming = false }
+        updateMenuBar()
+        if scanQueued {
+            scanQueued = false
+            rescan()
+        }
+    }
+
+    func updateMenuBar() {
+        if targets.isEmpty {
+            menuBarTitle = scanning ? "…" : "0 B"
+            return
+        }
+        menuBarTitle = ByteFormat.compact(totalReclaimable)
+    }
+
+    // MARK: - Cleaning
+
+    func clean(_ target: ScanTarget) {
+        guard target.action.isCleanable, !busyTargets.contains(target.id) else { return }
+        if config.strictProcessGuard, let habit = warningHabit(for: target) {
+            showToast(f(.processBlocked, habitLabel(habit)), kind: .failure)
+            return
+        }
+        confirmingTargetID = nil
+        busyTargets.insert(target.id)
+        let method = config.deletionMethod
+
+        Task { [weak self] in
+            guard let self else { return }
+            let engine = await self.cleaner()
+            do {
+                let receipt = try await Task.detached(priority: .userInitiated) {
+                    try engine.clean(target: target, method: method)
+                }.value
+                self.busyTargets.remove(target.id)
+                self.apply(receipt: receipt, target: target)
+            } catch {
+                self.busyTargets.remove(target.id)
+                self.showToast(self.f(.cleanFailed, error.localizedDescription), kind: .failure)
+            }
+        }
+    }
+
+    func deleteApk(_ apk: ApkFile) {
+        guard !sweeping else { return }
+        deleteAPKs([apk], rescanAfter: true)
+    }
+
+    func sweepAllApks() {
+        guard !sweeping, !apks.isEmpty else { return }
+        apkConfirming = false
+        deleteAPKs(apks, rescanAfter: true)
+    }
+
+    private func deleteAPKs(_ list: [ApkFile], rescanAfter: Bool) {
+        guard !list.isEmpty, !sweeping else { return }
+        sweeping = true
+        let method = config.deletionMethod
+
+        Task { [weak self] in
+            guard let self else { return }
+            let engine = await self.cleaner()
+            let result = await Task.detached(priority: .userInitiated) {
+                engine.sweep(apks: list, method: method)
+            }.value
+            self.apply(sweep: result)
+            self.sweeping = false
+            if rescanAfter {
+                self.rescan()
+            }
+        }
+    }
+
+    private func apply(receipt: CleanReceipt, target: ScanTarget) {
+        switch target.action {
+        case .delete:
+            withAnimation(.easeInOut(duration: 0.2)) {
+                targets.removeAll { $0.id == target.id }
+            }
+            let message: String
+            if receipt.method == .trash {
+                message = f(.trashed, ByteFormat.precise(receipt.bytes))
+            } else {
+                message = f(.freed, ByteFormat.precise(receipt.bytes))
+            }
+            showToast(message, kind: .success)
+            updateMenuBar()
+        case .dockerBuilderPrune, .dockerImagePrune:
+            let message = receipt.bytes > 0
+                ? f(.freed, ByteFormat.precise(receipt.bytes))
+                : t(.dockerPruned)
+            showToast(message, kind: .success)
+            rescan()
+        case .inspect:
+            break
+        }
+    }
+
+    private func apply(sweep result: SweepResult) {
+        let removed = Set(result.removed.map { $0.path.lowercased() })
+        withAnimation(.easeInOut(duration: 0.2)) {
+            apks.removeAll { removed.contains($0.path.lowercased()) }
+        }
+        if apks.isEmpty {
+            apkListExpanded = false
+            apkConfirming = false
+        }
+
+        if result.failures.isEmpty {
+            showToast(
+                f(.apkSwept, result.removedCount, ByteFormat.precise(result.bytes)),
+                kind: .success
+            )
+        } else if result.removedCount > 0 {
+            showToast(
+                f(.apkSweepPartial, result.removedCount, result.failures.count),
+                kind: .warning
+            )
+        } else {
+            showToast(f(.cleanFailed, result.failures.first ?? ""), kind: .failure)
+        }
+        updateMenuBar()
+    }
+
+    private func cleaner() async -> CleanEngine {
+        if let cleanEngine { return cleanEngine }
+        let paths = self.paths
+        let roots = config.resolvedWorkspaceRoots(home: paths.home)
+        let engine = await Task.detached(priority: .userInitiated) {
+            CleanEngine(paths: paths, workspaceRoots: roots)
+        }.value
+        cleanEngine = engine
+        return engine
+    }
+
+    // MARK: - Processes
+
+    func startProcessMonitoring() {
+        refreshProcesses()
+        processTask?.cancel()
+        processTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+                guard let self else { return }
+                self.refreshProcesses()
+            }
+        }
+    }
+
+    private func refreshProcesses() {
+        let model = self
+        Task.detached(priority: .utility) {
+            let habits = ProcessWatcher.snapshot()
+            await model.setRunningHabits(habits)
+        }
+    }
+
+    private func setRunningHabits(_ habits: Set<ProcessHabit>) {
+        runningHabits = habits
+    }
+
+    // MARK: - Configuration
+
+    func binding<T>(_ keyPath: WritableKeyPath<AppConfig, T>) -> Binding<T> {
+        Binding(
+            get: { self.config[keyPath: keyPath] },
+            set: { value in
+                self.updateConfig { $0[keyPath: keyPath] = value }
+            }
+        )
+    }
+
+    func updateConfig(_ mutate: (inout AppConfig) -> Void) {
+        let previous = config
+        var updated = config
+        mutate(&updated)
+        guard updated != previous else { return }
+        config = updated
+        if !configStore.save(updated) {
+            showToast(f(.cleanFailed, paths.configFile.path), kind: .failure)
+        }
+
+        if updated.workspaceRoots != previous.workspaceRoots || updated.exclusions != previous.exclusions {
+            cleanEngine = nil
+            rescan()
+        }
+        updateMenuBar()
+    }
+
+    func addWorkspaceRoot(_ url: URL) {
+        let value = PathTools.contract(url, home: paths.home)
+        updateConfig { config in
+            if !config.workspaceRoots.contains(value) {
+                config.workspaceRoots.append(value)
+            }
+        }
+    }
+
+    func removeWorkspaceRoot(_ value: String) {
+        updateConfig { $0.workspaceRoots.removeAll { $0 == value } }
+    }
+
+    func addExclusion(_ url: URL) {
+        let value = PathTools.contract(url, home: paths.home)
+        updateConfig { config in
+            if !config.exclusions.contains(value) {
+                config.exclusions.append(value)
+            }
+        }
+    }
+
+    func removeExclusion(_ value: String) {
+        updateConfig { $0.exclusions.removeAll { $0 == value } }
+    }
+
+    func resetDefaults() {
+        config = .defaults
+        configStore.save(config)
+        cleanEngine = nil
+        showToast(t(.done), kind: .success)
+        rescan()
+    }
+
+    // MARK: - Actions
+
+    func openSettings() { openSettingsAction?() }
+    func openExpanded() { openExpandedAction?() }
+
+    func openAuditLog() {
+        let log = AuditLog(paths: paths)
+        log.touch()
+        NSWorkspace.shared.open(paths.auditLogFile)
+    }
+
+    func openConfigFolder() {
+        try? paths.prepare()
+        NSWorkspace.shared.open(paths.configDirectory)
+    }
+
+    func reveal(path: String) {
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+    }
+
+    func copy(path: String) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(path, forType: .string)
+        showToast(t(.copied), kind: .success)
+    }
+
+    func showToast(_ text: String, kind: ToastMessage.Kind) {
+        let message = ToastMessage(text: text, kind: kind)
+        toast = message
+        toastTask?.cancel()
+        toastTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 2_800_000_000)
+            guard !Task.isCancelled else { return }
+            guard let self, self.toast?.id == message.id else { return }
+            self.toast = nil
+        }
+    }
+}

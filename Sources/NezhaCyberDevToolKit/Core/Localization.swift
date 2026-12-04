@@ -1,0 +1,197 @@
+import Foundation
+
+enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
+    case system
+    case english
+    case chinese
+
+    var id: String { rawValue }
+
+    var labelKey: TextKey {
+        switch self {
+        case .system: return .langSystem
+        case .english: return .langEnglish
+        case .chinese: return .langChinese
+        }
+    }
+
+    func resolve(preferredLanguages: [String] = Locale.preferredLanguages) -> ResolvedLanguage {
+        switch self {
+        case .english: return .en
+        case .chinese: return .zh
+        case .system:
+            let first = preferredLanguages.first?.lowercased() ?? "en"
+            return first.hasPrefix("zh") ? .zh : .en
+        }
+    }
+}
+
+enum ResolvedLanguage: String, Sendable {
+    case en
+    case zh
+
+    var locale: Locale {
+        Locale(identifier: self == .zh ? "zh_Hans_CN" : "en_US")
+    }
+}
+
+enum TextKey: String, Sendable {
+    case appName, tagline
+    case totalReclaimable, itemCount, apkCount
+    case itemsLabel, apksLabel
+    case rescan, scanning, settings, pin, unpin, expand, quit
+    case searchPlaceholder, clear
+    case filterAll, filterMobile, filterXcode, filterAndroid, filterNode, filterGo, filterDocker, filterRubyPHP
+    case safeCache, rebuildRequired, caution
+    case apkTitle, apkSubtitle, viewList, hideList, sweepAll, sweepConfirmTitle, sweepConfirmBody
+    case cancel, confirmSweep, apkSwept, apkSweepPartial, fileCount, lastModified
+    case clean, cleaning, deleteApks, confirmCleanTitle, cleanNow
+    case freed, trashed, cleanFailed
+    case processWarning, processBlocked
+    case runXcode, runAndroidStudio, runGradle, runDocker, runFlutter
+    case noTargetsTitle, noTargetsBody, noMatchesTitle, noMatchesBody
+    case scanAge, neverScanned
+    case settingsTitle, workspaceRoots, workspaceRootsHint, addFolder, remove
+    case exclusions, exclusionsHint, addExclusion
+    case deletionMode, trashMode, permanentMode, trashHint, permanentHint
+    case autoCleanSafe, autoCleanSafeHint, strictGuard, strictGuardHint
+    case language, langSystem, langEnglish, langChinese, appearanceHint
+    case rescanOnOpen, rescanOnOpenHint, showSizeInMenuBar
+    case auditLog, auditLogHint, openLog, openConfigFolder, resetDefaults
+    case about, version, localOnly, safetyNote, protectedNote
+    case dockerDown, dockerDaemonDown, inspectOnly, dockerPruned
+    case dockerBuildCache, dockerDanglingImages, dockerStoppedContainers, dockerDiskImage
+    case scanNow, done
+    case copied, revealInFinder, copyPath
+    case overview, closingHint
+}
+
+enum L10n {
+    static func text(_ key: TextKey, _ language: ResolvedLanguage) -> String {
+        guard let entry = table[key] else { return key.rawValue }
+        return language == .zh ? entry.zh : entry.en
+    }
+
+    private static let table: [TextKey: (en: String, zh: String)] = [
+        .appName: ("Nezha Dev Toolkit", "哪吒开发者工具箱"),
+        .tagline: ("Reclaim space. Keep the toolchain.", "精准清理，不碰工具链。"),
+        .totalReclaimable: ("reclaimable", "可回收空间"),
+        .itemCount: ("%d items", "%d 项"),
+        .apkCount: ("%d APKs", "%d 个 APK"),
+        .itemsLabel: ("items", "项"),
+        .apksLabel: ("APKs", "个 APK"),
+
+        .rescan: ("Rescan", "重新扫描"),
+        .scanning: ("Scanning", "扫描中"),
+        .settings: ("Settings", "设置"),
+        .pin: ("Pin popover", "固定面板"),
+        .unpin: ("Unpin popover", "取消固定"),
+        .expand: ("Open full window", "打开完整窗口"),
+        .quit: ("Quit", "退出"),
+
+        .searchPlaceholder: ("Filter by project or path", "按工程名或路径筛选"),
+        .clear: ("Clear", "清空"),
+        .filterAll: ("All", "全部"),
+        .filterMobile: ("Flutter / Mobile", "Flutter / 移动端"),
+        .filterXcode: ("Xcode", "Xcode"),
+        .filterAndroid: ("Android", "Android"),
+        .filterNode: ("Node", "Node"),
+        .filterGo: ("Go", "Go"),
+        .filterDocker: ("Docker", "Docker"),
+        .filterRubyPHP: ("Ruby / PHP", "Ruby / PHP"),
+
+        .safeCache: ("Safe Cache", "安全缓存"),
+        .rebuildRequired: ("Rebuild Required", "需重新构建"),
+        .caution: ("Caution", "谨慎操作"),
+
+        .apkTitle: ("Found %d Flutter APKs across %d projects", "发现 %d 个 Flutter APK，覆盖 %d 个工程"),
+        .apkSubtitle: ("%@ total · only .apk files are removed", "共 %@ · 仅删除 .apk 文件"),
+        .viewList: ("View List", "查看列表"),
+        .hideList: ("Hide List", "收起列表"),
+        .sweepAll: ("Sweep All APKs", "一键清理 APK"),
+        .sweepConfirmTitle: ("Sweep %d APKs?", "确认清理 %d 个 APK？"),
+        .sweepConfirmBody: ("Only .apk files inside build folders are removed.", "仅删除 build 目录中的 .apk 文件。"),
+        .cancel: ("Cancel", "取消"),
+        .confirmSweep: ("Sweep", "确认清理"),
+        .apkSwept: ("Swept %d APKs · %@", "已清理 %d 个 APK · %@"),
+        .apkSweepPartial: ("%d removed · %d failed", "已删除 %d 个 · 失败 %d 个"),
+        .fileCount: ("%d files", "%d 个文件"),
+        .lastModified: ("Modified %@", "修改于 %@"),
+
+        .clean: ("Clean", "清理"),
+        .cleaning: ("Cleaning", "清理中"),
+        .deleteApks: ("Delete APKs", "删除 APK"),
+        .confirmCleanTitle: ("Clean %@?", "确认清理 %@？"),
+        .cleanNow: ("Clean Now", "立即清理"),
+        .freed: ("Freed %@", "已释放 %@"),
+        .trashed: ("Moved %@ to Trash", "已将 %@ 移至废纸篓"),
+        .cleanFailed: ("Cleanup failed: %@", "清理失败：%@"),
+        .processWarning: ("%@ is running", "%@ 正在运行"),
+        .processBlocked: ("Blocked: %@ is running", "已阻止：%@ 正在运行"),
+        .runXcode: ("Xcode", "Xcode"),
+        .runAndroidStudio: ("Android Studio", "Android Studio"),
+        .runGradle: ("Gradle daemon", "Gradle 守护进程"),
+        .runDocker: ("Docker Desktop", "Docker Desktop"),
+        .runFlutter: ("Flutter build", "Flutter 构建进程"),
+
+        .noTargetsTitle: ("Nothing to clean yet", "暂无可清理项"),
+        .noTargetsBody: ("Scanning covers Flutter, Xcode, Android, Node, Go, Docker, Ruby and PHP caches.", "扫描范围覆盖 Flutter、Xcode、Android、Node、Go、Docker、Ruby 与 PHP。"),
+        .noMatchesTitle: ("No matches", "没有匹配项"),
+        .noMatchesBody: ("Adjust the filter or the search text.", "请调整筛选条件或搜索词。"),
+        .scanAge: ("Scanned %@", "扫描于 %@"),
+        .neverScanned: ("Not scanned yet", "尚未扫描"),
+
+        .settingsTitle: ("Settings", "设置"),
+        .workspaceRoots: ("Workspace roots", "工作区目录"),
+        .workspaceRootsHint: ("Project artifacts and APK sweeps stay inside these folders.", "工程产物与 APK 清理仅限这些目录。"),
+        .addFolder: ("Add Folder", "添加目录"),
+        .remove: ("Remove", "移除"),
+        .exclusions: ("Exclusions", "排除目录"),
+        .exclusionsHint: ("Skipped while walking workspace roots.", "遍历工作区时跳过。"),
+        .addExclusion: ("Add Exclusion", "添加排除目录"),
+        .deletionMode: ("Deletion mode", "删除方式"),
+        .trashMode: ("macOS Trash", "移至废纸篓"),
+        .permanentMode: ("Permanent", "永久删除"),
+        .trashHint: ("Space returns after the Trash is emptied.", "清空废纸篓后才会真正释放空间。"),
+        .permanentHint: ("Immediate and cannot be undone.", "立即生效，无法恢复。"),
+        .autoCleanSafe: ("Clean Safe Cache without confirmation", "安全缓存免确认"),
+        .autoCleanSafeHint: ("Applies only to rows tagged Safe Cache.", "仅对标记为安全缓存的条目生效。"),
+        .strictGuard: ("Block cleanup while developer tools run", "工具运行时阻止清理"),
+        .strictGuardHint: ("Xcode, Android Studio, Gradle, Docker, Flutter builds.", "Xcode、Android Studio、Gradle、Docker 与 Flutter 构建。"),
+        .language: ("Language", "语言"),
+        .langSystem: ("Follow System", "跟随系统"),
+        .langEnglish: ("English", "English"),
+        .langChinese: ("简体中文", "简体中文"),
+        .appearanceHint: ("Appearance follows macOS automatically.", "外观自动跟随 macOS。"),
+        .rescanOnOpen: ("Rescan when the popover opens", "打开面板时重新扫描"),
+        .rescanOnOpenHint: ("Refreshes stale data after five minutes.", "数据超过五分钟时自动刷新。"),
+        .showSizeInMenuBar: ("Show reclaimable size in the menu bar", "在菜单栏显示可回收大小"),
+        .auditLog: ("Audit log", "审计日志"),
+        .auditLogHint: ("Every cleanup appends time, size and mode to cleanup.log.", "每次清理都会将时间、大小与方式写入 cleanup.log。"),
+        .openLog: ("Open Log", "打开日志"),
+        .openConfigFolder: ("Open Config Folder", "打开配置目录"),
+        .resetDefaults: ("Reset to Defaults", "恢复默认"),
+        .about: ("About", "关于"),
+        .version: ("Version", "版本"),
+        .localOnly: ("Local only. No network, no telemetry, no accounts.", "完全本地运行，无网络请求、无遥测、无账号。"),
+        .safetyNote: ("Canonical paths are checked against an allowlist before anything is removed.", "删除前会对规范化路径进行白名单校验。"),
+        .protectedNote: ("Always protected: home folders, /System, /Applications, .git, .ssh, .aws.", "始终保护：主目录、/System、/Applications、.git、.ssh、.aws。"),
+
+        .dockerDown: ("Docker daemon offline", "Docker 服务未连接"),
+        .dockerDaemonDown: ("Start Docker Desktop to inspect build cache and dangling images.", "启动 Docker Desktop 后可查看构建缓存与悬空镜像。"),
+        .inspectOnly: ("Inspect only", "仅查看"),
+        .dockerPruned: ("Docker prune finished", "Docker 清理完成"),
+        .dockerBuildCache: ("Build cache", "构建缓存"),
+        .dockerDanglingImages: ("Dangling images", "悬空镜像"),
+        .dockerStoppedContainers: ("Stopped containers", "已停止容器"),
+        .dockerDiskImage: ("Docker.raw disk image", "Docker.raw 磁盘镜像"),
+
+        .scanNow: ("Scan Now", "立即扫描"),
+        .done: ("Done", "完成"),
+        .copied: ("Path copied", "路径已复制"),
+        .revealInFinder: ("Reveal in Finder", "在 Finder 中显示"),
+        .copyPath: ("Copy Path", "复制路径"),
+        .overview: ("Overview", "概览"),
+        .closingHint: ("Click the menu bar icon to reopen.", "点击菜单栏图标可重新打开。")
+    ]
+}

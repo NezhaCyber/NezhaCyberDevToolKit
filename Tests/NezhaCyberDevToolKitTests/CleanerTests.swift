@@ -1,0 +1,109 @@
+import Foundation
+import XCTest
+@testable import NezhaCyberDevToolKit
+
+final class CleanerTests: NezhaTestCase {
+    private func makeEngine(workspace: TempWorkspace, projects: URL) -> CleanEngine {
+        CleanEngine(
+            paths: AppPaths(home: workspace.root),
+            workspaceRoots: [projects],
+            toolchain: ToolchainPaths()
+        )
+    }
+
+    func testPermanentCleanRemovesArtifactAndWritesAudit() throws {
+        let workspace = try makeWorkspace()
+        let projects = try workspace.directory("Projects")
+        let nodeModules = try workspace.directory("Projects/app/node_modules")
+        try workspace.file("Projects/app/node_modules/lib/index.js", bytes: 8192)
+        let engine = makeEngine(workspace: workspace, projects: projects)
+        let size = BlockSizer.measure(nodeModules)
+
+        let target = ScanTarget(
+            title: "app/node_modules",
+            path: nodeModules.path,
+            ecosystem: .node,
+            tier: .rebuild,
+            bytes: size.bytes,
+            fileCount: size.files,
+            modifiedAt: size.newest
+        )
+        let receipt = try engine.clean(target: target, method: .permanent)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: nodeModules.path))
+        XCTAssertGreaterThan(receipt.bytes, 0)
+        let log = try String(contentsOf: AppPaths(home: workspace.root).auditLogFile, encoding: .utf8)
+        XCTAssertTrue(log.contains("permanent"))
+        XCTAssertTrue(log.contains("node_modules"))
+    }
+
+    func testRefusedTargetRemainsOnDisk() throws {
+        let workspace = try makeWorkspace()
+        let projects = try workspace.directory("Projects")
+        let app = try workspace.directory("Projects/app")
+        let engine = makeEngine(workspace: workspace, projects: projects)
+
+        let target = ScanTarget(
+            title: "app",
+            path: app.path,
+            ecosystem: .node,
+            tier: .rebuild,
+            bytes: 4096,
+            fileCount: 1,
+            modifiedAt: nil
+        )
+
+        XCTAssertThrowsError(try engine.clean(target: target, method: .permanent))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: app.path))
+        let log = try String(contentsOf: AppPaths(home: workspace.root).auditLogFile, encoding: .utf8)
+        XCTAssertTrue(log.contains("refused"))
+    }
+
+    func testSweepRemovesOnlyAPKs() throws {
+        let workspace = try makeWorkspace()
+        let projects = try workspace.directory("Projects")
+        try workspace.file("Projects/app/build/app/outputs/flutter-apk/app-debug.apk", bytes: 2048)
+        try workspace.file("Projects/app/build/app/outputs/flutter-apk/app-release.apk", bytes: 4096)
+        let source = try workspace.file("Projects/app/lib/main.dart", bytes: 256)
+        let engine = makeEngine(workspace: workspace, projects: projects)
+
+        let apks = [
+            ApkFile(path: workspace.root.appendingPathComponent("Projects/app/build/app/outputs/flutter-apk/app-debug.apk").path, project: "app", bytes: 2048, modifiedAt: nil),
+            ApkFile(path: workspace.root.appendingPathComponent("Projects/app/build/app/outputs/flutter-apk/app-release.apk").path, project: "app", bytes: 4096, modifiedAt: nil)
+        ]
+        let result = engine.sweep(apks: apks, method: .permanent)
+
+        XCTAssertEqual(result.removedCount, 2)
+        XCTAssertTrue(result.failures.isEmpty)
+        XCTAssertEqual(result.bytes, 6144)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+    }
+
+    func testAuditLogRotation() throws {
+        let workspace = try makeWorkspace()
+        let paths = AppPaths(home: workspace.root)
+        let audit = AuditLog(paths: paths, limit: 100)
+
+        for index in 0..<12 {
+            audit.record(
+                action: "target",
+                path: "/tmp/example-\(index)",
+                bytes: 1024,
+                method: .trash,
+                outcome: "ok"
+            )
+        }
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: paths.rotatedAuditLogFile.path))
+        let current = try String(contentsOf: paths.auditLogFile, encoding: .utf8)
+        XCTAssertTrue(current.contains("target"))
+    }
+
+    func testDockerReclaimedBytesParsing() {
+        XCTAssertEqual(CleanEngine.reclaimedBytes(from: "Total reclaimed space: 1.2GB"), 1_200_000_000)
+        XCTAssertEqual(CleanEngine.reclaimedBytes(from: "total reclaimed space: 512MB"), 512_000_000)
+        XCTAssertEqual(CleanEngine.reclaimedBytes(from: "Deleted build cache objects"), 0)
+        XCTAssertEqual(DockerSizeParser.bytes("1.5GB"), 1_500_000_000)
+        XCTAssertEqual(DockerSizeParser.bytes("N/A"), 0)
+    }
+}
