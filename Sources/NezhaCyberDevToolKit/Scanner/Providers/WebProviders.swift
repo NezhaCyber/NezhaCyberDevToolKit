@@ -43,7 +43,9 @@ struct NodeCacheScanner: ScanProvider {
             TargetCandidate(path: home.appendingPathComponent("Library/Caches/pnpm").path, title: "pnpm store cache", ecosystem: .node, tier: .safe),
             TargetCandidate(path: home.appendingPathComponent("Library/Caches/Yarn").path, title: "Yarn cache", ecosystem: .node, tier: .safe),
             TargetCandidate(path: home.appendingPathComponent(".yarn/berry/cache").path, title: "Yarn Berry cache", ecosystem: .node, tier: .safe),
-            TargetCandidate(path: home.appendingPathComponent(".bun/install/cache").path, title: "Bun install cache", ecosystem: .node, tier: .safe)
+            TargetCandidate(path: home.appendingPathComponent(".bun/install/cache").path, title: "Bun install cache", ecosystem: .node, tier: .safe),
+            TargetCandidate(path: home.appendingPathComponent("Library/Caches/ms-playwright").path, title: "Playwright browsers", ecosystem: .node, tier: .rebuild),
+            TargetCandidate(path: home.appendingPathComponent(".cache/puppeteer").path, title: "Puppeteer browsers", ecosystem: .node, tier: .rebuild)
         ]
         return ScanBatch(targets: TargetFactory.materialize(candidates))
     }

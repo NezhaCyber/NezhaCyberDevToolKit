@@ -4,11 +4,18 @@ enum Ecosystem: String, CaseIterable, Codable, Identifiable, Sendable {
     case flutter
     case xcode
     case android
+    case ai
     case node
     case go
-    case docker
+    case python
+    case rust
+    case java
+    case dotnet
+    case cpp
     case ruby
     case php
+    case docker
+    case system
 
     var id: String { rawValue }
 
@@ -17,23 +24,10 @@ enum Ecosystem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .flutter: return .mobile
         case .xcode: return .xcode
         case .android: return .android
-        case .node: return .node
-        case .go: return .go
-        case .docker: return .docker
-        case .ruby, .php: return .rubyPHP
-        }
-    }
-
-    var monogram: String {
-        switch self {
-        case .flutter: return "FL"
-        case .xcode: return "XC"
-        case .android: return "AN"
-        case .node: return "JS"
-        case .go: return "GO"
-        case .docker: return "DK"
-        case .ruby: return "RB"
-        case .php: return "PHP"
+        case .node, .go, .python, .rust, .java, .dotnet, .cpp, .ruby, .php:
+            return .languages
+        case .docker, .system: return .infrastructure
+        case .ai: return .ai
         }
     }
 }
@@ -43,10 +37,9 @@ enum FilterGroup: String, CaseIterable, Identifiable, Sendable {
     case mobile
     case xcode
     case android
-    case node
-    case go
-    case docker
-    case rubyPHP
+    case languages
+    case ai
+    case infrastructure
 
     var id: String { rawValue }
 
@@ -56,10 +49,9 @@ enum FilterGroup: String, CaseIterable, Identifiable, Sendable {
         case .mobile: return .filterMobile
         case .xcode: return .filterXcode
         case .android: return .filterAndroid
-        case .node: return .filterNode
-        case .go: return .filterGo
-        case .docker: return .filterDocker
-        case .rubyPHP: return .filterRubyPHP
+        case .languages: return .filterLanguages
+        case .ai: return .filterAI
+        case .infrastructure: return .filterInfrastructure
         }
     }
 
@@ -69,10 +61,10 @@ enum FilterGroup: String, CaseIterable, Identifiable, Sendable {
         case .mobile: return ecosystem == .flutter
         case .xcode: return ecosystem == .xcode
         case .android: return ecosystem == .android
-        case .node: return ecosystem == .node
-        case .go: return ecosystem == .go
-        case .docker: return ecosystem == .docker
-        case .rubyPHP: return ecosystem == .ruby || ecosystem == .php
+        case .languages:
+            return [.node, .go, .python, .rust, .java, .dotnet, .cpp, .ruby, .php].contains(ecosystem)
+        case .ai: return ecosystem == .ai
+        case .infrastructure: return ecosystem == .docker || ecosystem == .system
         }
     }
 }
@@ -123,6 +115,7 @@ struct ScanTarget: Identifiable, Hashable, Codable, Sendable {
     var fileCount: Int
     var modifiedAt: Date?
     var action: TargetAction
+    var requiresAdmin: Bool
 
     init(
         id: UUID = UUID(),
@@ -133,7 +126,8 @@ struct ScanTarget: Identifiable, Hashable, Codable, Sendable {
         bytes: Int64,
         fileCount: Int,
         modifiedAt: Date?,
-        action: TargetAction = .delete
+        action: TargetAction = .delete,
+        requiresAdmin: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -144,6 +138,7 @@ struct ScanTarget: Identifiable, Hashable, Codable, Sendable {
         self.fileCount = fileCount
         self.modifiedAt = modifiedAt
         self.action = action
+        self.requiresAdmin = requiresAdmin
     }
 }
 
@@ -202,6 +197,8 @@ enum CleanRefusal: LocalizedError, Equatable {
     case toolUnavailable(String)
     case commandFailed(String)
     case processBusy(String)
+    case authorizationCancelled
+    case authorizationFailed(String)
 
     var errorDescription: String? {
         switch self {
@@ -213,6 +210,8 @@ enum CleanRefusal: LocalizedError, Equatable {
         case .toolUnavailable(let tool): return "\(tool) is not available"
         case .commandFailed(let message): return message
         case .processBusy(let name): return "\(name) is running"
+        case .authorizationCancelled: return "Administrator authorization was cancelled"
+        case .authorizationFailed(let message): return "Administrator authorization failed: \(message)"
         }
     }
 }

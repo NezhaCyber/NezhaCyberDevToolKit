@@ -96,6 +96,22 @@ final class PathGuardTests: NezhaTestCase {
         XCTAssertThrowsError(try guardrail.validateAPK(path: workspace.root.appendingPathComponent("Elsewhere/app.apk").path))
     }
 
+    func testPrivilegedSystemRootsAreSeparateFromNormalDeletion() throws {
+        let workspace = try makeWorkspace()
+        let systemRoot = try workspace.directory("Library/Caches/Homebrew")
+        try workspace.file("Library/Caches/Homebrew/cache.bin", bytes: 4096)
+        let sibling = try workspace.directory("Library/Caches/Other")
+        let guardrail = PathGuard(
+            home: workspace.root,
+            workspaceRoots: [],
+            systemRoots: [systemRoot]
+        )
+
+        XCTAssertNoThrow(try guardrail.validatePrivilegedDeletion(path: systemRoot.path))
+        XCTAssertThrowsError(try guardrail.validatePrivilegedDeletion(path: sibling.path))
+        XCTAssertThrowsError(try guardrail.validateDeletion(path: systemRoot.path))
+    }
+
     func testGitComponentIsRejected() throws {
         let workspace = try makeWorkspace()
         let projects = try workspace.directory("Projects")

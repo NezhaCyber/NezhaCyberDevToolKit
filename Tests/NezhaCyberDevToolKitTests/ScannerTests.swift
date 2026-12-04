@@ -104,6 +104,37 @@ final class ScannerTests: NezhaTestCase {
         XCTAssertTrue(titles.contains("Flutter SDK engine cache"))
     }
 
+    func testAIAndLanguageCachesAreDiscovered() throws {
+        let workspace = try makeWorkspace()
+        try workspace.file(".cache/huggingface/hub/models--demo/model.bin", bytes: 4096)
+        try workspace.file(".cache/huggingface/token", bytes: 32)
+        try workspace.file(".ollama/models/blobs/sha", bytes: 4096)
+        try workspace.file(".cache/pip/http-cache/entry", bytes: 1024)
+        try workspace.file(".cargo/registry/cache/crate.crate", bytes: 1024)
+        try workspace.file(".m2/repository/org/example/artifact.jar", bytes: 1024)
+        try workspace.file(".nuget/packages/package.nupkg", bytes: 1024)
+
+        let context = ScanContext(
+            home: workspace.root,
+            workspaceRoots: [],
+            exclusions: [],
+            environment: ["PATH": "/usr/bin:/bin"],
+            toolchain: ToolchainPaths()
+        )
+
+        let ai = AICacheScanner().scan(context)
+        let aiPaths = ai.targets.map(\.path)
+        XCTAssertTrue(aiPaths.contains(canonicalPath(workspace.root.appendingPathComponent(".cache/huggingface/hub"))))
+        XCTAssertTrue(aiPaths.contains(canonicalPath(workspace.root.appendingPathComponent(".ollama/models"))))
+        XCTAssertFalse(aiPaths.contains(canonicalPath(workspace.root.appendingPathComponent(".cache/huggingface"))))
+
+        let python = PythonCacheScanner().scan(context)
+        XCTAssertTrue(python.targets.contains { $0.title.hasPrefix("pip cache") })
+        XCTAssertTrue(RustCacheScanner().scan(context).targets.contains { $0.title == "Cargo registry cache" })
+        XCTAssertTrue(JavaCacheScanner().scan(context).targets.contains { $0.title == "Maven local repository" })
+        XCTAssertTrue(DotNetCacheScanner().scan(context).targets.contains { $0.title == "NuGet global packages" })
+    }
+
     func testEmptyWorkspaceProducesNothing() throws {
         let workspace = try makeWorkspace()
         let projects = try workspace.directory("Projects")

@@ -14,20 +14,27 @@ struct PopoverRootView: View {
                 FilterStrip(model: model)
                 SearchBar(model: model)
 
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        if expanded {
-                            metricRow
+                ScrollViewReader { proxy in
+                    ScrollView(.vertical, showsIndicators: false) {
+                        LazyVStack(alignment: .leading, spacing: 12) {
+                            if expanded {
+                                metricRow
+                            }
+                            if !model.apks.isEmpty {
+                                ApkSweeperCard(model: model)
+                                    .transition(.opacity.combined(with: .move(edge: .top)))
+                            }
+                            contentState
                         }
-                        if !model.apks.isEmpty {
-                            ApkSweeperCard(model: model)
-                                .transition(.opacity.combined(with: .move(edge: .top)))
-                        }
-                        contentState
+                        .padding(.vertical, 10)
+                        .id("top")
+                        .animation(reduceMotion ? nil : Motion.spring, value: model.filteredTargets.map(\.id))
+                        .animation(reduceMotion ? nil : Motion.spring, value: model.apks.map(\.id))
                     }
-                    .padding(.vertical, 10)
-                    .animation(reduceMotion ? nil : Motion.spring, value: model.filteredTargets.map(\.id))
-                    .animation(reduceMotion ? nil : Motion.spring, value: model.apks.map(\.id))
+                    .onAppear { scrollToTop(proxy) }
+                    .onReceive(model.$lastScanAt.dropFirst()) { _ in scrollToTop(proxy) }
+                    .onReceive(model.$filter.dropFirst()) { _ in scrollToTop(proxy) }
+                    .onReceive(model.$searchText.dropFirst()) { _ in scrollToTop(proxy) }
                 }
 
                 FooterBar(model: model)
@@ -43,6 +50,12 @@ struct PopoverRootView: View {
         .frame(maxWidth: expanded ? .infinity : nil, maxHeight: expanded ? .infinity : nil)
         .background(PopoverBackdrop())
         .animation(reduceMotion ? nil : Motion.spring, value: model.toast?.id)
+    }
+
+    private func scrollToTop(_ proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : Motion.quick) {
+            proxy.scrollTo("top", anchor: .top)
+        }
     }
 
     @ViewBuilder

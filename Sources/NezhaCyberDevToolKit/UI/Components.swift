@@ -8,9 +8,16 @@ extension Ecosystem {
         case .android: return "candybarphone"
         case .node: return "shippingbox.fill"
         case .go: return "chevron.left.forwardslash.chevron.right"
+        case .python: return "curlybraces"
+        case .rust: return "gearshape.2"
+        case .java: return "cup.and.saucer.fill"
+        case .dotnet: return "square.grid.2x2"
+        case .cpp: return "hammer"
         case .docker: return "cube.fill"
         case .ruby: return "diamond.fill"
         case .php: return "globe"
+        case .ai: return "cpu"
+        case .system: return "lock.shield"
         }
     }
 }

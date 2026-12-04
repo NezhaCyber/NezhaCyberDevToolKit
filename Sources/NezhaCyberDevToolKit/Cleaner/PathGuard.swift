@@ -28,8 +28,71 @@ enum CacheCatalog {
             home.appendingPathComponent(".gem"),
             home.appendingPathComponent(".bundle/cache"),
             home.appendingPathComponent("Library/Caches/composer"),
-            home.appendingPathComponent(".composer/cache")
+            home.appendingPathComponent(".composer/cache"),
+            home.appendingPathComponent("Library/Caches/pip"),
+            home.appendingPathComponent(".cache/pip"),
+            home.appendingPathComponent("Library/Caches/uv"),
+            home.appendingPathComponent(".cache/uv"),
+            home.appendingPathComponent("Library/Caches/pypoetry"),
+            home.appendingPathComponent(".cache/pypoetry"),
+            home.appendingPathComponent("miniconda3/pkgs"),
+            home.appendingPathComponent("anaconda3/pkgs"),
+            home.appendingPathComponent("opt/anaconda3/pkgs"),
+            home.appendingPathComponent("opt/miniconda3/pkgs"),
+            home.appendingPathComponent(".conda/pkgs"),
+            home.appendingPathComponent(".cargo/registry/cache"),
+            home.appendingPathComponent(".cargo/registry/src"),
+            home.appendingPathComponent(".cargo/git/checkouts"),
+            home.appendingPathComponent(".rustup/downloads"),
+            home.appendingPathComponent(".m2/repository"),
+            home.appendingPathComponent(".ivy2/cache"),
+            home.appendingPathComponent("Library/Caches/JetBrains"),
+            home.appendingPathComponent(".nuget/packages"),
+            home.appendingPathComponent("Library/Caches/NuGet"),
+            home.appendingPathComponent(".ccache"),
+            home.appendingPathComponent("Library/Caches/ccache"),
+            home.appendingPathComponent("Library/Caches/Mozilla.sccache"),
+            home.appendingPathComponent(".cache/huggingface/hub"),
+            home.appendingPathComponent(".cache/huggingface/datasets"),
+            home.appendingPathComponent(".cache/torch"),
+            home.appendingPathComponent(".keras/models"),
+            home.appendingPathComponent(".keras/datasets"),
+            home.appendingPathComponent(".ollama/models"),
+            home.appendingPathComponent(".lmstudio/models"),
+            home.appendingPathComponent(".cache/lm-studio"),
+            home.appendingPathComponent(".cache/whisper"),
+            home.appendingPathComponent(".cache/mlx"),
+            home.appendingPathComponent("Library/Application Support/Cursor/Cache"),
+            home.appendingPathComponent("Library/Application Support/Cursor/CachedData"),
+            home.appendingPathComponent("Library/Application Support/Cursor/GPUCache"),
+            home.appendingPathComponent("Library/Application Support/Windsurf/Cache"),
+            home.appendingPathComponent("Library/Application Support/Windsurf/CachedData"),
+            home.appendingPathComponent("Library/Application Support/Windsurf/GPUCache"),
+            home.appendingPathComponent("Library/Caches/ms-playwright"),
+            home.appendingPathComponent(".cache/puppeteer"),
+            home.appendingPathComponent("Library/Caches/org.swift.swiftpm")
         ]
+    }
+
+    struct SystemCache {
+        let url: URL
+        let title: String
+        let tier: SafetyTier
+    }
+
+    /// Shared/system caches. These are allowed only through the privileged
+    /// deletion path and always require an administrator prompt.
+    static let systemCaches: [SystemCache] = [
+        SystemCache(url: URL(fileURLWithPath: "/Library/Caches/Homebrew"), title: "Homebrew shared cache", tier: .safe),
+        SystemCache(url: URL(fileURLWithPath: "/Library/Caches/ms-playwright"), title: "Playwright shared browsers", tier: .rebuild),
+        SystemCache(url: URL(fileURLWithPath: "/Library/Caches/com.apple.dt.Xcode"), title: "Xcode shared cache", tier: .safe),
+        SystemCache(url: URL(fileURLWithPath: "/Library/Caches/Google"), title: "Android Studio shared caches", tier: .safe),
+        SystemCache(url: URL(fileURLWithPath: "/Library/Developer/CoreSimulator/Caches"), title: "CoreSimulator shared caches", tier: .safe),
+        SystemCache(url: URL(fileURLWithPath: "/Library/Developer/Xcode/DerivedData"), title: "Xcode DerivedData (shared)", tier: .safe)
+    ]
+
+    static var systemRoots: [URL] {
+        systemCaches.map(\.url)
     }
 
     static func allowedRoots(home: URL, toolchain: ToolchainPaths) -> [URL] {
@@ -64,15 +127,22 @@ struct PathGuard: Sendable {
     let home: URL
     let workspaceRoots: [URL]
     let allowedRoots: [URL]
+    let systemRoots: [URL]
     let protectedExact: Set<String>
     let protectedSubtrees: [String]
 
-    init(home: URL, workspaceRoots: [URL], toolchain: ToolchainPaths = ToolchainPaths()) {
+    init(
+        home: URL,
+        workspaceRoots: [URL],
+        toolchain: ToolchainPaths = ToolchainPaths(),
+        systemRoots: [URL] = CacheCatalog.systemRoots
+    ) {
         let resolvedHome = home.standardizedFileURL.resolvingSymlinksInPath()
         self.home = resolvedHome
         self.workspaceRoots = workspaceRoots.map { $0.standardizedFileURL.resolvingSymlinksInPath() }
         self.allowedRoots = CacheCatalog.allowedRoots(home: home, toolchain: toolchain)
             .map { $0.standardizedFileURL.resolvingSymlinksInPath() }
+        self.systemRoots = systemRoots.map { $0.standardizedFileURL.resolvingSymlinksInPath() }
 
         let homePath = resolvedHome.path
         var exact: [String] = ["/", "/Users", homePath]
@@ -125,6 +195,29 @@ struct PathGuard: Sendable {
         throw CleanRefusal.outsideAllowlist(canonical.path)
     }
 
+    func validatePrivilegedDeletion(path: String) throws -> URL {
+        let raw = URL(fileURLWithPath: path)
+        guard let info = BlockSizer.info(at: path) else {
+            throw CleanRefusal.missing(path)
+        }
+        let kind = info.st_mode & S_IFMT
+        if kind == S_IFLNK {
+            throw CleanRefusal.symbolicLink(path)
+        }
+        guard kind == S_IFDIR else {
+            throw CleanRefusal.outsideAllowlist(path)
+        }
+
+        let canonical = raw.standardizedFileURL.resolvingSymlinksInPath()
+        let lowered = canonical.path.lowercased()
+        try ensureNoSensitiveComponents(canonical)
+
+        guard systemRoots.contains(where: { contains($0, canonical) }) else {
+            throw CleanRefusal.outsideAllowlist(canonical.path)
+        }
+        return canonical
+    }
+
     func validateAPK(path: String) throws -> URL {
         guard path.lowercased().hasSuffix(".apk") else {
             throw CleanRefusal.outsideAllowlist(path)
@@ -165,6 +258,10 @@ struct PathGuard: Sendable {
             throw CleanRefusal.protectedPath(canonical.path)
         }
 
+        try ensureNoSensitiveComponents(canonical)
+    }
+
+    private func ensureNoSensitiveComponents(_ canonical: URL) throws {
         let components = canonical.path.split(separator: "/").map(String.init)
         for component in components {
             let name = component.lowercased()

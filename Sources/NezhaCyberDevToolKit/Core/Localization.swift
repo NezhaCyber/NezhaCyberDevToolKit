@@ -41,14 +41,15 @@ enum TextKey: String, CaseIterable, Sendable {
     case itemsLabel, apksLabel
     case rescan, scanning, settings, pin, unpin, expand, quit
     case searchPlaceholder, clear
-    case filterAll, filterMobile, filterXcode, filterAndroid, filterNode, filterGo, filterDocker, filterRubyPHP
+    case filterAll, filterMobile, filterXcode, filterAndroid, filterLanguages, filterAI, filterInfrastructure
     case safeCache, rebuildRequired, caution
     case apkTitle, apkSubtitle, viewList, hideList, sweepAll, sweepConfirmTitle, sweepConfirmBody
     case cancel, confirmSweep, apkSwept, apkSweepPartial, fileCount, lastModified
     case clean, cleaning, deleteApks, confirmCleanTitle, cleanNow
+    case requiresAdmin, adminCleanBody, authorizeClean, authorizationCancelled
     case freed, trashed, cleanFailed
     case processWarning, processBlocked
-    case runXcode, runAndroidStudio, runGradle, runDocker, runFlutter
+    case runXcode, runAndroidStudio, runGradle, runDocker, runFlutter, runAI
     case noTargetsTitle, noTargetsBody, noMatchesTitle, noMatchesBody
     case scanAge, scannedJustNow, neverScanned
     case settingsTitle, workspaceRoots, workspaceRootsHint, addFolder, remove
@@ -97,10 +98,9 @@ enum L10n {
         .filterMobile: ("Flutter", "Flutter"),
         .filterXcode: ("Xcode", "Xcode"),
         .filterAndroid: ("Android", "Android"),
-        .filterNode: ("Node", "Node"),
-        .filterGo: ("Go", "Go"),
-        .filterDocker: ("Docker", "Docker"),
-        .filterRubyPHP: ("Ruby/PHP", "Ruby/PHP"),
+        .filterLanguages: ("Languages", "语言工具链"),
+        .filterAI: ("AI / ML", "AI / ML"),
+        .filterInfrastructure: ("Infra", "基础设施"),
 
         .safeCache: ("Safe Cache", "安全缓存"),
         .rebuildRequired: ("Rebuild Required", "需重新构建"),
@@ -128,6 +128,10 @@ enum L10n {
         .freed: ("Freed %@", "已释放 %@"),
         .trashed: ("Moved %@ to Trash", "已将 %@ 移至废纸篓"),
         .cleanFailed: ("Cleanup failed: %@", "清理失败：%@"),
+        .requiresAdmin: ("Administrator authorization required", "需要管理员授权"),
+        .adminCleanBody: ("macOS will request administrator authentication. This permanently deletes the cache; Trash does not apply.", "macOS 将要求管理员身份验证。缓存会被永久删除，不使用废纸篓。"),
+        .authorizeClean: ("Authorize & Clean", "授权并清理"),
+        .authorizationCancelled: ("Administrator authorization was cancelled.", "已取消管理员授权。"),
         .processWarning: ("%@ is running", "%@ 正在运行"),
         .processBlocked: ("Blocked: %@ is running", "已阻止：%@ 正在运行"),
         .runXcode: ("Xcode", "Xcode"),
@@ -135,9 +139,10 @@ enum L10n {
         .runGradle: ("Gradle daemon", "Gradle 守护进程"),
         .runDocker: ("Docker Desktop", "Docker Desktop"),
         .runFlutter: ("Flutter build", "Flutter 构建进程"),
+        .runAI: ("AI tool", "AI 工具"),
 
         .noTargetsTitle: ("Nothing to clean yet", "暂无可清理项"),
-        .noTargetsBody: ("Scanning covers Flutter, Xcode, Android, Node, Go, Docker, Ruby and PHP caches.", "扫描范围覆盖 Flutter、Xcode、Android、Node、Go、Docker、Ruby 与 PHP。"),
+        .noTargetsBody: ("Covers mobile, Apple, language, AI/ML and infrastructure caches.", "覆盖移动端、Apple、语言工具链、AI/ML 与基础设施缓存。"),
         .noMatchesTitle: ("No matches", "没有匹配项"),
         .noMatchesBody: ("Adjust the filter or the search text.", "请调整筛选条件或搜索词。"),
         .scanAge: ("Scanned %@", "扫描于 %@"),

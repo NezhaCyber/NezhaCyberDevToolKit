@@ -101,6 +101,81 @@ final class CleanerTests: NezhaTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: nodeModules.path))
     }
 
+    func testAdminCleanupUsesAuthorizationAndPermanentMethod() throws {
+        let workspace = try makeWorkspace()
+        let systemRoot = try workspace.directory("Library/Caches/Homebrew")
+        try workspace.file("Library/Caches/Homebrew/cache.bin", bytes: 8192)
+        let engine = CleanEngine(
+            paths: AppPaths(home: workspace.root),
+            workspaceRoots: [],
+            toolchain: ToolchainPaths(),
+            systemRoots: [systemRoot],
+            privilegedRemoval: { path in
+                try FileManager.default.removeItem(atPath: path)
+            }
+        )
+        let target = ScanTarget(
+            title: "Homebrew shared cache",
+            path: systemRoot.path,
+            ecosystem: .system,
+            tier: .safe,
+            bytes: 1,
+            fileCount: 1,
+            modifiedAt: nil,
+            requiresAdmin: true
+        )
+
+        let receipt = try engine.clean(target: target, method: .trash)
+
+        XCTAssertEqual(receipt.method, .permanent)
+        XCTAssertGreaterThan(receipt.bytes, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: systemRoot.path))
+        let log = try String(contentsOf: AppPaths(home: workspace.root).auditLogFile, encoding: .utf8)
+        XCTAssertTrue(log.contains("admin"))
+    }
+
+    func testAdminCleanupCancellationLeavesTargetAndAuditsRefusal() throws {
+        let workspace = try makeWorkspace()
+        let systemRoot = try workspace.directory("Library/Caches/Homebrew")
+        try workspace.file("Library/Caches/Homebrew/cache.bin", bytes: 4096)
+        let engine = CleanEngine(
+            paths: AppPaths(home: workspace.root),
+            workspaceRoots: [],
+            toolchain: ToolchainPaths(),
+            systemRoots: [systemRoot],
+            privilegedRemoval: { _ in
+                throw CleanRefusal.authorizationCancelled
+            }
+        )
+        let target = ScanTarget(
+            title: "Homebrew shared cache",
+            path: systemRoot.path,
+            ecosystem: .system,
+            tier: .safe,
+            bytes: 4096,
+            fileCount: 1,
+            modifiedAt: nil,
+            requiresAdmin: true
+        )
+
+        XCTAssertThrowsError(try engine.clean(target: target, method: .trash)) { error in
+            guard let refusal = error as? CleanRefusal, case .authorizationCancelled = refusal else {
+                return XCTFail("expected authorizationCancelled, got \(error)")
+            }
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: systemRoot.path))
+        let log = try String(contentsOf: AppPaths(home: workspace.root).auditLogFile, encoding: .utf8)
+        XCTAssertTrue(log.contains("refused"))
+    }
+
+    func testPrivilegedDeleteScriptEscapesPath() throws {
+        let script = try PrivilegedDelete.script(for: "/tmp/cache\"quote\\backslash")
+        XCTAssertTrue(script.contains("quoted form of"))
+        XCTAssertTrue(script.contains("administrator privileges"))
+        XCTAssertTrue(script.contains("cache\\\"quote\\\\backslash"))
+        XCTAssertThrowsError(try PrivilegedDelete.script(for: "/tmp/bad\npath"))
+    }
+
     func testAuditLogRotation() throws {
         let workspace = try makeWorkspace()
         let paths = AppPaths(home: workspace.root)

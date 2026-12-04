@@ -159,6 +159,7 @@ struct TargetCandidate: Sendable {
     var ecosystem: Ecosystem
     var tier: SafetyTier
     var action: TargetAction = .delete
+    var requiresAdmin: Bool = false
 }
 
 enum TargetFactory {
@@ -187,7 +188,8 @@ enum TargetFactory {
                 bytes: size.bytes,
                 fileCount: size.files,
                 modifiedAt: size.newest,
-                action: candidate.action
+                action: candidate.action,
+                requiresAdmin: candidate.requiresAdmin
             )
             lock.lock()
             output[index] = target

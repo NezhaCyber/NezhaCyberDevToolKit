@@ -205,6 +205,9 @@ final class AppModel: ObservableObject {
         }
         confirmingTargetID = nil
         busyTargets.insert(target.id)
+        if target.requiresAdmin {
+            NSApp.activate(ignoringOtherApps: true)
+        }
         let method = config.deletionMethod
 
         Task { [weak self] in
@@ -218,7 +221,11 @@ final class AppModel: ObservableObject {
                 self.apply(receipt: receipt, target: target)
             } catch {
                 self.busyTargets.remove(target.id)
-                self.showToast(self.f(.cleanFailed, error.localizedDescription), kind: .failure)
+                if let refusal = error as? CleanRefusal, case .authorizationCancelled = refusal {
+                    self.showToast(self.t(.authorizationCancelled), kind: .warning)
+                } else {
+                    self.showToast(self.f(.cleanFailed, error.localizedDescription), kind: .failure)
+                }
             }
         }
     }

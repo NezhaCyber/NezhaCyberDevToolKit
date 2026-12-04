@@ -1,23 +1,41 @@
 import Foundation
 
 final class CleanEngine: @unchecked Sendable {
+    typealias PrivilegedRemoval = (String) throws -> Void
+
     private let policy: PathGuard
     private let audit: AuditLog
     private let dockerExecutable: URL?
+    private let privilegedRemoval: PrivilegedRemoval
 
-    init(paths: AppPaths, workspaceRoots: [URL], toolchain: ToolchainPaths? = nil) {
+    init(
+        paths: AppPaths,
+        workspaceRoots: [URL],
+        toolchain: ToolchainPaths? = nil,
+        systemRoots: [URL] = CacheCatalog.systemRoots,
+        privilegedRemoval: PrivilegedRemoval? = nil
+    ) {
         let resolved = toolchain ?? ToolchainPaths.resolve(
             home: paths.home,
             searchPaths: ShellEnvironment.searchPaths(home: paths.home)
         )
-        self.policy = PathGuard(home: paths.home, workspaceRoots: workspaceRoots, toolchain: resolved)
+        self.policy = PathGuard(
+            home: paths.home,
+            workspaceRoots: workspaceRoots,
+            toolchain: resolved,
+            systemRoots: systemRoots
+        )
         self.audit = AuditLog(paths: paths)
         self.dockerExecutable = resolved.dockerExecutable
+        self.privilegedRemoval = privilegedRemoval ?? { try PrivilegedDelete.remove(path: $0) }
     }
 
     func clean(target: ScanTarget, method: CleanMethod) throws -> CleanReceipt {
         switch target.action {
         case .delete:
+            if target.requiresAdmin {
+                return try cleanPrivileged(target)
+            }
             return try cleanPath(target, method: method)
         case .dockerBuilderPrune, .dockerImagePrune:
             return try pruneDocker(target)
@@ -129,6 +147,90 @@ final class CleanEngine: @unchecked Sendable {
             method: method,
             removedCount: 1,
             note: nil,
+            timestamp: Date()
+        )
+    }
+
+    private func cleanPrivileged(_ target: ScanTarget) throws -> CleanReceipt {
+        let url: URL
+        do {
+            url = try policy.validatePrivilegedDeletion(path: target.path)
+        } catch {
+            audit.record(
+                action: "target",
+                path: target.path,
+                bytes: target.bytes,
+                method: .permanent,
+                outcome: "refused",
+                note: error.localizedDescription
+            )
+            throw error
+        }
+
+        let measured = BlockSizer.measure(url).bytes
+        let bytes = measured > 0 ? measured : target.bytes
+
+        // Re-check after sizing. The administrator prompt is the only way this
+        // target is removed.
+        let confirmed: URL
+        do {
+            confirmed = try policy.validatePrivilegedDeletion(path: url.path)
+        } catch {
+            audit.record(
+                action: "target",
+                path: url.path,
+                bytes: bytes,
+                method: .permanent,
+                outcome: "refused",
+                note: error.localizedDescription
+            )
+            throw error
+        }
+
+        do {
+            try privilegedRemoval(confirmed.path)
+        } catch let refusal as CleanRefusal {
+            let cancelled = refusal == .authorizationCancelled
+            audit.record(
+                action: "target",
+                path: confirmed.path,
+                bytes: bytes,
+                method: .permanent,
+                outcome: cancelled ? "refused" : "failed",
+                note: refusal.localizedDescription
+            )
+            throw refusal
+        } catch {
+            audit.record(
+                action: "target",
+                path: confirmed.path,
+                bytes: bytes,
+                method: .permanent,
+                outcome: "failed",
+                note: error.localizedDescription
+            )
+            throw CleanRefusal.authorizationFailed(error.localizedDescription)
+        }
+
+        guard !PathTools.exists(confirmed) else {
+            throw CleanRefusal.commandFailed("Administrator deletion did not remove \(confirmed.path)")
+        }
+
+        audit.record(
+            action: "target",
+            path: confirmed.path,
+            bytes: bytes,
+            method: .permanent,
+            outcome: "ok",
+            note: "admin · \(target.title)"
+        )
+
+        return CleanReceipt(
+            path: confirmed.path,
+            bytes: bytes,
+            method: .permanent,
+            removedCount: 1,
+            note: "admin",
             timestamp: Date()
         )
     }

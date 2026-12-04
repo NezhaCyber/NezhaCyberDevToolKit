@@ -32,9 +32,16 @@ enum Palette {
         case .android: return Color(nsColor: .systemGreen)
         case .node: return Color(nsColor: .systemIndigo)
         case .go: return Color(nsColor: .systemCyan)
+        case .python: return Color(nsColor: .systemBlue)
+        case .rust: return Color(nsColor: .systemOrange)
+        case .java: return Color(nsColor: .systemRed)
+        case .dotnet: return Color(nsColor: .systemPurple)
+        case .cpp: return Color(nsColor: .systemBrown)
         case .docker: return Color(nsColor: .systemBlue)
         case .ruby: return Color(nsColor: .systemPink)
         case .php: return Color(nsColor: .systemPurple)
+        case .ai: return Color(nsColor: .systemPink)
+        case .system: return Color(nsColor: .systemGray)
         }
     }
 }

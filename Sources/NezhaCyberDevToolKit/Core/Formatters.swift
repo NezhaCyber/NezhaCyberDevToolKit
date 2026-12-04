@@ -79,6 +79,7 @@ enum ProcessHabit: String, CaseIterable, Sendable {
     case gradle
     case docker
     case flutter
+    case aiRuntime
 
     var labelKey: TextKey {
         switch self {
@@ -87,6 +88,7 @@ enum ProcessHabit: String, CaseIterable, Sendable {
         case .gradle: return .runGradle
         case .docker: return .runDocker
         case .flutter: return .runFlutter
+        case .aiRuntime: return .runAI
         }
     }
 
@@ -96,6 +98,7 @@ enum ProcessHabit: String, CaseIterable, Sendable {
         case .androidStudio, .gradle: return ecosystem == .android
         case .docker: return ecosystem == .docker
         case .flutter: return ecosystem == .flutter
+        case .aiRuntime: return ecosystem == .ai
         }
     }
 }

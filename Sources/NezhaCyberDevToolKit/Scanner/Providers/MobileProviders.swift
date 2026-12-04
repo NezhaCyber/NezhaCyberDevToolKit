@@ -121,6 +121,12 @@ struct XcodeCacheScanner: ScanProvider {
                 title: "CocoaPods spec repos",
                 ecosystem: .xcode,
                 tier: .rebuild
+            ),
+            TargetCandidate(
+                path: home.appendingPathComponent("Library/Caches/org.swift.swiftpm").path,
+                title: "SwiftPM cache",
+                ecosystem: .xcode,
+                tier: .safe
             )
         ])
 

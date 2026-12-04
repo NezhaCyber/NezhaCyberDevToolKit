@@ -253,7 +253,14 @@ enum ScanRunner {
             XcodeCacheScanner(),
             NodeCacheScanner(),
             GoCacheScanner(),
+            PythonCacheScanner(),
+            RustCacheScanner(),
+            JavaCacheScanner(),
+            DotNetCacheScanner(),
+            NativeCacheScanner(),
+            AICacheScanner(),
             DockerScanner(),
+            SystemCacheScanner(),
             RubyPHPScanner(),
             ProjectScanner()
         ]

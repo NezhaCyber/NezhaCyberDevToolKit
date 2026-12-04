@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D594A8D0F0696E2FBF603B15"
+               BlueprintIdentifier = "0358DB15CF994B0EB5F0FB51"
                BuildableName = "DevCache.app"
                BlueprintName = "DevCache"
                ReferencedContainer = "container:DevCache.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "D594A8D0F0696E2FBF603B15"
+            BlueprintIdentifier = "0358DB15CF994B0EB5F0FB51"
             BuildableName = "DevCache.app"
             BlueprintName = "DevCache"
             ReferencedContainer = "container:DevCache.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "D594A8D0F0696E2FBF603B15"
+            BlueprintIdentifier = "0358DB15CF994B0EB5F0FB51"
             BuildableName = "DevCache.app"
             BlueprintName = "DevCache"
             ReferencedContainer = "container:DevCache.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "D594A8D0F0696E2FBF603B15"
+            BlueprintIdentifier = "0358DB15CF994B0EB5F0FB51"
             BuildableName = "DevCache.app"
             BlueprintName = "DevCache"
             ReferencedContainer = "container:DevCache.xcodeproj">

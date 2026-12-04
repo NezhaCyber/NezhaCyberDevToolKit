@@ -160,6 +160,10 @@ enum ProcessWatcher {
         if text.contains("flutter_tools") || text.contains("/flutter/bin/flutter") || text.contains("flutter_tools.snapshot") {
             habits.insert(.flutter)
         }
+        if text.contains("ollama") || text.contains("lm studio") || text.contains("lmstudio")
+            || text.contains("cursor.app/") || text.contains("windsurf.app/") {
+            habits.insert(.aiRuntime)
+        }
         return habits
     }
 }

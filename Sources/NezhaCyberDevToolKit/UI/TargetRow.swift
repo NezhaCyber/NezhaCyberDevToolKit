@@ -8,9 +8,16 @@ extension Ecosystem {
         case .android: return "Android"
         case .node: return "Node.js"
         case .go: return "Go"
-        case .docker: return "Docker"
+        case .python: return "Python"
+        case .rust: return "Rust"
+        case .java: return "Java"
+        case .dotnet: return ".NET"
+        case .cpp: return "C / C++"
         case .ruby: return "Ruby"
         case .php: return "PHP"
+        case .docker: return "Docker"
+        case .ai: return "AI / ML"
+        case .system: return "System"
         }
     }
 }
@@ -90,6 +97,12 @@ struct TargetRow: View {
                                 .foregroundColor(Palette.warning)
                                 .help(model.f(.processWarning, model.habitLabel(warning)))
                         }
+                        if target.requiresAdmin {
+                            Image(systemName: "lock.shield.fill")
+                                .font(.system(size: 8.5))
+                                .foregroundColor(Palette.warning)
+                                .help(model.t(.requiresAdmin))
+                        }
                     }
 
                     HStack(spacing: 5) {
@@ -166,7 +179,7 @@ struct TargetRow: View {
             EmptyView()
         } else {
             Button {
-                if model.config.autoCleanSafeCaches && target.tier == .safe && !target.action.isDocker {
+                if model.config.autoCleanSafeCaches && target.tier == .safe && !target.action.isDocker && !target.requiresAdmin {
                     model.clean(target)
                 } else {
                     withAnimation(reduceMotion ? nil : Motion.spring) {
@@ -174,8 +187,14 @@ struct TargetRow: View {
                     }
                 }
             } label: {
-                Text(model.t(.clean))
-                    .font(Typography.caption(10.5, weight: .medium))
+                HStack(spacing: 3) {
+                    if target.requiresAdmin {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 8, weight: .semibold))
+                    }
+                    Text(model.t(.clean))
+                        .font(Typography.caption(10.5, weight: .medium))
+                }
                     .foregroundColor(hovering ? Palette.accent : Palette.ink)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 4)
@@ -201,7 +220,12 @@ struct TargetRow: View {
                     .font(Typography.caption(10, weight: .medium))
                     .foregroundColor(Palette.ink)
                     .lineLimit(1)
-                if let warning {
+                if target.requiresAdmin {
+                    Text(model.t(.requiresAdmin))
+                        .font(Typography.caption(9))
+                        .foregroundColor(Palette.warning)
+                        .lineLimit(1)
+                } else if let warning {
                     Text(model.f(.processWarning, model.habitLabel(warning)))
                         .font(Typography.caption(9))
                         .foregroundColor(Palette.warning)
@@ -212,6 +236,12 @@ struct TargetRow: View {
                         .foregroundColor(Palette.tertiary)
                         .lineLimit(1)
                 }
+                if target.requiresAdmin {
+                    Text(model.t(.adminCleanBody))
+                        .font(Typography.caption(8.5))
+                        .foregroundColor(Palette.tertiary)
+                        .lineLimit(2)
+                }
             }
 
             Spacer(minLength: 2)
@@ -221,7 +251,10 @@ struct TargetRow: View {
                     model.confirmingTargetID = nil
                 }
             }
-            SoftButton(title: model.t(.cleanNow), role: .primary) {
+            SoftButton(
+                title: model.t(target.requiresAdmin ? .authorizeClean : .cleanNow),
+                role: .primary
+            ) {
                 model.clean(target)
             }
         }
