@@ -65,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
+            DispatchQueue.main.async { window.makeFirstResponder(nil) }
             return
         }
 
@@ -92,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         controller.showWindow(nil)
         window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { window.makeFirstResponder(nil) }
     }
 
     private func showExpanded() {
@@ -100,6 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
+            DispatchQueue.main.async { window.makeFirstResponder(nil) }
             return
         }
 
@@ -127,6 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         controller.showWindow(nil)
         window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { window.makeFirstResponder(nil) }
     }
 
     private func makeWindow(

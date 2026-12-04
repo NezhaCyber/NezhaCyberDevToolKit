@@ -71,7 +71,7 @@ It never touches `android/`, `ios/`, `lib/`, lockfiles, Gradle files or any file
 - **Status bar item** — a template-rendered 乾坤圈/flame glyph plus the reclaimable total (`34.2 GB`). Left click toggles the popover; right click opens Rescan / Settings / Expand / Quit.
 - **Popover** — 440 × 620 pt, translucent, auto light/dark, anchored below the icon with `NSPopover`. It dismisses on outside click and can be pinned.
 - **Header** — total reclaimable, rescan spinner, pin, expand, settings.
-- **Filters** — All, Flutter/Mobile, Xcode, Android, Node, Go, Docker, Ruby/PHP, with per-filter counts.
+- **Filters** — All, Flutter, Xcode, Android, Node, Go, Docker, Ruby/PHP, compact enough that every filter stays visible.
 - **Search** — instant path/project filtering.
 - **Rows** — ecosystem badge, title, safety tag, truncated path (hover for the full path), physical size with tabular figures, last-modified age, per-row Clean button with inline confirmation.
 - **Settings window** — workspace roots, exclusions, Trash vs permanent, safe-cache auto-clean, strict process guard, rescan-on-open, menu bar size, language, log/config access.

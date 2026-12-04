@@ -13,7 +13,7 @@ struct PopoverRootView: View {
                 SearchBar(model: model)
 
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(alignment: .leading, spacing: 10) {
+                    LazyVStack(alignment: .leading, spacing: 12) {
                         if expanded {
                             metricRow
                         }
@@ -79,12 +79,12 @@ struct PopoverRootView: View {
     private func metric(title: String, value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(NezhaFont.number(16))
+                .font(NezhaFont.number(17))
                 .foregroundColor(NezhaTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(title)
-                .font(NezhaFont.caption(8.5))
+                .font(NezhaFont.caption(9.5))
                 .foregroundColor(NezhaTheme.secondary)
                 .lineLimit(1)
         }
@@ -92,12 +92,12 @@ struct PopoverRootView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(NezhaTheme.surface)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(tint.opacity(0.22), lineWidth: 0.6)
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .strokeBorder(tint.opacity(0.18), lineWidth: 0.6)
         )
     }
 
@@ -105,34 +105,32 @@ struct PopoverRootView: View {
         VStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text(model.t(.scanning))
-                .font(NezhaFont.caption(10))
+                .font(NezhaFont.caption(10.5))
                 .foregroundColor(NezhaTheme.secondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 34)
+        .padding(.vertical, 36)
     }
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            SealMark()
-                .scaleEffect(1.5)
-                .opacity(0.9)
-                .padding(.bottom, 6)
+            SealMark(size: 36)
+                .padding(.bottom, 4)
             Text(model.t(.noTargetsTitle))
                 .font(NezhaFont.title(13, weight: .semibold))
                 .foregroundColor(NezhaTheme.ink)
             Text(model.t(.noTargetsBody))
-                .font(NezhaFont.caption(9.5))
+                .font(NezhaFont.caption(10.5))
                 .foregroundColor(NezhaTheme.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 300)
-            CapsuleButton(title: model.t(.scanNow), systemImage: "arrow.clockwise", tint: NezhaTheme.ember) {
+            SoftButton(title: model.t(.scanNow), systemImage: "arrow.clockwise", role: .primary) {
                 model.rescan()
             }
-            .padding(.top, 2)
+            .padding(.top, 3)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 26)
+        .padding(.vertical, 28)
         .padding(.horizontal, 20)
     }
 
@@ -145,7 +143,7 @@ struct PopoverRootView: View {
                 .font(NezhaFont.title(12, weight: .semibold))
                 .foregroundColor(NezhaTheme.ink)
             Text(model.t(.noMatchesBody))
-                .font(NezhaFont.caption(9.5))
+                .font(NezhaFont.caption(10))
                 .foregroundColor(NezhaTheme.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -175,17 +173,17 @@ struct ToastView: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundColor(color)
             Text(toast.text)
-                .font(NezhaFont.caption(10, weight: .medium))
+                .font(NezhaFont.caption(10.5, weight: .medium))
                 .foregroundColor(NezhaTheme.ink)
                 .lineLimit(2)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .background(Capsule().fill(.regularMaterial))
-        .overlay(Capsule().strokeBorder(color.opacity(0.45), lineWidth: 0.6))
-        .shadow(color: Color.black.opacity(0.16), radius: 9, x: 0, y: 3)
+        .overlay(Capsule().strokeBorder(color.opacity(0.35), lineWidth: 0.6))
+        .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
     }
 }

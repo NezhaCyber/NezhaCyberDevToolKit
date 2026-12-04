@@ -1,30 +1,25 @@
 import SwiftUI
 
 struct SealMark: View {
+    var size: CGFloat = 30
+
     var body: some View {
         ZStack {
-            Circle()
+            RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [NezhaTheme.ember.opacity(0.20), NezhaTheme.gold.opacity(0.08)],
+                        colors: [NezhaTheme.ember, NezhaTheme.crimson],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                 )
-            Circle()
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [NezhaTheme.ember, NezhaTheme.gold],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1.2
-                )
+            RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.6)
             Image(systemName: "flame.fill")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(NezhaTheme.ember)
+                .font(.system(size: size * 0.43, weight: .semibold))
+                .foregroundColor(.white)
         }
-        .frame(width: 30, height: 30)
+        .frame(width: size, height: size)
         .accessibilityLabel("Nezha")
     }
 }
@@ -35,18 +30,13 @@ struct EcosystemBadge: View {
     var body: some View {
         let color = NezhaTheme.ecosystemColor(ecosystem)
         ZStack {
-            Circle()
-                .fill(
-                    LinearGradient(
-                        colors: [color.opacity(0.92), color.opacity(0.55)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(color.opacity(0.13))
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .strokeBorder(color.opacity(0.18), lineWidth: 0.5)
             Text(ecosystem.monogram)
-                .font(.system(size: ecosystem == .php ? 7.5 : 8.5, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
+                .font(.system(size: ecosystem == .php ? 7 : 8.5, weight: .bold, design: .rounded))
+                .foregroundColor(color)
         }
         .frame(width: 26, height: 26)
     }
@@ -59,12 +49,11 @@ struct TierTag: View {
     var body: some View {
         let color = NezhaTheme.tierColor(tier)
         Text(label)
-            .font(NezhaFont.caption(8.5, weight: .semibold))
+            .font(NezhaFont.caption(8.5, weight: .medium))
             .foregroundColor(color)
-            .padding(.horizontal, 5)
+            .padding(.horizontal, 4.5)
             .padding(.vertical, 1.5)
-            .background(Capsule().fill(color.opacity(0.12)))
-            .overlay(Capsule().strokeBorder(color.opacity(0.28), lineWidth: 0.5))
+            .background(Capsule().fill(color.opacity(0.10)))
             .fixedSize()
     }
 }
@@ -81,16 +70,14 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(.system(size: 11.5, weight: .medium))
                 .foregroundColor(active ? NezhaTheme.ember : NezhaTheme.secondary)
                 .frame(width: size, height: size)
                 .background(
-                    Circle().fill(hovering ? NezhaTheme.surfaceStrong : Color.clear)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(hovering ? NezhaTheme.hairline : Color.clear)
                 )
-                .overlay(
-                    Circle().strokeBorder(hovering ? NezhaTheme.hairline : Color.clear, lineWidth: 0.5)
-                )
-                .contentShape(Circle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -98,56 +85,69 @@ struct IconButton: View {
     }
 }
 
-struct CapsuleButton: View {
+
+struct SoftButton: View {
+    enum Role {
+        case primary
+        case secondary
+    }
+
     let title: String
     var systemImage: String?
-    var filled = false
+    var role: Role = .secondary
     var tint: Color = NezhaTheme.ember
-    var compact = false
     let action: () -> Void
 
+    @Environment(\.isEnabled) private var isEnabled
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
                 if let systemImage {
-                    Image(systemName: systemImage).font(.system(size: compact ? 8.5 : 9.5, weight: .semibold))
+                    Image(systemName: systemImage)
+                        .font(.system(size: 9, weight: .medium))
                 }
-                Text(title).font(NezhaFont.caption(compact ? 9 : 10, weight: .semibold))
+                Text(title)
+                    .font(NezhaFont.caption(10.5, weight: .medium))
             }
-            .foregroundColor(filled ? Color.white : tint)
-            .padding(.horizontal, compact ? 8 : 10)
-            .padding(.vertical, compact ? 4 : 5)
+            .foregroundColor(role == .primary ? .white : NezhaTheme.ink)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
             .background(
-                Capsule().fill(filled ? tint : tint.opacity(hovering ? 0.16 : 0.08))
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(role == .primary ? tint.opacity(hovering ? 1 : 0.94) : NezhaTheme.surfaceStrong)
             )
             .overlay(
-                Capsule().strokeBorder(tint.opacity(filled ? 0 : 0.28), lineWidth: 0.6)
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(
+                        role == .primary
+                            ? Color.white.opacity(0.14)
+                            : (hovering ? tint.opacity(0.38) : NezhaTheme.hairlineStrong),
+                        lineWidth: 0.6
+                    )
             )
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .opacity(isEnabled ? 1 : 0.45)
     }
 }
 
 struct SectionLabel: View {
     let title: String
-    var trailing: String?
+    let trailing: String
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(title.uppercased())
-                .font(NezhaFont.caption(9, weight: .semibold))
-                .tracking(0.7)
-                .foregroundColor(NezhaTheme.tertiary)
+            Text(title)
+                .font(NezhaFont.caption(10.5, weight: .semibold))
+                .foregroundColor(NezhaTheme.secondary)
             Spacer()
-            if let trailing {
-                Text(trailing)
-                    .font(NezhaFont.mono(9))
-                    .foregroundColor(NezhaTheme.tertiary)
-            }
+            Text(trailing)
+                .font(NezhaFont.mono(9.5))
+                .foregroundColor(NezhaTheme.tertiary)
         }
         .padding(.horizontal, 14)
     }

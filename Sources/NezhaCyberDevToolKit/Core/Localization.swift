@@ -50,7 +50,7 @@ enum TextKey: String, CaseIterable, Sendable {
     case processWarning, processBlocked
     case runXcode, runAndroidStudio, runGradle, runDocker, runFlutter
     case noTargetsTitle, noTargetsBody, noMatchesTitle, noMatchesBody
-    case scanAge, neverScanned
+    case scanAge, scannedJustNow, neverScanned
     case settingsTitle, workspaceRoots, workspaceRootsHint, addFolder, remove
     case exclusions, exclusionsHint, addExclusion
     case deletionMode, trashMode, permanentMode, trashHint, permanentHint
@@ -58,6 +58,7 @@ enum TextKey: String, CaseIterable, Sendable {
     case language, langSystem, langEnglish, langChinese, appearanceHint
     case rescanOnOpen, rescanOnOpenHint, showSizeInMenuBar
     case auditLog, auditLogHint, openLog, openConfigFolder, resetDefaults
+    case localOnlyShort, auditShort, noWorkspaceRoots, noExclusions
     case about, version, localOnly, safetyNote, protectedNote
     case dockerDown, dockerDaemonDown, inspectOnly, dockerPruned
     case dockerBuildCache, dockerDanglingImages, dockerStoppedContainers, dockerDiskImage
@@ -92,13 +93,13 @@ enum L10n {
         .searchPlaceholder: ("Filter by project or path", "按工程名或路径筛选"),
         .clear: ("Clear", "清空"),
         .filterAll: ("All", "全部"),
-        .filterMobile: ("Flutter / Mobile", "Flutter / 移动端"),
+        .filterMobile: ("Flutter", "Flutter"),
         .filterXcode: ("Xcode", "Xcode"),
         .filterAndroid: ("Android", "Android"),
         .filterNode: ("Node", "Node"),
         .filterGo: ("Go", "Go"),
         .filterDocker: ("Docker", "Docker"),
-        .filterRubyPHP: ("Ruby / PHP", "Ruby / PHP"),
+        .filterRubyPHP: ("Ruby/PHP", "Ruby/PHP"),
 
         .safeCache: ("Safe Cache", "安全缓存"),
         .rebuildRequired: ("Rebuild Required", "需重新构建"),
@@ -139,6 +140,7 @@ enum L10n {
         .noMatchesTitle: ("No matches", "没有匹配项"),
         .noMatchesBody: ("Adjust the filter or the search text.", "请调整筛选条件或搜索词。"),
         .scanAge: ("Scanned %@", "扫描于 %@"),
+        .scannedJustNow: ("Scanned just now", "刚刚扫描"),
         .neverScanned: ("Not scanned yet", "尚未扫描"),
 
         .settingsTitle: ("Settings", "设置"),
@@ -174,6 +176,10 @@ enum L10n {
         .about: ("About", "关于"),
         .version: ("Version", "版本"),
         .localOnly: ("Local only. No network, no telemetry, no accounts.", "完全本地运行，无网络请求、无遥测、无账号。"),
+        .localOnlyShort: ("Local only · no telemetry", "本地运行 · 无遥测"),
+        .auditShort: ("Audit", "审计"),
+        .noWorkspaceRoots: ("No workspace folders yet", "尚未添加工作区"),
+        .noExclusions: ("No excluded folders", "尚未添加排除目录"),
         .safetyNote: ("Canonical paths are checked against an allowlist before anything is removed.", "删除前会对规范化路径进行白名单校验。"),
         .protectedNote: ("Always protected: home folders, /System, /Applications, .git, .ssh, .aws.", "始终保护：主目录、/System、/Applications、.git、.ssh、.aws。"),
 

@@ -90,6 +90,9 @@ final class AppModel: ObservableObject {
 
     var scanAgeText: String {
         guard let lastScanAt else { return t(.neverScanned) }
+        if Date().timeIntervalSince(lastScanAt) < 60 {
+            return t(.scannedJustNow)
+        }
         return f(.scanAge, RelativeTime.string(since: lastScanAt, language: language))
     }
 

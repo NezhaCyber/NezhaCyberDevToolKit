@@ -75,7 +75,7 @@ struct XcodeCacheScanner: ScanProvider {
             options: [.skipsHiddenFiles]
         ) {
             for entry in entries where BlockSizer.isRealDirectory(entry) {
-                let project = DerivedDataMetadata.projectName(in: entry) ?? entry.lastPathComponent
+                guard let project = DerivedDataMetadata.projectName(in: entry) else { continue }
                 candidates.append(TargetCandidate(
                     path: entry.path,
                     title: "DerivedData · \(project)",

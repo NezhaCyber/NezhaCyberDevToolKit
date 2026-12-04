@@ -44,13 +44,32 @@ enum ByteFormat {
 
 enum RelativeTime {
     static func string(since date: Date, language: ResolvedLanguage, now: Date = Date()) -> String {
-        if now.timeIntervalSince(date) < 60 {
+        let seconds = max(0, now.timeIntervalSince(date))
+        if seconds < 60 {
             return language == .zh ? "刚刚" : "just now"
         }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = language.locale
-        formatter.unitsStyle = .short
-        return formatter.localizedString(for: date, relativeTo: now)
+        let minutes = Int(seconds / 60)
+        if minutes < 60 {
+            return language == .zh ? "\(minutes) 分钟前" : "\(minutes) min ago"
+        }
+        let hours = minutes / 60
+        if hours < 24 {
+            return language == .zh ? "\(hours) 小时前" : "\(hours) hr ago"
+        }
+        let days = hours / 24
+        if days < 7 {
+            return language == .zh ? "\(days) 天前" : "\(days) d ago"
+        }
+        let weeks = days / 7
+        if weeks < 5 {
+            return language == .zh ? "\(weeks) 周前" : "\(weeks) w ago"
+        }
+        let months = days / 30
+        if months < 12 {
+            return language == .zh ? "\(months) 个月前" : "\(months) mo ago"
+        }
+        let years = days / 365
+        return language == .zh ? "\(years) 年前" : "\(years) y ago"
     }
 }
 

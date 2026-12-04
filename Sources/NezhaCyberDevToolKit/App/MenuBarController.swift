@@ -88,7 +88,9 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         NSApp.activate(ignoringOtherApps: true)
         guard let button = statusItem.button else { return }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        popover.contentViewController?.view.window?.makeKey()
+        DispatchQueue.main.async {
+            self.popover.contentViewController?.view.window?.makeFirstResponder(nil)
+        }
     }
 
     private func showMenu() {

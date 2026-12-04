@@ -6,7 +6,7 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
                 header
                 workspaceCard
                 exclusionsCard
@@ -15,8 +15,9 @@ struct SettingsView: View {
                 auditCard
                 aboutCard
             }
-            .padding(20)
-            .frame(maxWidth: 720)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 22)
+            .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
         }
         .background(PopoverBackdrop())
@@ -24,13 +25,14 @@ struct SettingsView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(spacing: 11) {
+            SealMark(size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.t(.settingsTitle))
-                    .font(NezhaFont.title(19, weight: .bold))
+                    .font(NezhaFont.title(22, weight: .semibold))
                     .foregroundColor(NezhaTheme.ink)
                 Text(model.t(.tagline))
-                    .font(NezhaFont.caption(10))
+                    .font(NezhaFont.caption(10.5))
                     .foregroundColor(NezhaTheme.secondary)
             }
             Spacer()
@@ -38,53 +40,64 @@ struct SettingsView: View {
                 .font(NezhaFont.mono(10))
                 .foregroundColor(NezhaTheme.tertiary)
         }
+        .padding(.bottom, 2)
     }
 
     private var workspaceCard: some View {
-        SettingsCard(
-            title: model.t(.workspaceRoots),
-            subtitle: model.t(.workspaceRootsHint)
-        ) {
-            VStack(spacing: 5) {
-                ForEach(model.config.workspaceRoots, id: \.self) { path in
-                    pathRow(path) {
-                        model.removeWorkspaceRoot(path)
+        SettingsCard(title: model.t(.workspaceRoots), subtitle: model.t(.workspaceRootsHint)) {
+            VStack(alignment: .leading, spacing: 0) {
+                if model.config.workspaceRoots.isEmpty {
+                    Text(model.t(.noWorkspaceRoots))
+                        .font(NezhaFont.caption(11))
+                        .foregroundColor(NezhaTheme.tertiary)
+                        .padding(.vertical, 6)
+                } else {
+                    ForEach(model.config.workspaceRoots, id: \.self) { path in
+                        pathRow(path) {
+                            model.removeWorkspaceRoot(path)
+                        }
                     }
                 }
             }
+
             HStack {
-                CapsuleButton(
-                    title: model.t(.addFolder),
-                    systemImage: "folder.badge.plus",
-                    tint: NezhaTheme.ember
-                ) {
+                Button {
                     chooseFolder { model.addWorkspaceRoot($0) }
+                } label: {
+                    Label(model.t(.addFolder), systemImage: "folder.badge.plus")
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 Spacer()
-                Text("\(model.config.workspaceRoots.count)")
-                    .font(NezhaFont.mono(9))
-                    .foregroundColor(NezhaTheme.tertiary)
             }
         }
     }
 
     private var exclusionsCard: some View {
         SettingsCard(title: model.t(.exclusions), subtitle: model.t(.exclusionsHint)) {
-            VStack(spacing: 5) {
-                ForEach(model.config.exclusions, id: \.self) { path in
-                    pathRow(path) {
-                        model.removeExclusion(path)
+            VStack(alignment: .leading, spacing: 0) {
+                if model.config.exclusions.isEmpty {
+                    Text(model.t(.noExclusions))
+                        .font(NezhaFont.caption(11))
+                        .foregroundColor(NezhaTheme.tertiary)
+                        .padding(.vertical, 6)
+                } else {
+                    ForEach(model.config.exclusions, id: \.self) { path in
+                        pathRow(path) {
+                            model.removeExclusion(path)
+                        }
                     }
                 }
             }
+
             HStack {
-                CapsuleButton(
-                    title: model.t(.addExclusion),
-                    systemImage: "folder.badge.minus",
-                    tint: NezhaTheme.secondary
-                ) {
+                Button {
                     chooseFolder { model.addExclusion($0) }
+                } label: {
+                    Label(model.t(.addExclusion), systemImage: "folder.badge.minus")
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 Spacer()
             }
         }
@@ -101,26 +114,36 @@ struct SettingsView: View {
             .labelsHidden()
 
             Text(model.t(model.config.deletionMethod == .trash ? .trashHint : .permanentHint))
-                .font(NezhaFont.caption(9.5))
+                .font(NezhaFont.caption(10.5))
                 .foregroundColor(NezhaTheme.secondary)
 
-            DividerLine().padding(.vertical, 2)
+            DividerLine().padding(.vertical, 3)
 
-            toggle(
+            toggleRow(
                 title: model.t(.autoCleanSafe),
                 subtitle: model.t(.autoCleanSafeHint),
-                binding: model.binding(\.autoCleanSafeCaches)
+                isOn: model.binding(\.autoCleanSafeCaches)
             )
-            toggle(
+            toggleRow(
                 title: model.t(.strictGuard),
                 subtitle: model.t(.strictGuardHint),
-                binding: model.binding(\.strictProcessGuard)
+                isOn: model.binding(\.strictProcessGuard)
             )
-            toggle(
+            toggleRow(
                 title: model.t(.rescanOnOpen),
                 subtitle: model.t(.rescanOnOpenHint),
-                binding: model.binding(\.rescanOnOpen)
+                isOn: model.binding(\.rescanOnOpen)
             )
+            DividerLine().padding(.vertical, 3)
+            HStack(spacing: 12) {
+                Text(model.t(.showSizeInMenuBar))
+                    .font(NezhaFont.caption(11.5))
+                    .foregroundColor(NezhaTheme.ink)
+                Spacer()
+                Toggle("", isOn: model.binding(\.showSizeInMenuBar))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+            }
         }
     }
 
@@ -133,109 +156,130 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-
-            Toggle(model.t(.showSizeInMenuBar), isOn: model.binding(\.showSizeInMenuBar))
-                .toggleStyle(.switch)
-                .font(NezhaFont.caption(10.5))
-                .foregroundColor(NezhaTheme.ink)
         }
     }
 
     private var auditCard: some View {
         SettingsCard(title: model.t(.auditLog), subtitle: model.t(.auditLogHint)) {
             Text(model.paths.auditLogFile.path)
-                .font(NezhaFont.mono(9))
+                .font(NezhaFont.mono(9.5))
                 .foregroundColor(NezhaTheme.tertiary)
                 .lineLimit(1)
                 .truncationMode(.middle)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(NezhaTheme.field)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(NezhaTheme.hairline, lineWidth: 0.6)
+                )
 
             HStack(spacing: 8) {
-                CapsuleButton(title: model.t(.openLog), systemImage: "doc.text", tint: NezhaTheme.jade) {
+                Button {
                     model.openAuditLog()
+                } label: {
+                    Label(model.t(.openLog), systemImage: "doc.text")
                 }
-                CapsuleButton(title: model.t(.openConfigFolder), systemImage: "folder", tint: NezhaTheme.secondary) {
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+
+                Button {
                     model.openConfigFolder()
+                } label: {
+                    Label(model.t(.openConfigFolder), systemImage: "folder")
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+
                 Spacer()
-                CapsuleButton(title: model.t(.resetDefaults), systemImage: "arrow.counterclockwise", tint: NezhaTheme.crimson) {
+
+                Button(model.t(.resetDefaults)) {
                     model.resetDefaults()
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(NezhaTheme.crimson)
             }
 
-            Text(model.t(.safetyNote))
-                .font(NezhaFont.caption(9))
-                .foregroundColor(NezhaTheme.tertiary)
-            Text(model.t(.protectedNote))
-                .font(NezhaFont.caption(9))
-                .foregroundColor(NezhaTheme.tertiary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(model.t(.safetyNote))
+                Text(model.t(.protectedNote))
+            }
+            .font(NezhaFont.caption(9.5))
+            .foregroundColor(NezhaTheme.tertiary)
         }
     }
 
     private var aboutCard: some View {
         SettingsCard(title: model.t(.about), subtitle: nil) {
             HStack(spacing: 10) {
-                SealMark()
+                SealMark(size: 32)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.t(.appName))
-                        .font(NezhaFont.title(12, weight: .semibold))
+                        .font(NezhaFont.title(12.5, weight: .semibold))
                         .foregroundColor(NezhaTheme.ink)
                     Text("\(model.t(.version)) \(AppVersion.current)")
-                        .font(NezhaFont.caption(9.5))
+                        .font(NezhaFont.caption(10))
                         .foregroundColor(NezhaTheme.secondary)
                 }
                 Spacer()
                 Text("NezhaCyber")
-                    .font(NezhaFont.caption(9.5, weight: .semibold))
+                    .font(NezhaFont.caption(10, weight: .medium))
                     .foregroundColor(NezhaTheme.ember)
             }
             Text(model.t(.localOnly))
-                .font(NezhaFont.caption(9.5))
+                .font(NezhaFont.caption(10.5))
                 .foregroundColor(NezhaTheme.secondary)
             Text("© \(AppVersion.year) NezhaCyber · MIT License")
-                .font(NezhaFont.caption(9))
+                .font(NezhaFont.caption(9.5))
                 .foregroundColor(NezhaTheme.tertiary)
         }
     }
 
     private func pathRow(_ path: String, onRemove: @escaping () -> Void) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: "folder.fill")
-                .font(.system(size: 9.5))
-                .foregroundColor(NezhaTheme.ember.opacity(0.8))
+        HStack(spacing: 8) {
+            Image(systemName: "folder")
+                .font(.system(size: 10.5))
+                .foregroundColor(NezhaTheme.secondary)
             Text(path)
-                .font(NezhaFont.mono(10))
+                .font(NezhaFont.caption(11.5))
                 .foregroundColor(NezhaTheme.ink)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 4)
             Button(action: onRemove) {
                 Image(systemName: "minus.circle.fill")
-                    .font(.system(size: 11))
-                    .foregroundColor(NezhaTheme.crimson.opacity(0.75))
+                    .font(.system(size: 11.5))
+                    .foregroundColor(NezhaTheme.tertiary)
             }
             .buttonStyle(.plain)
             .help(model.t(.remove))
         }
-        .padding(.horizontal, 9)
         .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(NezhaTheme.field)
-        )
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(NezhaTheme.hairline).frame(height: 0.6)
+        }
     }
 
-    private func toggle(title: String, subtitle: String, binding: Binding<Bool>) -> some View {
-        Toggle(isOn: binding) {
+    private func toggleRow(title: String, subtitle: String, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(NezhaFont.caption(10.5, weight: .medium))
+                    .font(NezhaFont.caption(11.5))
                     .foregroundColor(NezhaTheme.ink)
                 Text(subtitle)
-                    .font(NezhaFont.caption(8.5))
+                    .font(NezhaFont.caption(10))
                     .foregroundColor(NezhaTheme.tertiary)
             }
+            Spacer(minLength: 8)
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
         }
-        .toggleStyle(.switch)
     }
 
     private func chooseFolder(onPick: @escaping (URL) -> Void) {
@@ -264,20 +308,20 @@ struct SettingsCard<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(NezhaFont.title(12.5, weight: .semibold))
+                    .font(NezhaFont.title(13, weight: .semibold))
                     .foregroundColor(NezhaTheme.ink)
                 if let subtitle {
                     Text(subtitle)
-                        .font(NezhaFont.caption(9))
+                        .font(NezhaFont.caption(10.5))
                         .foregroundColor(NezhaTheme.tertiary)
                 }
             }
             content
         }
-        .padding(14)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(NezhaTheme.surface)

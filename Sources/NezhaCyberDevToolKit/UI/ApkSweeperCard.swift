@@ -7,17 +7,19 @@ struct ApkSweeperCard: View {
         VStack(spacing: 0) {
             summary
             if model.apkConfirming {
+                DividerLine()
                 confirmation
             }
             if model.apkListExpanded && !model.apks.isEmpty {
+                DividerLine()
                 fileList
             }
         }
-        .background(background)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.6)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(NezhaTheme.ember.opacity(0.22), lineWidth: 0.6)
         )
         .padding(.horizontal, 12)
     }
@@ -25,24 +27,31 @@ struct ApkSweeperCard: View {
     private var summary: some View {
         HStack(alignment: .top, spacing: 10) {
             ZStack {
-                Circle().fill(Color.white.opacity(0.16))
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [NezhaTheme.ember, NezhaTheme.crimson],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white)
             }
             .frame(width: 30, height: 30)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(model.f(.apkTitle, model.apks.count, model.apkProjectCount))
-                    .font(NezhaFont.title(12, weight: .bold))
-                    .foregroundColor(.white)
-                    .lineLimit(2)
+                    .font(NezhaFont.title(12, weight: .semibold))
+                    .foregroundColor(NezhaTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(model.f(.apkSubtitle, ByteFormat.precise(model.apkTotalBytes)))
-                    .font(NezhaFont.caption(9.5))
-                    .foregroundColor(.white.opacity(0.78))
+                    .font(NezhaFont.caption(10))
+                    .foregroundColor(NezhaTheme.secondary)
 
                 HStack(spacing: 6) {
-                    cardButton(
+                    SoftButton(
                         title: model.t(model.apkListExpanded ? .hideList : .viewList),
                         systemImage: model.apkListExpanded ? "chevron.up" : "list.bullet"
                     ) {
@@ -50,74 +59,72 @@ struct ApkSweeperCard: View {
                             model.apkListExpanded.toggle()
                         }
                     }
-                    cardButton(
+
+                    SoftButton(
                         title: model.t(.sweepAll),
                         systemImage: "trash",
-                        filled: true
+                        role: .primary
                     ) {
                         model.apkConfirming = true
                     }
                     .disabled(model.sweeping)
                 }
-                .padding(.top, 4)
+                .padding(.top, 3)
             }
+
+            Spacer(minLength: 0)
         }
-        .padding(11)
+        .padding(12)
     }
 
     private var confirmation: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Rectangle().fill(Color.white.opacity(0.16)).frame(height: 0.6)
+        VStack(alignment: .leading, spacing: 7) {
             Text(model.f(.sweepConfirmTitle, model.apks.count))
-                .font(NezhaFont.title(10.5, weight: .semibold))
-                .foregroundColor(.white)
+                .font(NezhaFont.title(11.5, weight: .semibold))
+                .foregroundColor(NezhaTheme.ink)
+            Text(model.t(.sweepConfirmBody))
+                .font(NezhaFont.caption(10))
+                .foregroundColor(NezhaTheme.secondary)
             HStack(spacing: 6) {
-                Text(model.t(.sweepConfirmBody))
-                    .font(NezhaFont.caption(9))
-                    .foregroundColor(.white.opacity(0.72))
-                    .lineLimit(2)
-                Spacer(minLength: 4)
-                cardButton(title: model.t(.cancel), filled: false) {
+                Spacer()
+                SoftButton(title: model.t(.cancel)) {
                     model.apkConfirming = false
                 }
-                cardButton(title: model.t(.confirmSweep), filled: true) {
+                SoftButton(title: model.t(.confirmSweep), role: .primary, tint: NezhaTheme.crimson) {
                     model.sweepAllApks()
                 }
             }
         }
-        .padding(.horizontal, 11)
-        .padding(.bottom, 10)
+        .padding(12)
     }
 
     private var fileList: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(Color.white.opacity(0.16)).frame(height: 0.6)
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(model.apks) { apk in
-                        apkRow(apk)
-                    }
+            ForEach(Array(model.apks.enumerated()), id: \.element.id) { index, apk in
+                apkRow(apk)
+                if index < model.apks.count - 1 {
+                    DividerLine()
+                        .padding(.leading, 30)
                 }
             }
-            .frame(maxHeight: 172)
         }
-        .background(Color.black.opacity(0.14))
+        .padding(.vertical, 3)
     }
 
     private func apkRow(_ apk: ApkFile) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: "shippingbox.fill")
-                .font(.system(size: 9))
-                .foregroundColor(.white.opacity(0.72))
+        HStack(spacing: 8) {
+            Image(systemName: "shippingbox")
+                .font(.system(size: 10))
+                .foregroundColor(NezhaTheme.tertiary)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(apk.project)
-                    .font(NezhaFont.caption(9, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.92))
+                    .font(NezhaFont.caption(10, weight: .medium))
+                    .foregroundColor(NezhaTheme.ink)
                     .lineLimit(1)
                 Text(PathTools.abbreviated(apk.path, components: 3))
-                    .font(NezhaFont.mono(8))
-                    .foregroundColor(.white.opacity(0.62))
+                    .font(NezhaFont.mono(8.5))
+                    .foregroundColor(NezhaTheme.tertiary)
                     .lineLimit(1)
                     .help(apk.path)
             }
@@ -125,67 +132,36 @@ struct ApkSweeperCard: View {
             Spacer(minLength: 4)
 
             Text(ByteFormat.precise(apk.bytes))
-                .font(NezhaFont.number(9))
-                .foregroundColor(.white.opacity(0.9))
+                .font(NezhaFont.number(10))
+                .foregroundColor(NezhaTheme.ink)
 
             Button {
                 model.deleteApk(apk)
             } label: {
                 Image(systemName: "trash")
-                    .font(.system(size: 8.5, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.75))
-                    .frame(width: 18, height: 18)
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundColor(NezhaTheme.tertiary)
+                    .frame(width: 20, height: 18)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(model.sweeping)
             .help(model.t(.deleteApks))
         }
-        .padding(.horizontal, 11)
+        .padding(.horizontal, 12)
         .padding(.vertical, 5)
     }
 
-    private var background: some View {
-        ZStack(alignment: .trailing) {
-            LinearGradient(
-                colors: [NezhaTheme.ember, NezhaTheme.crimson],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Image(systemName: "flame.fill")
-                .font(.system(size: 128, weight: .black))
-                .foregroundColor(.white.opacity(0.06))
-                .offset(x: 26, y: 4)
-                .allowsHitTesting(false)
-        }
-    }
-
-    private func cardButton(
-        title: String,
-        systemImage: String? = nil,
-        filled: Bool = false,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: 3) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 8, weight: .semibold))
-                }
-                Text(title)
-                    .font(NezhaFont.caption(9, weight: .semibold))
-            }
-            .foregroundColor(filled ? NezhaTheme.crimson : .white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(
-                Capsule().fill(filled ? Color.white : Color.white.opacity(0.14))
-            )
+    private var cardBackground: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(NezhaTheme.surface)
             .overlay(
-                Capsule().strokeBorder(Color.white.opacity(filled ? 0 : 0.26), lineWidth: 0.6)
+                LinearGradient(
+                    colors: [NezhaTheme.ember.opacity(0.09), NezhaTheme.gold.opacity(0.05)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             )
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 }
