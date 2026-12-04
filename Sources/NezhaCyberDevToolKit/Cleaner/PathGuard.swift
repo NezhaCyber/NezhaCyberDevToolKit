@@ -28,8 +28,7 @@ enum CacheCatalog {
             home.appendingPathComponent(".gem"),
             home.appendingPathComponent(".bundle/cache"),
             home.appendingPathComponent("Library/Caches/composer"),
-            home.appendingPathComponent(".composer/cache"),
-            home.appendingPathComponent("Library/Containers/com.docker.docker/Data/vms/0/data")
+            home.appendingPathComponent(".composer/cache")
         ]
     }
 

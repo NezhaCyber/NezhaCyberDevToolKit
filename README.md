@@ -200,7 +200,7 @@ ruby scripts/generate_xcodeproj.rb
 ```bash
 swift run                       # debug, menu bar item appears
 swift build -c release
-swift test                      # 30 unit tests
+swift test                      # 31 unit tests
 ```
 
 To produce a double-clickable, ad-hoc signed bundle:

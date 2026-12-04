@@ -35,7 +35,7 @@ enum ResolvedLanguage: String, Sendable {
     }
 }
 
-enum TextKey: String, Sendable {
+enum TextKey: String, CaseIterable, Sendable {
     case appName, tagline
     case totalReclaimable, itemCount, apkCount
     case itemsLabel, apksLabel

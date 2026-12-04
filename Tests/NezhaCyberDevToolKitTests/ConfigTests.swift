@@ -58,6 +58,17 @@ final class ConfigTests: NezhaTestCase {
         XCTAssertEqual(resolved.first?.lastPathComponent, "Code")
     }
 
+    func testEveryStringKeyIsTranslated() {
+        for key in TextKey.allCases {
+            let english = L10n.text(key, .en)
+            let chinese = L10n.text(key, .zh)
+            XCTAssertFalse(english.isEmpty, "empty EN for \(key)")
+            XCTAssertFalse(chinese.isEmpty, "empty ZH for \(key)")
+            XCTAssertNotEqual(english, key.rawValue, "missing EN for \(key)")
+            XCTAssertNotEqual(chinese, key.rawValue, "missing ZH for \(key)")
+        }
+    }
+
     func testLanguageResolution() {
         XCTAssertEqual(AppLanguage.english.resolve(preferredLanguages: ["zh-Hans"]), .en)
         XCTAssertEqual(AppLanguage.chinese.resolve(preferredLanguages: ["en-US"]), .zh)

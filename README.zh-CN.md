@@ -200,7 +200,7 @@ ruby scripts/generate_xcodeproj.rb
 ```bash
 swift run                       # 调试运行，菜单栏出现图标
 swift build -c release
-swift test                      # 30 个单元测试
+swift test                      # 31 个单元测试
 ```
 
 生成可双击运行、ad-hoc 签名的 `.app`：

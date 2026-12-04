@@ -1,7 +1,6 @@
 import Foundation
 
 final class CleanEngine: @unchecked Sendable {
-    private let paths: AppPaths
     private let policy: PathGuard
     private let audit: AuditLog
     private let dockerExecutable: URL?
@@ -11,7 +10,6 @@ final class CleanEngine: @unchecked Sendable {
             home: paths.home,
             searchPaths: ShellEnvironment.searchPaths(home: paths.home)
         )
-        self.paths = paths
         self.policy = PathGuard(home: paths.home, workspaceRoots: workspaceRoots, toolchain: resolved)
         self.audit = AuditLog(paths: paths)
         self.dockerExecutable = resolved.dockerExecutable
