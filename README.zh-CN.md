@@ -31,6 +31,8 @@ DevCache 只清理**磁盘缓存**，不会清理内存、日志、凭据、浏�
 - **菜单栏汇总**：状态栏显示可回收总量，点击后在图标下方打开紧凑面板。
 - **逐项清理**：每个缓存或产物一行，显示安全缓存、需重新构建、谨慎操作三档分级。
 - **原生交互**：AppKit 状态栏与 `NSPopover`、SwiftUI 内容、系统强调色、自动明暗模式、支持“减弱动态效果”、原生确认控件和数字动画。
+- **可见进度**：扫描时显示已完成扫描器数量、总扫描器数量与发现项数；清理、APK 删除和管理员授权分别显示忙碌状态。
+- **精确数值**：大小明确标注为磁盘实际分配字节、十进制单位；悬停可查看精确字节数、文件数量和修改时间；分组标题包含项数与分组总量。
 - **Flutter APK 清理**：聚合工作区内 `build/` 目录下的 `.apk`，支持展开文件列表与一键清理。
 - **更广的语言覆盖**：Python（pip、uv、Poetry、Conda）、Rust（Cargo、rustup）、Java（Maven、Ivy、JetBrains）、.NET（NuGet）、C/C++（ccache、sccache），以及 Flutter、Xcode、Android、Node.js、Go、Ruby 与 PHP。
 - **AI/ML 缓存**：Hugging Face hub/datasets、PyTorch、Keras、Ollama、LM Studio、Whisper、MLX，以及 Cursor/Windsurf 缓存。模型凭据和访问令牌不在任何清理目标内。

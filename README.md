@@ -31,6 +31,8 @@ DevCache removes **on-disk** caches only. It does not purge RAM, logs, credentia
 - **Menu bar summary** — the status item shows the reclaimable total; clicking it opens a compact popover anchored beneath the icon.
 - **Granular cleanup** — one row per cache or artifact. Safe Cache, Rebuild Required and Caution tiers are shown inline.
 - **Native interaction** — an AppKit status item and `NSPopover`, SwiftUI content, system accent color, automatic light/dark appearance, Reduce Motion support, native confirmation controls and animated totals.
+- **Visible progress** — each scan reports completed providers, total providers and items found; cleanup, APK sweeping and administrator authorization each show their own busy state.
+- **Exact values** — sizes are labelled as allocated disk bytes in decimal units. Hovering a size shows the exact byte count, file count and modification timestamp; section headers include item counts and totals.
 - **Flutter APK sweeper** — aggregated `.apk` discovery inside `build/` directories across workspace roots, with a file list and a single sweep action.
 - **Broader language coverage** — Python (pip, uv, Poetry, Conda), Rust (Cargo, rustup), Java (Maven, Ivy, JetBrains), .NET (NuGet), C/C++ (ccache, sccache) alongside Flutter, Xcode, Android, Node.js, Go, Ruby and PHP.
 - **AI/ML caches** — Hugging Face hub and datasets, PyTorch, Keras, Ollama, LM Studio, Whisper, MLX and Cursor/Windsurf caches. Model credentials and access tokens are excluded from every target.

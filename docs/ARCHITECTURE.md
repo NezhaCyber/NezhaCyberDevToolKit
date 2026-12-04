@@ -29,7 +29,9 @@ bundled root helper or daemon.
   Android, AI/ML, Node.js, Go, Python, Rust, Java/JVM, .NET, C/C++, Ruby, PHP,
   Docker and a fixed shared-system cache list.
 - Providers return `ScanBatch` values. The scan task collects them without
-  touching published state. When all providers finish, the result is
+  touching published state. Each completed batch reports a `ScanProgress`
+  with completed/total provider counts and items found, which drives the
+  visible progress bar. When all providers finish, the result is
   de-duplicated, sorted and applied to the model in a single main-actor
   transaction. The previous result remains visible while a refresh is in
   progress, so the popover does not collapse and rebuild during a rescan.
@@ -59,6 +61,12 @@ The size shown in a row is an estimate captured during the scan. Immediately
 before deletion, `CleanEngine` measures the canonical target again and uses
 that fresher number for the audit entry and the user-facing receipt. If the
 fresh measurement is zero, the scan-sized value is retained as a fallback.
+
+All displayed sizes are allocated bytes in decimal units (1 GB =
+1,000,000,000 bytes), matching Finder's storage convention. Exact byte counts,
+file counts and full modification timestamps are exposed through row tooltips;
+section headers carry item counts plus totals. Docker rows are labelled as
+`docker system df` reclaimables, not filesystem measurements.
 
 ## Deletion invariants
 
