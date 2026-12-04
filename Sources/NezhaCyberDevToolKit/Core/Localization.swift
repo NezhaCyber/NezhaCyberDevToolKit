@@ -36,7 +36,7 @@ enum ResolvedLanguage: String, Sendable {
 }
 
 enum TextKey: String, CaseIterable, Sendable {
-    case appName, tagline
+    case appName, tagline, madeBy
     case totalReclaimable, itemCount, apkCount
     case itemsLabel, apksLabel
     case rescan, scanning, settings, pin, unpin, expand, quit
@@ -74,8 +74,9 @@ enum L10n {
     }
 
     private static let table: [TextKey: (en: String, zh: String)] = [
-        .appName: ("Nezha Dev Toolkit", "哪吒开发者工具箱"),
-        .tagline: ("Reclaim space. Keep the toolchain.", "精准清理，不碰工具链。"),
+        .appName: ("DevCache", "DevCache"),
+        .tagline: ("Developer cache manager for macOS.", "macOS 开发者缓存管理器。"),
+        .madeBy: ("Made by NezhaCyber", "由 NezhaCyber 打造"),
         .totalReclaimable: ("reclaimable", "可回收空间"),
         .itemCount: ("%d items", "%d 项"),
         .apkCount: ("%d APKs", "%d 个 APK"),

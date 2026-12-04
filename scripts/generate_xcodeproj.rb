@@ -1,15 +1,16 @@
 #!/usr/bin/env ruby
-# Regenerates NezhaCyberDevToolKit.xcodeproj from the source tree.
+# Regenerates DevCache.xcodeproj from the source tree.
 # The checked-in project is authoritative for day-to-day work; this script
 # keeps it reproducible after files move.
 
 require "xcodeproj"
 
 ROOT = File.expand_path("..", __dir__)
-PROJECT_PATH = File.join(ROOT, "NezhaCyberDevToolKit.xcodeproj")
+PROJECT_PATH = File.join(ROOT, "DevCache.xcodeproj")
 SOURCES_ROOT = File.join(ROOT, "Sources/NezhaCyberDevToolKit")
-TARGET_NAME = "NezhaCyberDevToolKit"
-BUNDLE_ID = "dev.nezha.cyber.devtoolkit"
+TARGET_NAME = "DevCache"
+SOURCE_TARGET = "NezhaCyberDevToolKit"
+BUNDLE_ID = "com.nezha.devcache"
 
 def add_sources(group, directory, target)
   Dir.children(directory).sort.each do |entry|
@@ -56,7 +57,7 @@ target.build_configurations.each do |config|
   settings["PRODUCT_NAME"] = TARGET_NAME
   settings["PRODUCT_BUNDLE_IDENTIFIER"] = BUNDLE_ID
   settings["INFOPLIST_FILE"] = "Resources/Info.plist"
-  settings["CODE_SIGN_ENTITLEMENTS"] = "Resources/NezhaCyberDevToolKit.entitlements"
+  settings["CODE_SIGN_ENTITLEMENTS"] = "Resources/DevCache.entitlements"
   settings["CODE_SIGN_STYLE"] = "Automatic"
   settings["CODE_SIGN_IDENTITY"] = "-"
   settings["DEVELOPMENT_TEAM"] = ""
@@ -72,12 +73,12 @@ target.build_configurations.each do |config|
 end
 
 sources_group = project.main_group.new_group("Sources", "Sources")
-app_group = sources_group.new_group(TARGET_NAME, TARGET_NAME)
+app_group = sources_group.new_group(SOURCE_TARGET, SOURCE_TARGET)
 add_sources(app_group, SOURCES_ROOT, target)
 
 resources_group = project.main_group.new_group("Resources", "Resources")
 resources_group.new_file("Info.plist")
-resources_group.new_file("NezhaCyberDevToolKit.entitlements")
+resources_group.new_file("DevCache.entitlements")
 
 project.save
 

@@ -9,8 +9,9 @@ CONFIG="${CONFIG:-release}"
 VERSION="${VERSION:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 SWIFT_EXTRA_ARGS="${SWIFT_EXTRA_ARGS:-}"
-APP_NAME="NezhaCyberDevToolKit"
-BUNDLE_ID="dev.nezha.cyber.devtoolkit"
+APP_NAME="DevCache"
+SWIFT_PRODUCT="NezhaCyberDevToolKit"
+BUNDLE_ID="com.nezha.devcache"
 APP="$ROOT/dist/${APP_NAME}.app"
 
 if ! command -v swift >/dev/null 2>&1; then
@@ -22,7 +23,7 @@ echo "==> swift build -c $CONFIG"
 swift build --package-path "$ROOT" -c "$CONFIG" $SWIFT_EXTRA_ARGS
 
 BIN_DIR="$(swift build --package-path "$ROOT" -c "$CONFIG" $SWIFT_EXTRA_ARGS --show-bin-path)"
-BIN="$BIN_DIR/$APP_NAME"
+BIN="$BIN_DIR/$SWIFT_PRODUCT"
 if [[ ! -x "$BIN" ]]; then
     echo "build product not found at $BIN" >&2
     exit 1
@@ -46,7 +47,7 @@ PLIST="$APP/Contents/Info.plist"
 
 echo "==> ad-hoc codesign"
 codesign --force --sign - \
-    --entitlements "$ROOT/Resources/NezhaCyberDevToolKit.entitlements" \
+    --entitlements "$ROOT/Resources/DevCache.entitlements" \
     "$APP"
 
 echo

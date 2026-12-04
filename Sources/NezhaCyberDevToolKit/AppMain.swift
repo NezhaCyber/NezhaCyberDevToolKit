@@ -2,7 +2,7 @@ import AppKit
 
 @main
 @MainActor
-struct NezhaDevToolKitMain {
+struct DevCacheMain {
     static func main() {
         let application = NSApplication.shared
         let delegate = AppDelegate()

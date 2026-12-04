@@ -36,10 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appItem = NSMenuItem()
         mainMenu.addItem(appItem)
-        let appMenu = NSMenu(title: "Nezha Dev Toolkit")
+        let appMenu = NSMenu(title: "DevCache")
         appItem.submenu = appMenu
         appMenu.addItem(
-            withTitle: NSLocalizedString("Quit Nezha Dev Toolkit", comment: ""),
+            withTitle: NSLocalizedString("Quit DevCache", comment: ""),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )

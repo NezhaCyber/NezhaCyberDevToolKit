@@ -4,20 +4,14 @@ struct HeaderView: View {
     @ObservedObject var model: AppModel
     var expanded: Bool
 
-    var body: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 9) {
-                SealMark(size: 30)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(model.t(.appName))
-                        .font(NezhaFont.title(12.5, weight: .semibold))
-                        .foregroundColor(NezhaTheme.ink)
-                    Text(model.t(.tagline))
-                        .font(NezhaFont.caption(9.5))
-                        .foregroundColor(NezhaTheme.secondary)
-                        .lineLimit(1)
-                }
+    var body: some View {
+        VStack(spacing: 7) {
+            HStack(spacing: 8) {
+                Text(model.t(.appName))
+                    .font(Typography.title(13, weight: .semibold))
+                    .foregroundColor(Palette.ink)
 
                 Spacer(minLength: 4)
 
@@ -39,12 +33,16 @@ struct HeaderView: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(ByteFormat.precise(model.totalReclaimable))
-                    .font(NezhaFont.number(24))
-                    .foregroundColor(NezhaTheme.ink)
+                AnimatedBytesText(
+                    bytes: Double(model.totalReclaimable),
+                    font: Typography.number(24),
+                    color: Palette.ink
+                )
+                .animation(reduceMotion ? nil : Motion.numeric, value: model.totalReclaimable)
+
                 Text(model.t(.totalReclaimable))
-                    .font(NezhaFont.caption(10))
-                    .foregroundColor(NezhaTheme.secondary)
+                    .font(Typography.caption(10))
+                    .foregroundColor(Palette.secondary)
                 Spacer()
                 statusLabel
             }
@@ -86,13 +84,13 @@ struct HeaderView: View {
             HStack(spacing: 4) {
                 ProgressView().controlSize(.mini)
                 Text(model.t(.scanning))
-                    .font(NezhaFont.caption(9.5))
-                    .foregroundColor(NezhaTheme.secondary)
+                    .font(Typography.caption(9.5))
+                    .foregroundColor(Palette.secondary)
             }
         } else {
             Text(model.scanAgeText)
-                .font(NezhaFont.caption(9.5))
-                .foregroundColor(NezhaTheme.tertiary)
+                .font(Typography.caption(9.5))
+                .foregroundColor(Palette.tertiary)
                 .lineLimit(1)
         }
     }
@@ -100,6 +98,8 @@ struct HeaderView: View {
 
 struct FilterStrip: View {
     @ObservedObject var model: AppModel
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -116,7 +116,7 @@ struct FilterStrip: View {
                 stops: [
                     .init(color: .clear, location: 0),
                     .init(color: .black, location: 0.025),
-                    .init(color: .black, location: 0.88),
+                    .init(color: .black, location: 0.96),
                     .init(color: .clear, location: 1)
                 ],
                 startPoint: .leading,
@@ -128,29 +128,23 @@ struct FilterStrip: View {
     private func pill(for group: FilterGroup) -> some View {
         let selected = model.filter == group
         return Button {
-            withAnimation(.easeOut(duration: 0.14)) {
+            withAnimation(reduceMotion ? nil : Motion.spring) {
                 model.filter = group
             }
         } label: {
             Text(model.t(group.labelKey))
-                .font(NezhaFont.caption(10, weight: .medium))
-                .foregroundColor(selected ? .white : NezhaTheme.secondary)
+                .font(Typography.caption(10, weight: .medium))
+                .foregroundColor(selected ? .white : Palette.secondary)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 5)
-            .background(
-                Capsule().fill(
-                    selected ? AnyShapeStyle(NezhaTheme.ember) : AnyShapeStyle(NezhaTheme.surface)
+                .background(
+                    Capsule().fill(
+                        selected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Color.primary.opacity(0.05))
+                    )
                 )
-            )
-            .overlay(
-                Capsule().strokeBorder(
-                    selected ? Color.clear : NezhaTheme.hairline,
-                    lineWidth: 0.6
-                )
-            )
-            .contentShape(Capsule())
+                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle(scale: 0.98))
     }
 }
 
@@ -161,12 +155,12 @@ struct SearchBar: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 10.5, weight: .medium))
-                .foregroundColor(NezhaTheme.tertiary)
+                .foregroundColor(Palette.tertiary)
 
             TextField(model.t(.searchPlaceholder), text: $model.searchText)
                 .textFieldStyle(.plain)
-                .font(NezhaFont.caption(11))
-                .foregroundColor(NezhaTheme.ink)
+                .font(Typography.caption(11))
+                .foregroundColor(Palette.ink)
 
             if !model.searchText.isEmpty {
                 Button {
@@ -174,7 +168,7 @@ struct SearchBar: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 10))
-                        .foregroundColor(NezhaTheme.tertiary)
+                        .foregroundColor(Palette.tertiary)
                 }
                 .buttonStyle(.plain)
                 .help(model.t(.clear))
@@ -184,11 +178,11 @@ struct SearchBar: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(NezhaTheme.surface)
+                .fill(Palette.field)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(NezhaTheme.hairline, lineWidth: 0.6)
+                .strokeBorder(Palette.hairline, lineWidth: 0.6)
         )
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
@@ -202,10 +196,10 @@ struct FooterBar: View {
         HStack(spacing: 5) {
             Image(systemName: "lock.shield")
                 .font(.system(size: 9, weight: .medium))
-                .foregroundColor(NezhaTheme.secondary)
+                .foregroundColor(Palette.secondary)
             Text(model.t(.localOnlyShort))
-                .font(NezhaFont.caption(9))
-                .foregroundColor(NezhaTheme.tertiary)
+                .font(Typography.caption(9))
+                .foregroundColor(Palette.tertiary)
                 .lineLimit(1)
             Spacer(minLength: 6)
             Button {
@@ -215,16 +209,16 @@ struct FooterBar: View {
                     Image(systemName: "doc.text")
                     Text(model.t(.auditShort))
                 }
-                .font(NezhaFont.caption(9, weight: .medium))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(9, weight: .medium))
+                .foregroundColor(Palette.secondary)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .help(model.t(.auditLog))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
-        .background(NezhaTheme.surface.opacity(0.3))
+        .background(Color.primary.opacity(0.025))
         .overlay(alignment: .top) { DividerLine() }
     }
 }

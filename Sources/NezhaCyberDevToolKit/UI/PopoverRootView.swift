@@ -4,6 +4,8 @@ struct PopoverRootView: View {
     @ObservedObject var model: AppModel
     var expanded = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
@@ -19,10 +21,13 @@ struct PopoverRootView: View {
                         }
                         if !model.apks.isEmpty {
                             ApkSweeperCard(model: model)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
                         }
                         contentState
                     }
                     .padding(.vertical, 10)
+                    .animation(reduceMotion ? nil : Motion.spring, value: model.filteredTargets.map(\.id))
+                    .animation(reduceMotion ? nil : Motion.spring, value: model.apks.map(\.id))
                 }
 
                 FooterBar(model: model)
@@ -37,7 +42,7 @@ struct PopoverRootView: View {
         .frame(width: expanded ? nil : 440, height: expanded ? nil : 620)
         .frame(maxWidth: expanded ? .infinity : nil, maxHeight: expanded ? .infinity : nil)
         .background(PopoverBackdrop())
-        .animation(.easeInOut(duration: 0.2), value: model.toast?.id)
+        .animation(reduceMotion ? nil : Motion.spring, value: model.toast?.id)
     }
 
     @ViewBuilder
@@ -60,32 +65,40 @@ struct PopoverRootView: View {
             metric(
                 title: model.t(.totalReclaimable),
                 value: ByteFormat.precise(model.totalReclaimable),
-                tint: NezhaTheme.ember
+                animatedBytes: model.totalReclaimable
             )
             metric(
                 title: model.t(.itemsLabel),
                 value: "\(model.targets.count)",
-                tint: NezhaTheme.gold
+                animatedBytes: nil
             )
             metric(
                 title: model.t(.apksLabel),
                 value: "\(model.apks.count)",
-                tint: NezhaTheme.crimson
+                animatedBytes: nil
             )
         }
         .padding(.horizontal, 12)
     }
 
-    private func metric(title: String, value: String, tint: Color) -> some View {
+    private func metric(title: String, value: String, animatedBytes: Int64?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(NezhaFont.number(17))
-                .foregroundColor(NezhaTheme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            if let animatedBytes {
+                AnimatedBytesText(
+                    bytes: Double(animatedBytes),
+                    font: Typography.number(17),
+                    color: Palette.ink
+                )
+                .animation(reduceMotion ? nil : Motion.numeric, value: animatedBytes)
+            } else {
+                Text(value)
+                    .font(Typography.number(17))
+                    .foregroundColor(Palette.ink)
+                    .lineLimit(1)
+            }
             Text(title)
-                .font(NezhaFont.caption(9.5))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(9.5))
+                .foregroundColor(Palette.secondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -93,11 +106,11 @@ struct PopoverRootView: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(NezhaTheme.surface)
+                .fill(Palette.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .strokeBorder(tint.opacity(0.18), lineWidth: 0.6)
+                .strokeBorder(Palette.hairline, lineWidth: 0.6)
         )
     }
 
@@ -105,8 +118,8 @@ struct PopoverRootView: View {
         VStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text(model.t(.scanning))
-                .font(NezhaFont.caption(10.5))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(10.5))
+                .foregroundColor(Palette.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 36)
@@ -114,14 +127,16 @@ struct PopoverRootView: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            SealMark(size: 36)
-                .padding(.bottom, 4)
+            Image(systemName: "internaldrive")
+                .font(.system(size: 28, weight: .light))
+                .foregroundColor(Palette.tertiary)
+                .padding(.bottom, 2)
             Text(model.t(.noTargetsTitle))
-                .font(NezhaFont.title(13, weight: .semibold))
-                .foregroundColor(NezhaTheme.ink)
+                .font(Typography.title(13, weight: .semibold))
+                .foregroundColor(Palette.ink)
             Text(model.t(.noTargetsBody))
-                .font(NezhaFont.caption(10.5))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(10.5))
+                .foregroundColor(Palette.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 300)
             SoftButton(title: model.t(.scanNow), systemImage: "arrow.clockwise", role: .primary) {
@@ -138,13 +153,13 @@ struct PopoverRootView: View {
         VStack(spacing: 5) {
             Image(systemName: "line.3.horizontal.decrease.circle")
                 .font(.system(size: 20, weight: .light))
-                .foregroundColor(NezhaTheme.tertiary)
+                .foregroundColor(Palette.tertiary)
             Text(model.t(.noMatchesTitle))
-                .font(NezhaFont.title(12, weight: .semibold))
-                .foregroundColor(NezhaTheme.ink)
+                .font(Typography.title(12, weight: .semibold))
+                .foregroundColor(Palette.ink)
             Text(model.t(.noMatchesBody))
-                .font(NezhaFont.caption(10))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(10))
+                .foregroundColor(Palette.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 30)
@@ -156,9 +171,9 @@ struct ToastView: View {
 
     private var color: Color {
         switch toast.kind {
-        case .success: return NezhaTheme.jade
-        case .warning: return NezhaTheme.gold
-        case .failure: return NezhaTheme.crimson
+        case .success: return Palette.success
+        case .warning: return Palette.warning
+        case .failure: return Palette.danger
         }
     }
 
@@ -176,8 +191,8 @@ struct ToastView: View {
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(color)
             Text(toast.text)
-                .font(NezhaFont.caption(10.5, weight: .medium))
-                .foregroundColor(NezhaTheme.ink)
+                .font(Typography.caption(10.5, weight: .medium))
+                .foregroundColor(Palette.ink)
                 .lineLimit(2)
         }
         .padding(.horizontal, 12)

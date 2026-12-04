@@ -1,26 +1,17 @@
 import SwiftUI
 
-struct SealMark: View {
-    var size: CGFloat = 30
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [NezhaTheme.ember, NezhaTheme.crimson],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.6)
-            Image(systemName: "flame.fill")
-                .font(.system(size: size * 0.43, weight: .semibold))
-                .foregroundColor(.white)
+extension Ecosystem {
+    var symbolName: String {
+        switch self {
+        case .flutter: return "wind"
+        case .xcode: return "hammer.fill"
+        case .android: return "candybarphone"
+        case .node: return "shippingbox.fill"
+        case .go: return "chevron.left.forwardslash.chevron.right"
+        case .docker: return "cube.fill"
+        case .ruby: return "diamond.fill"
+        case .php: return "globe"
         }
-        .frame(width: size, height: size)
-        .accessibilityLabel("Nezha")
     }
 }
 
@@ -28,17 +19,16 @@ struct EcosystemBadge: View {
     let ecosystem: Ecosystem
 
     var body: some View {
-        let color = NezhaTheme.ecosystemColor(ecosystem)
-        ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(color.opacity(0.13))
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(color.opacity(0.18), lineWidth: 0.5)
-            Text(ecosystem.monogram)
-                .font(.system(size: ecosystem == .php ? 7 : 8.5, weight: .bold, design: .rounded))
-                .foregroundColor(color)
-        }
-        .frame(width: 26, height: 26)
+        let color = Palette.ecosystemColor(ecosystem)
+        Image(systemName: ecosystem.symbolName)
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundColor(color)
+            .frame(width: 26, height: 26)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(color.opacity(0.11))
+            )
+            .accessibilityHidden(true)
     }
 }
 
@@ -47,9 +37,9 @@ struct TierTag: View {
     let label: String
 
     var body: some View {
-        let color = NezhaTheme.tierColor(tier)
+        let color = Palette.tierColor(tier)
         Text(label)
-            .font(NezhaFont.caption(8.5, weight: .medium))
+            .font(Typography.caption(8.5, weight: .medium))
             .foregroundColor(color)
             .padding(.horizontal, 4.5)
             .padding(.vertical, 1.5)
@@ -71,20 +61,21 @@ struct IconButton: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 11.5, weight: .medium))
-                .foregroundColor(active ? NezhaTheme.ember : NezhaTheme.secondary)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundColor(active ? Palette.accent : Palette.secondary)
                 .frame(width: size, height: size)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(hovering ? NezhaTheme.hairline : Color.clear)
+                        .fill(hovering ? Color.primary.opacity(0.07) : Color.clear)
                 )
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .onHover { hovering = $0 }
+        .animation(Motion.quick, value: hovering)
         .help(help)
     }
 }
-
 
 struct SoftButton: View {
     enum Role {
@@ -95,7 +86,7 @@ struct SoftButton: View {
     let title: String
     var systemImage: String?
     var role: Role = .secondary
-    var tint: Color = NezhaTheme.ember
+    var tint: Color = Palette.accent
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
@@ -106,32 +97,31 @@ struct SoftButton: View {
             HStack(spacing: 4) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 9, weight: .medium))
+                        .font(.system(size: 9.5, weight: .medium))
                 }
                 Text(title)
-                    .font(NezhaFont.caption(10.5, weight: .medium))
+                    .font(Typography.caption(10.5, weight: .medium))
             }
-            .foregroundColor(role == .primary ? .white : NezhaTheme.ink)
+            .foregroundColor(role == .primary ? .white : Palette.ink)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(role == .primary ? tint.opacity(hovering ? 1 : 0.94) : NezhaTheme.surfaceStrong)
+                    .fill(role == .primary ? tint : Color.primary.opacity(hovering ? 0.09 : 0.06))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .strokeBorder(
-                        role == .primary
-                            ? Color.white.opacity(0.14)
-                            : (hovering ? tint.opacity(0.38) : NezhaTheme.hairlineStrong),
+                        role == .primary ? Color.clear : Palette.hairline,
                         lineWidth: 0.6
                     )
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .onHover { hovering = $0 }
-        .opacity(isEnabled ? 1 : 0.45)
+        .animation(Motion.quick, value: hovering)
+        .opacity(isEnabled ? 1 : 0.42)
     }
 }
 
@@ -142,12 +132,12 @@ struct SectionLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(title)
-                .font(NezhaFont.caption(10.5, weight: .semibold))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(10.5, weight: .semibold))
+                .foregroundColor(Palette.secondary)
             Spacer()
             Text(trailing)
-                .font(NezhaFont.mono(9.5))
-                .foregroundColor(NezhaTheme.tertiary)
+                .font(Typography.mono(9.5))
+                .foregroundColor(Palette.tertiary)
         }
         .padding(.horizontal, 14)
     }
@@ -156,7 +146,7 @@ struct SectionLabel: View {
 struct DividerLine: View {
     var body: some View {
         Rectangle()
-            .fill(NezhaTheme.hairline)
+            .fill(Palette.hairline)
             .frame(height: 0.6)
     }
 }

@@ -19,6 +19,8 @@ struct TargetsSectionView: View {
     @ObservedObject var model: AppModel
     let section: TargetSection
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         VStack(spacing: 6) {
             SectionLabel(
@@ -38,12 +40,16 @@ struct TargetsSectionView: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(NezhaTheme.surface)
+                    .fill(Palette.surface)
             )
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(NezhaTheme.hairline, lineWidth: 0.6)
+                    .strokeBorder(Palette.hairline, lineWidth: 0.6)
+            )
+            .animation(
+                reduceMotion ? nil : Motion.spring,
+                value: section.targets.map(\.id)
             )
         }
         .padding(.horizontal, 12)
@@ -54,6 +60,7 @@ struct TargetRow: View {
     @ObservedObject var model: AppModel
     let target: ScanTarget
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
 
     private var isConfirming: Bool { model.confirmingTargetID == target.id }
@@ -73,14 +80,14 @@ struct TargetRow: View {
                 VStack(alignment: .leading, spacing: 2.5) {
                     HStack(spacing: 5) {
                         Text(target.title)
-                            .font(NezhaFont.title(12, weight: .semibold))
-                            .foregroundColor(NezhaTheme.ink)
+                            .font(Typography.title(12, weight: .semibold))
+                            .foregroundColor(Palette.ink)
                             .lineLimit(1)
                             .truncationMode(.tail)
                         if let warning {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.system(size: 8.5))
-                                .foregroundColor(NezhaTheme.warning)
+                                .foregroundColor(Palette.warning)
                                 .help(model.f(.processWarning, model.habitLabel(warning)))
                         }
                     }
@@ -88,8 +95,8 @@ struct TargetRow: View {
                     HStack(spacing: 5) {
                         TierTag(tier: target.tier, label: model.tierLabel(target.tier))
                         Text(displayPath)
-                            .font(NezhaFont.mono(9))
-                            .foregroundColor(NezhaTheme.tertiary)
+                            .font(Typography.mono(9))
+                            .foregroundColor(Palette.tertiary)
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .help(target.path)
@@ -100,13 +107,13 @@ struct TargetRow: View {
 
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(ByteFormat.precise(target.bytes))
-                        .font(NezhaFont.number(11))
-                        .foregroundColor(target.action == .inspect ? NezhaTheme.secondary : NezhaTheme.ink)
+                        .font(Typography.number(11))
+                        .foregroundColor(target.action == .inspect ? Palette.secondary : Palette.ink)
                         .lineLimit(1)
                     if let modified = target.modifiedAt {
                         Text(RelativeTime.string(since: modified, language: model.language))
-                            .font(NezhaFont.caption(9))
-                            .foregroundColor(NezhaTheme.tertiary)
+                            .font(Typography.caption(9))
+                            .foregroundColor(Palette.tertiary)
                             .lineLimit(1)
                     }
                 }
@@ -125,17 +132,19 @@ struct TargetRow: View {
         }
         .background(
             isConfirming
-                ? NezhaTheme.ember.opacity(0.05)
-                : (hovering ? NezhaTheme.hairline.opacity(0.55) : Color.clear)
+                ? Palette.accent.opacity(0.05)
+                : (hovering ? Color.primary.opacity(0.035) : Color.clear)
         )
         .onHover { hovering = $0 }
+        .animation(Motion.quick, value: hovering)
+        .animation(reduceMotion ? nil : Motion.spring, value: isConfirming)
+        .transition(.opacity.combined(with: .move(edge: .top)))
         .contextMenu {
             if target.action == .delete {
                 Button(model.t(.revealInFinder)) { model.reveal(path: target.path) }
             }
             Button(model.t(.copyPath)) { model.copy(path: target.path) }
         }
-        .animation(.easeInOut(duration: 0.16), value: isConfirming)
     }
 
     @ViewBuilder
@@ -145,9 +154,9 @@ struct TargetRow: View {
                 Image(systemName: "eye")
                     .font(.system(size: 8.5))
                 Text(model.t(.inspectOnly))
-                    .font(NezhaFont.caption(9))
+                    .font(Typography.caption(9))
             }
-            .foregroundColor(NezhaTheme.tertiary)
+            .foregroundColor(Palette.tertiary)
             .fixedSize()
         } else if isBusy {
             ProgressView()
@@ -160,28 +169,27 @@ struct TargetRow: View {
                 if model.config.autoCleanSafeCaches && target.tier == .safe && !target.action.isDocker {
                     model.clean(target)
                 } else {
-                    model.confirmingTargetID = target.id
+                    withAnimation(reduceMotion ? nil : Motion.spring) {
+                        model.confirmingTargetID = target.id
+                    }
                 }
             } label: {
                 Text(model.t(.clean))
-                    .font(NezhaFont.caption(10.5, weight: .medium))
-                    .foregroundColor(hovering ? NezhaTheme.ember : NezhaTheme.ink)
+                    .font(Typography.caption(10.5, weight: .medium))
+                    .foregroundColor(hovering ? Palette.accent : Palette.ink)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 4)
                     .background(
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(NezhaTheme.surfaceStrong)
+                            .fill(Color.primary.opacity(hovering ? 0.08 : 0.05))
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(
-                                hovering ? NezhaTheme.ember.opacity(0.35) : NezhaTheme.hairlineStrong,
-                                lineWidth: 0.6
-                            )
+                            .strokeBorder(Palette.hairline, lineWidth: 0.6)
                     )
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .fixedSize()
         }
     }
@@ -190,18 +198,18 @@ struct TargetRow: View {
         HStack(spacing: 7) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(model.f(.confirmCleanTitle, ByteFormat.precise(target.bytes)))
-                    .font(NezhaFont.caption(10, weight: .medium))
-                    .foregroundColor(NezhaTheme.ink)
+                    .font(Typography.caption(10, weight: .medium))
+                    .foregroundColor(Palette.ink)
                     .lineLimit(1)
                 if let warning {
                     Text(model.f(.processWarning, model.habitLabel(warning)))
-                        .font(NezhaFont.caption(9))
-                        .foregroundColor(NezhaTheme.warning)
+                        .font(Typography.caption(9))
+                        .foregroundColor(Palette.warning)
                         .lineLimit(1)
                 } else {
                     Text(model.t(.safetyNote))
-                        .font(NezhaFont.caption(9))
-                        .foregroundColor(NezhaTheme.tertiary)
+                        .font(Typography.caption(9))
+                        .foregroundColor(Palette.tertiary)
                         .lineLimit(1)
                 }
             }
@@ -209,7 +217,9 @@ struct TargetRow: View {
             Spacer(minLength: 2)
 
             SoftButton(title: model.t(.cancel)) {
-                model.confirmingTargetID = nil
+                withAnimation(reduceMotion ? nil : Motion.spring) {
+                    model.confirmingTargetID = nil
+                }
             }
             SoftButton(title: model.t(.cleanNow), role: .primary) {
                 model.clean(target)

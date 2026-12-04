@@ -25,20 +25,14 @@ struct SettingsView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 11) {
-            SealMark(size: 34)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.t(.settingsTitle))
-                    .font(NezhaFont.title(22, weight: .semibold))
-                    .foregroundColor(NezhaTheme.ink)
-                Text(model.t(.tagline))
-                    .font(NezhaFont.caption(10.5))
-                    .foregroundColor(NezhaTheme.secondary)
-            }
+        HStack(alignment: .firstTextBaseline) {
+            Text(model.t(.settingsTitle))
+                .font(Typography.title(22, weight: .semibold))
+                .foregroundColor(Palette.ink)
             Spacer()
             Text("v\(AppVersion.current)")
-                .font(NezhaFont.mono(10))
-                .foregroundColor(NezhaTheme.tertiary)
+                .font(Typography.mono(10))
+                .foregroundColor(Palette.tertiary)
         }
         .padding(.bottom, 2)
     }
@@ -48,8 +42,8 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if model.config.workspaceRoots.isEmpty {
                     Text(model.t(.noWorkspaceRoots))
-                        .font(NezhaFont.caption(11))
-                        .foregroundColor(NezhaTheme.tertiary)
+                        .font(Typography.caption(11))
+                        .foregroundColor(Palette.tertiary)
                         .padding(.vertical, 6)
                 } else {
                     ForEach(model.config.workspaceRoots, id: \.self) { path in
@@ -78,8 +72,8 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if model.config.exclusions.isEmpty {
                     Text(model.t(.noExclusions))
-                        .font(NezhaFont.caption(11))
-                        .foregroundColor(NezhaTheme.tertiary)
+                        .font(Typography.caption(11))
+                        .foregroundColor(Palette.tertiary)
                         .padding(.vertical, 6)
                 } else {
                     ForEach(model.config.exclusions, id: \.self) { path in
@@ -114,8 +108,8 @@ struct SettingsView: View {
             .labelsHidden()
 
             Text(model.t(model.config.deletionMethod == .trash ? .trashHint : .permanentHint))
-                .font(NezhaFont.caption(10.5))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(10.5))
+                .foregroundColor(Palette.secondary)
 
             DividerLine().padding(.vertical, 3)
 
@@ -137,8 +131,8 @@ struct SettingsView: View {
             DividerLine().padding(.vertical, 3)
             HStack(spacing: 12) {
                 Text(model.t(.showSizeInMenuBar))
-                    .font(NezhaFont.caption(11.5))
-                    .foregroundColor(NezhaTheme.ink)
+                    .font(Typography.caption(11.5))
+                    .foregroundColor(Palette.ink)
                 Spacer()
                 Toggle("", isOn: model.binding(\.showSizeInMenuBar))
                     .labelsHidden()
@@ -162,8 +156,8 @@ struct SettingsView: View {
     private var auditCard: some View {
         SettingsCard(title: model.t(.auditLog), subtitle: model.t(.auditLogHint)) {
             Text(model.paths.auditLogFile.path)
-                .font(NezhaFont.mono(9.5))
-                .foregroundColor(NezhaTheme.tertiary)
+                .font(Typography.mono(9.5))
+                .foregroundColor(Palette.tertiary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .padding(.horizontal, 9)
@@ -171,11 +165,11 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(NezhaTheme.field)
+                        .fill(Palette.field)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(NezhaTheme.hairline, lineWidth: 0.6)
+                        .strokeBorder(Palette.hairline, lineWidth: 0.6)
                 )
 
             HStack(spacing: 8) {
@@ -202,41 +196,51 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .tint(NezhaTheme.crimson)
+                .tint(Palette.danger)
             }
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(model.t(.safetyNote))
                 Text(model.t(.protectedNote))
             }
-            .font(NezhaFont.caption(9.5))
-            .foregroundColor(NezhaTheme.tertiary)
+            .font(Typography.caption(9.5))
+            .foregroundColor(Palette.tertiary)
         }
     }
 
     private var aboutCard: some View {
         SettingsCard(title: model.t(.about), subtitle: nil) {
-            HStack(spacing: 10) {
-                SealMark(size: 32)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(Palette.brand)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Palette.brand.opacity(0.10))
+                    )
+                VStack(alignment: .leading, spacing: 1) {
                     Text(model.t(.appName))
-                        .font(NezhaFont.title(12.5, weight: .semibold))
-                        .foregroundColor(NezhaTheme.ink)
-                    Text("\(model.t(.version)) \(AppVersion.current)")
-                        .font(NezhaFont.caption(10))
-                        .foregroundColor(NezhaTheme.secondary)
+                        .font(Typography.title(12.5, weight: .semibold))
+                        .foregroundColor(Palette.ink)
+                    Text(model.t(.madeBy))
+                        .font(Typography.caption(10))
+                        .foregroundColor(Palette.secondary)
                 }
                 Spacer()
-                Text("NezhaCyber")
-                    .font(NezhaFont.caption(10, weight: .medium))
-                    .foregroundColor(NezhaTheme.ember)
+                Text("\(model.t(.version)) \(AppVersion.current)")
+                    .font(Typography.mono(9.5))
+                    .foregroundColor(Palette.tertiary)
             }
+            Text(model.t(.tagline))
+                .font(Typography.caption(10.5))
+                .foregroundColor(Palette.secondary)
             Text(model.t(.localOnly))
-                .font(NezhaFont.caption(10.5))
-                .foregroundColor(NezhaTheme.secondary)
+                .font(Typography.caption(10))
+                .foregroundColor(Palette.tertiary)
             Text("© \(AppVersion.year) NezhaCyber · MIT License")
-                .font(NezhaFont.caption(9.5))
-                .foregroundColor(NezhaTheme.tertiary)
+                .font(Typography.caption(9.5))
+                .foregroundColor(Palette.tertiary)
         }
     }
 
@@ -244,24 +248,24 @@ struct SettingsView: View {
         HStack(spacing: 8) {
             Image(systemName: "folder")
                 .font(.system(size: 10.5))
-                .foregroundColor(NezhaTheme.secondary)
+                .foregroundColor(Palette.secondary)
             Text(path)
-                .font(NezhaFont.caption(11.5))
-                .foregroundColor(NezhaTheme.ink)
+                .font(Typography.caption(11.5))
+                .foregroundColor(Palette.ink)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 4)
             Button(action: onRemove) {
                 Image(systemName: "minus.circle.fill")
                     .font(.system(size: 11.5))
-                    .foregroundColor(NezhaTheme.tertiary)
+                    .foregroundColor(Palette.tertiary)
             }
             .buttonStyle(.plain)
             .help(model.t(.remove))
         }
         .padding(.vertical, 6)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(NezhaTheme.hairline).frame(height: 0.6)
+            Rectangle().fill(Palette.hairline).frame(height: 0.6)
         }
     }
 
@@ -269,11 +273,11 @@ struct SettingsView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(NezhaFont.caption(11.5))
-                    .foregroundColor(NezhaTheme.ink)
+                    .font(Typography.caption(11.5))
+                    .foregroundColor(Palette.ink)
                 Text(subtitle)
-                    .font(NezhaFont.caption(10))
-                    .foregroundColor(NezhaTheme.tertiary)
+                    .font(Typography.caption(10))
+                    .foregroundColor(Palette.tertiary)
             }
             Spacer(minLength: 8)
             Toggle("", isOn: isOn)
@@ -311,12 +315,12 @@ struct SettingsCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(NezhaFont.title(13, weight: .semibold))
-                    .foregroundColor(NezhaTheme.ink)
+                    .font(Typography.title(13, weight: .semibold))
+                    .foregroundColor(Palette.ink)
                 if let subtitle {
                     Text(subtitle)
-                        .font(NezhaFont.caption(10.5))
-                        .foregroundColor(NezhaTheme.tertiary)
+                        .font(Typography.caption(10.5))
+                        .foregroundColor(Palette.tertiary)
                 }
             }
             content
@@ -324,11 +328,11 @@ struct SettingsCard<Content: View>: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(NezhaTheme.surface)
+                .fill(Palette.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(NezhaTheme.hairline, lineWidth: 0.6)
+                .strokeBorder(Palette.hairline, lineWidth: 0.6)
         )
     }
 }
