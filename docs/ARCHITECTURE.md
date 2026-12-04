@@ -1,4 +1,4 @@
-# DevCache Architecture
+# NezhaCyberDevToolKit Architecture
 
 This document describes the runtime model, the measurement and deletion
 invariants, and the constraints that shaped the implementation. It is intended
@@ -6,7 +6,7 @@ for reviewers and maintainers rather than end users.
 
 ## Goals
 
-DevCache answers one question: *what can be removed without touching source
+The app answers one question: *what can be removed without touching source
 code or an active toolchain?* The answer is presented per path, with a
 measured footprint and a safety classification. There is deliberately no
 "remove everything" command.
@@ -134,7 +134,7 @@ for a notarized SMAppService helper in a hardened distribution.
 There is no privileged daemon and no filesystem transaction that can make
 path validation and removal atomic. A local process with write access to the
 same directories could replace a validated path with a symlink between the
-checks and `FileManager.removeItem`. DevCache reduces that surface by
+checks and `FileManager.removeItem`. The app reduces that surface by
 re-validating the canonical path immediately before removal and by rejecting
 symlink targets, but it does not claim to defend against a concurrent local
 attacker. This is noted explicitly rather than hidden behind a generic

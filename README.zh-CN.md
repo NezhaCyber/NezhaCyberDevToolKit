@@ -1,6 +1,6 @@
 <div align="center">
 
-# DevCache
+# NezhaCyberDevToolKit
 
 **原生 macOS 菜单栏开发者缓存管理工具。**
 
@@ -20,11 +20,11 @@
 
 ## 概述
 
-DevCache 常驻 macOS 菜单栏，展示可安全释放的开发者缓存空间。每个全局缓存、构建产物和 APK 都是独立一行，提供准确路径、实际占用、最后修改时间、安全分级和独立的**清理**操作。
+应用常驻 macOS 菜单栏，展示可安全释放的开发者缓存空间。每个全局缓存、构建产物和 APK 都是独立一行，提供准确路径、实际占用、最后修改时间、安全分级和独立的**清理**操作。
 
 应用不提供“全部清理”。它覆盖开发者实际使用的工具链、AI/ML 模型缓存和少量需要管理员认证的共享系统缓存，遵循 macOS 的存储与交互规范，并为每一次删除保留审计记录。
 
-DevCache 只清理**磁盘缓存**，不会清理内存、日志、凭据、浏览器 Cookie、废纸篓或其他敏感应用数据。
+应用只清理**磁盘缓存**，不会清理内存、日志、凭据、浏览器 Cookie、废纸篓或其他敏感应用数据。
 
 ## 功能
 
@@ -85,8 +85,8 @@ APK 卡片汇总工作区 `build/` 目录下所有 `*.apk`，显示 APK 数量�
 ## 界面
 
 <div align="center">
-<img src="docs/popover.png" width="440" alt="DevCache 面板">
-<img src="docs/system-activity.png" width="520" alt="DevCache 系统活动">
+<img src="docs/popover.png" width="440" alt="NezhaCyberDevToolKit 面板">
+<img src="docs/system-activity.png" width="520" alt="NezhaCyberDevToolKit 系统活动">
 </div>
 
 - 440 × 620 pt 面板，使用原生 `NSPopover` 呈现。
@@ -142,7 +142,7 @@ Sources/NezhaCyberDevToolKit/
 └── UI/                            面板、APK 卡片、列表行、设置、主题
 ```
 
-Xcode target 与 App 产品名为 `DevCache`；仓库与 Swift package 继续使用内部名称 `NezhaCyberDevToolKit`。
+Xcode 工程、App 产品、仓库与 Swift package 统一使用名称 `NezhaCyberDevToolKit`。
 
 大小统计、并发和删除不变量详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，安全策略见 [SECURITY.md](SECURITY.md)。
 
@@ -174,11 +174,11 @@ swift test
 6. **进程感知**：开发工具运行时会提示；开启严格保护后直接拒绝。
 7. **废纸篓优先**：永久删除需主动开启，确认条始终显示字节数与删除方式。
 8. **管理员路径**：共享系统缓存使用独立的固定白名单，通过 `/usr/bin/osascript` 获取 macOS 原生管理员授权。Shell 命令固定，规范化路径通过 AppleScript `quoted form` 传入，并拒绝控制字符；该操作始终永久删除。
-9. **审计**：成功、拒绝和失败写入 `~/.local/share/devcache/cleanup.log`，超过 1 MiB 自动轮转。
+9. **审计**：成功、拒绝和失败写入 `~/.local/share/nezha-dev-toolkit/cleanup.log`，超过 1 MiB 自动轮转。
 
-Docker 操作仅限 `docker builder prune -f`、`docker image prune -f`、`docker image prune -a -f`（未使用镜像）与 `docker container prune -f`（已停止容器）。卷、运行中的容器和正在使用的镜像不会被触碰；卷、虚拟机磁盘与 `Docker.raw` 仅展示。DevCache 也会识别 Colima、Lima 与 Rancher Desktop 虚拟机磁盘，即使当前 context 不是 Docker Desktop 也能看到运行时占用。Docker 服务不可用时，面板会显示守护进程状态。
+Docker 操作仅限 `docker builder prune -f`、`docker image prune -f`、`docker image prune -a -f`（未使用镜像）与 `docker container prune -f`（已停止容器）。卷、运行中的容器和正在使用的镜像不会被触碰；卷、虚拟机磁盘与 `Docker.raw` 仅展示。NezhaCyberDevToolKit 也会识别 Colima、Lima 与 Rancher Desktop 虚拟机磁盘，即使当前 context 不是 Docker Desktop 也能看到运行时占用。Docker 服务不可用时，面板会显示守护进程状态。
 
-> DevCache 有意**不启用沙盒**：读取 `~/Library`、`~/.gradle`、SDK 与任意工作区需要广泛文件权限。本地构建使用 ad-hoc 签名。若要上架 Mac App Store，需要改用安全作用域书签和不同的存储层。
+> NezhaCyberDevToolKit 有意**不启用沙盒**：读取 `~/Library`、`~/.gradle`、SDK 与任意工作区需要广泛文件权限。本地构建使用 ad-hoc 签名。若要上架 Mac App Store，需要改用安全作用域书签和不同的存储层。
 
 ## 构建与运行
 
@@ -198,12 +198,12 @@ Docker 操作仅限 `docker builder prune -f`、`docker image prune -f`、`docke
 ```bash
 git clone git@github.com:NezhaCyber/NezhaCyberDevToolKit.git
 cd NezhaCyberDevToolKit
-open DevCache.xcodeproj
+open NezhaCyberDevToolKit.xcodeproj
 ```
 
-1. 选择 **DevCache** target → **Signing & Capabilities**。
+1. 选择 **NezhaCyberDevToolKit** target → **Signing & Capabilities**。
 2. **Team** 留空，签名证书选择 **Sign to Run Locally**（工程使用 `CODE_SIGN_IDENTITY = "-"`）。
-3. 按 **⌘R**。DevCache 不显示 Dock 图标，会出现在菜单栏。
+3. 按 **⌘R**。NezhaCyberDevToolKit 不显示 Dock 图标，会出现在菜单栏。
 
 新增或移动 Swift 文件后可重新生成工程：
 
@@ -224,17 +224,17 @@ swift test
 
 ```bash
 ./scripts/build-app.sh
-open dist/DevCache.app
+open dist/NezhaCyberDevToolKit.app
 ```
 
 可用 `CONFIG`、`VERSION`、`BUILD_NUMBER` 覆盖默认值。
 
 ### 没有付费 Apple 开发者账号
 
-本地构建使用 ad-hoc 签名，不需要团队、描述文件或公证。Gatekeeper 只会拦截从网络下载的包。把 `dist/DevCache.app` 移到其他 Mac 时，可右键 → **打开**，或执行：
+本地构建使用 ad-hoc 签名，不需要团队、描述文件或公证。Gatekeeper 只会拦截从网络下载的包。把 `dist/NezhaCyberDevToolKit.app` 移到其他 Mac 时，可右键 → **打开**，或执行：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/DevCache.app
+xattr -dr com.apple.quarantine /Applications/NezhaCyberDevToolKit.app
 ```
 
 ### 权限
@@ -245,10 +245,10 @@ xattr -dr com.apple.quarantine /Applications/DevCache.app
 
 ## 配置
 
-首次修改设置后生成 `~/.config/devcache/config.toml`：
+首次修改设置后生成 `~/.config/nezha-dev-toolkit/config.toml`：
 
 ```toml
-# DevCache configuration
+# NezhaCyberDevToolKit configuration
 
 workspace_roots = ["~/Projects", "~/Developer", "~/Code", "~/Desktop"]
 exclusions = []
@@ -266,7 +266,7 @@ monitor_interval = "realtime"   # realtime | fiveMinutes | fifteenMinutes | thir
 
 ## 审计日志
 
-`~/.local/share/devcache/cleanup.log`，制表符分隔：
+`~/.local/share/nezha-dev-toolkit/cleanup.log`，制表符分隔：
 
 ```
 2026-12-04T23:40:12+08:00	permanent	target	ok	4821389824	/Users/you/Library/Developer/Xcode/DerivedData/MyApp-abc	DerivedData · MyApp
@@ -303,7 +303,7 @@ monitor_interval = "realtime"   # realtime | fiveMinutes | fifteenMinutes | thir
 
 ## 致谢
 
-DevCache 由 **NezhaCyber** 开发。仓库和内部模块保留名称 `NezhaCyberDevToolKit`；产品品牌仅出现在“关于”页面和本致谢中。
+由 **NezhaCyber** 开发。产品品牌仅出现在“关于”页面和本致谢中。
 
 ## 许可证
 

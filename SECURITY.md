@@ -1,6 +1,6 @@
 # Security Policy
 
-DevCache is a local file-management utility that can remove developer caches,
+This is a local file-management utility that can remove developer caches,
 build outputs and APK files. Treat its deletion rules as part of the security
 surface.
 
@@ -36,7 +36,7 @@ problem.
   macOS authentication prompt, are permanent-only, and cannot be reached by
   the normal deletion validator.
 - Trash is the default; permanent deletion is opt-in.
-- Every deletion attempt is recorded in `~/.local/share/devcache/cleanup.log`.
+- Every deletion attempt is recorded in `~/.local/share/nezha-dev-toolkit/cleanup.log`.
 - Docker volume deletion is not implemented. Docker actions prune build
   cache, dangling images, unused images and stopped containers only. Docker,
   Colima, Lima and Rancher Desktop VM disk images are inspect-only.

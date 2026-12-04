@@ -24,7 +24,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         button.action = #selector(handleStatusClick)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         button.font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
-        button.toolTip = "DevCache"
+        button.toolTip = "Cache manager"
 
         let hosting = NSHostingController(rootView: PopoverRootView(model: model))
         hosting.view.setFrameSize(NSSize(width: 440, height: 620))
@@ -77,8 +77,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         guard let button = statusItem.button else { return }
         button.title = showSize ? " \(title)" : ""
         let detail = model.totalDetail
-        button.toolTip = "DevCache — \(title) \(model.t(.totalReclaimable)) · \(ByteFormat.exact(model.totalReclaimable))"
-        button.setAccessibilityLabel("DevCache \(title). \(detail)")
+        button.toolTip = "Cache manager — \(title) \(model.t(.totalReclaimable)) · \(ByteFormat.exact(model.totalReclaimable))"
+        button.setAccessibilityLabel("Cache manager \(title). \(detail)")
     }
 
     @objc private func handleStatusClick() {
@@ -164,7 +164,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 enum StatusIcon {
     static func make() -> NSImage? {
         let configuration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        guard let image = NSImage(systemSymbolName: "internaldrive", accessibilityDescription: "DevCache")?
+        guard let image = NSImage(systemSymbolName: "internaldrive", accessibilityDescription: "Cache manager")?
             .withSymbolConfiguration(configuration) else { return nil }
         image.isTemplate = true
         return image

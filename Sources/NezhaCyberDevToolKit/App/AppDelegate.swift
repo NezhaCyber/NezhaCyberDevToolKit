@@ -39,10 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appItem = NSMenuItem()
         mainMenu.addItem(appItem)
-        let appMenu = NSMenu(title: "DevCache")
+        let appMenu = NSMenu(title: "NezhaCyberDevToolKit")
         appItem.submenu = appMenu
         appMenu.addItem(
-            withTitle: NSLocalizedString("Quit DevCache", comment: ""),
+            withTitle: NSLocalizedString("Quit NezhaCyberDevToolKit", comment: ""),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -112,7 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let view = PopoverRootView(model: model!, expanded: true)
         let hosting = NSHostingController(rootView: view)
         let window = makeWindow(
-            title: model!.t(.appName),
+            title: model!.t(.overview),
             size: NSSize(width: 1040, height: 760),
             content: hosting,
             minSize: NSSize(width: 860, height: 600)

@@ -1,6 +1,6 @@
 <div align="center">
 
-# DevCache
+# NezhaCyberDevToolKit
 
 **A native macOS menu bar utility for inspecting and reclaiming developer cache space.**
 
@@ -20,11 +20,11 @@
 
 ## Overview
 
-DevCache lives in the macOS menu bar and reports the space that developer caches can release without touching source code. Each global cache, build artifact and APK is presented as its own row with an exact path, physical size, last modification time, safety tier and a dedicated **Clean** action.
+The app lives in the macOS menu bar and reports the space that developer caches can release without touching source code. Each global cache, build artifact and APK is presented as its own row with an exact path, physical size, last modification time, safety tier and a dedicated **Clean** action.
 
 There is no "clean everything" command. The application targets the toolchains developers actually use, follows macOS storage conventions and keeps an audit trail of every removal. Coverage includes AI/ML model caches, language package managers and a small, explicit set of shared system caches that require administrator authentication.
 
-DevCache removes **on-disk** caches only. It does not purge RAM, logs, credentials, browser cookies, Trash or other sensitive application data.
+It removes **on-disk** caches only. It does not purge RAM, logs, credentials, browser cookies, Trash or other sensitive application data.
 
 ## Features
 
@@ -84,8 +84,8 @@ The APK card aggregates every `*.apk` found beneath a `build/` directory in the 
 ## Interface
 
 <div align="center">
-<img src="docs/popover.png" width="440" alt="DevCache popover">
-<img src="docs/system-activity.png" width="520" alt="DevCache system activity">
+<img src="docs/popover.png" width="440" alt="NezhaCyberDevToolKit popover">
+<img src="docs/system-activity.png" width="520" alt="NezhaCyberDevToolKit system activity">
 </div>
 
 - 440 × 620 pt popover with a native `NSPopover` presentation.
@@ -141,7 +141,7 @@ Sources/NezhaCyberDevToolKit/
 └── UI/                            popover, APK card, rows, settings, theme
 ```
 
-The Xcode target and app product are named `DevCache`; the repository and Swift package keep the internal name `NezhaCyberDevToolKit`.
+The Xcode project, app product, repository and Swift package share the name `NezhaCyberDevToolKit`.
 
 Detailed measurement, concurrency and deletion invariants are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The security policy is in [SECURITY.md](SECURITY.md).
 
@@ -182,11 +182,11 @@ accessibility settings.
 6. **Process awareness** — running developer tools produce a warning; enabling the strict guard turns warnings into refusals.
 7. **Trash first** — permanent deletion is opt-in; confirmations always show the exact byte count and method.
 8. **Administrator path** — shared system caches use a separate fixed allowlist and invoke `/usr/bin/osascript` to obtain the native macOS administrator prompt. The shell command is static; the canonical path is passed through AppleScript `quoted form`, and control characters are rejected. The operation is always permanent.
-9. **Audit** — successes, refusals and failures are recorded in `~/.local/share/devcache/cleanup.log`, rotated at 1 MiB.
+9. **Audit** — successes, refusals and failures are recorded in `~/.local/share/nezha-dev-toolkit/cleanup.log`, rotated at 1 MiB.
 
-Docker actions are limited to `docker builder prune -f`, `docker image prune -f`, `docker image prune -a -f` (unused images) and `docker container prune -f` (stopped containers). Volumes, running containers and in-use images are never touched; volumes, VM disk images and `Docker.raw` are inspect-only. DevCache also detects Colima, Lima and Rancher Desktop VM disk images so a large runtime disk is visible even when Docker Desktop is not the active context. The Docker section shows the daemon state when it is unreachable.
+Docker actions are limited to `docker builder prune -f`, `docker image prune -f`, `docker image prune -a -f` (unused images) and `docker container prune -f` (stopped containers). Volumes, running containers and in-use images are never touched; volumes, VM disk images and `Docker.raw` are inspect-only. NezhaCyberDevToolKit also detects Colima, Lima and Rancher Desktop VM disk images so a large runtime disk is visible even when Docker Desktop is not the active context. The Docker section shows the daemon state when it is unreachable.
 
-> DevCache is intentionally **not sandboxed**: reading `~/Library`, `~/.gradle`, SDK directories and arbitrary workspace roots requires broad file access. Local builds are ad-hoc signed. Mac App Store distribution would require security-scoped bookmarks and a different storage layer.
+> NezhaCyberDevToolKit is intentionally **not sandboxed**: reading `~/Library`, `~/.gradle`, SDK directories and arbitrary workspace roots requires broad file access. Local builds are ad-hoc signed. Mac App Store distribution would require security-scoped bookmarks and a different storage layer.
 
 ## Build and run
 
@@ -206,12 +206,12 @@ Tested on macOS 26.7 with Xcode 27.2. Deployment target: macOS 13.0.
 ```bash
 git clone git@github.com:NezhaCyber/NezhaCyberDevToolKit.git
 cd NezhaCyberDevToolKit
-open DevCache.xcodeproj
+open NezhaCyberDevToolKit.xcodeproj
 ```
 
-1. Select the **DevCache** target → **Signing & Capabilities**.
+1. Select the **NezhaCyberDevToolKit** target → **Signing & Capabilities**.
 2. Leave **Team** empty and choose **Sign to Run Locally** (the project uses `CODE_SIGN_IDENTITY = "-"`).
-3. Press **⌘R**. DevCache has no Dock icon; it appears in the menu bar.
+3. Press **⌘R**. NezhaCyberDevToolKit has no Dock icon; it appears in the menu bar.
 
 After adding or moving Swift files, regenerate the project:
 
@@ -232,17 +232,17 @@ To produce a signed `.app` bundle:
 
 ```bash
 ./scripts/build-app.sh
-open dist/DevCache.app
+open dist/NezhaCyberDevToolKit.app
 ```
 
 `CONFIG`, `VERSION` and `BUILD_NUMBER` override the defaults.
 
 ### Running without a paid Apple Developer account
 
-Local builds use an ad-hoc signature and need no team, provisioning profile or notarisation. Gatekeeper only blocks bundles downloaded from the internet. If you move `dist/DevCache.app` to another Mac, right-click → **Open**, or clear the quarantine flag:
+Local builds use an ad-hoc signature and need no team, provisioning profile or notarisation. Gatekeeper only blocks bundles downloaded from the internet. If you move `dist/NezhaCyberDevToolKit.app` to another Mac, right-click → **Open**, or clear the quarantine flag:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/DevCache.app
+xattr -dr com.apple.quarantine /Applications/NezhaCyberDevToolKit.app
 ```
 
 ### Permissions
@@ -253,10 +253,10 @@ xattr -dr com.apple.quarantine /Applications/DevCache.app
 
 ## Configuration
 
-`~/.config/devcache/config.toml` is created when settings are first changed:
+`~/.config/nezha-dev-toolkit/config.toml` is created when settings are first changed:
 
 ```toml
-# DevCache configuration
+# NezhaCyberDevToolKit configuration
 
 workspace_roots = ["~/Projects", "~/Developer", "~/Code", "~/Desktop"]
 exclusions = []
@@ -274,7 +274,7 @@ Workspace roots and exclusions are expanded and deduplicated at scan time; exclu
 
 ## Audit log
 
-`~/.local/share/devcache/cleanup.log`, tab-separated:
+`~/.local/share/nezha-dev-toolkit/cleanup.log`, tab-separated:
 
 ```
 2026-12-04T23:40:12+08:00	permanent	target	ok	4821389824	/Users/you/Library/Developer/Xcode/DerivedData/MyApp-abc	DerivedData · MyApp
@@ -311,7 +311,7 @@ The current implementation covers the menu bar application, fifteen ecosystem pr
 
 ## Credits
 
-DevCache is developed by **NezhaCyber**. The repository and internal module retain the name `NezhaCyberDevToolKit`; product branding is deliberately limited to the About section and this credits section.
+Developed by **NezhaCyber**. Product branding is deliberately limited to the About section and this credits section.
 
 ## License
 

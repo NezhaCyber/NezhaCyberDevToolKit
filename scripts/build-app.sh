@@ -9,9 +9,9 @@ CONFIG="${CONFIG:-release}"
 VERSION="${VERSION:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 SWIFT_EXTRA_ARGS="${SWIFT_EXTRA_ARGS:-}"
-APP_NAME="DevCache"
+APP_NAME="NezhaCyberDevToolKit"
 SWIFT_PRODUCT="NezhaCyberDevToolKit"
-BUNDLE_ID="com.nezha.devcache"
+BUNDLE_ID="dev.nezha.cyber.devtoolkit"
 APP="$ROOT/dist/${APP_NAME}.app"
 
 if ! command -v swift >/dev/null 2>&1; then
@@ -47,7 +47,7 @@ PLIST="$APP/Contents/Info.plist"
 
 echo "==> ad-hoc codesign"
 codesign --force --sign - \
-    --entitlements "$ROOT/Resources/DevCache.entitlements" \
+    --entitlements "$ROOT/Resources/NezhaCyberDevToolKit.entitlements" \
     "$APP"
 
 echo

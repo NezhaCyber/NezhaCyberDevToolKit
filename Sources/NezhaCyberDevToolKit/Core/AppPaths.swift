@@ -3,7 +3,7 @@ import Foundation
 struct AppPaths {
     let home: URL
 
-    static let toolFolder = "devcache"
+    static let toolFolder = "nezha-dev-toolkit"
 
     init(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
         self.home = home.standardizedFileURL

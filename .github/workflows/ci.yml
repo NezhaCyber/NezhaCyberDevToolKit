@@ -29,8 +29,8 @@ jobs:
       - name: Xcode Debug build
         run: |
           xcodebuild \
-            -project DevCache.xcodeproj \
-            -scheme DevCache \
+            -project NezhaCyberDevToolKit.xcodeproj \
+            -scheme NezhaCyberDevToolKit \
             -configuration Debug \
             -derivedDataPath .build/ci-derived \
             CODE_SIGNING_ALLOWED=NO \

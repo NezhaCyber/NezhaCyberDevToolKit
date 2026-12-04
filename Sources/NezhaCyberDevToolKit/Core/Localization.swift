@@ -83,7 +83,7 @@ enum L10n {
     }
 
     private static let table: [TextKey: (en: String, zh: String)] = [
-        .appName: ("DevCache", "DevCache"),
+        .appName: ("NezhaCyberDevToolKit", "NezhaCyberDevToolKit"),
         .tagline: ("Developer cache manager for macOS.", "macOS 开发者缓存管理器。"),
         .madeBy: ("Made by NezhaCyber", "由 NezhaCyber 打造"),
         .totalReclaimable: ("reclaimable · allocated", "可回收（实际占用）"),

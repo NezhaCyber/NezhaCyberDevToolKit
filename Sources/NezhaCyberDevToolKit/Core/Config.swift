@@ -69,7 +69,7 @@ struct ConfigStore {
 enum TOML {
     static func encodeConfig(_ config: AppConfig) -> String {
         var lines: [String] = []
-        lines.append("# DevCache configuration")
+        lines.append("# NezhaCyberDevToolKit configuration")
         lines.append("# Paths may use ~. Edit while the app is stopped, or use Settings.")
         lines.append("")
         lines.append("workspace_roots = " + encodeArray(config.workspaceRoots))

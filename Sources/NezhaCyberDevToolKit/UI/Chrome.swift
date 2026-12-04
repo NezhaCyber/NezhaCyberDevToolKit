@@ -7,11 +7,20 @@ struct HeaderView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 7) {
-            HStack(spacing: 8) {
-                Text(model.t(.appName))
-                    .font(Typography.title(13, weight: .semibold))
-                    .foregroundColor(Palette.ink)
+        VStack(spacing: 6) {
+            HStack(alignment: .center, spacing: 6) {
+                AnimatedBytesText(
+                    bytes: Double(model.totalReclaimable),
+                    font: Typography.number(24),
+                    color: Palette.ink
+                )
+                .animation(reduceMotion ? nil : Motion.numeric, value: model.totalReclaimable)
+                .help(model.totalDetail)
+
+                Text(model.t(.totalReclaimable))
+                    .font(Typography.caption(10))
+                    .foregroundColor(Palette.secondary)
+                    .help(model.totalDetail)
 
                 Spacer(minLength: 4)
 
@@ -32,26 +41,14 @@ struct HeaderView: View {
                 }
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                AnimatedBytesText(
-                    bytes: Double(model.totalReclaimable),
-                    font: Typography.number(24),
-                    color: Palette.ink
-                )
-                .animation(reduceMotion ? nil : Motion.numeric, value: model.totalReclaimable)
-                .help(model.totalDetail)
-
-                Text(model.t(.totalReclaimable))
-                    .font(Typography.caption(10))
-                    .foregroundColor(Palette.secondary)
-                    .help(model.totalDetail)
-                Spacer()
+            HStack(spacing: 5) {
                 statusLabel
+                Spacer(minLength: 0)
             }
         }
         .padding(.horizontal, 14)
         .padding(.top, 12)
-        .padding(.bottom, 10)
+        .padding(.bottom, 9)
     }
 
     @ViewBuilder
