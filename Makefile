@@ -1,4 +1,4 @@
-.PHONY: build test app run version
+.PHONY: build test app run xcode version
 
 build:
 	swift build
@@ -11,6 +11,9 @@ app:
 
 run:
 	swift run
+
+xcode:
+	xcodebuild -project DevCache.xcodeproj -scheme DevCache -configuration Debug -derivedDataPath .build/xcode CODE_SIGNING_ALLOWED=NO build
 
 version:
 	@echo "1.0.0"

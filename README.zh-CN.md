@@ -10,6 +10,7 @@
 [![License](https://img.shields.io/badge/License-MIT-2F855A?style=flat-square)](LICENSE)
 [![本地运行](https://img.shields.io/badge/%E6%9C%AC%E5%9C%B0%E8%BF%90%E8%A1%8C-%E6%97%A0%E9%81%A5%E6%B5%8B-4A5568?style=flat-square)](#隐私)
 [![中文 / English](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%20%2F%20English-4A5568?style=flat-square)](README.md)
+[![CI](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml/badge.svg)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml)
 
 <sub>[English](README.md) · 简体中文</sub>
 
@@ -121,13 +122,27 @@ Sources/NezhaCyberDevToolKit/
 
 Xcode target 与 App 产品名为 `DevCache`；仓库与 Swift package 继续使用内部名称 `NezhaCyberDevToolKit`。
 
+大小统计、并发和删除不变量详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，安全策略见 [SECURITY.md](SECURITY.md)。
+
 ### 物理占用
 
 `BlockSizer` 使用 `lstat(2)` 遍历并按 `st_blocks * 512` 累加。稀疏文件和 Docker 镜像按实际分配统计，硬链接按 `(st_dev, st_ino)` 去重，符号链接跳过，跨设备条目忽略。目录遍历设有上限，避免异常扫描。
 
 各扫描器并发执行，完成一个即向界面发布一个结果。
 
+## 测试
+
+```bash
+swift build --build-tests
+swift test
+```
+
+测试覆盖实际占用统计、符号链接与硬链接、路径守卫、TOML 配置、清理回执与审计轮转、APK 发现、Docker 大小解析以及带超时的子进程执行。`.github/workflows/ci.yml` 会在 macOS runner 上执行 SwiftPM 构建、测试和未签名的 Xcode Debug 构建。
+
+界面行为通过真实扫描人工验证；当前没有自动化 UI 测试。悬浮面板依赖窗口服务器、系统材质和辅助功能设置。
+
 ## 安全模型
+
 
 1. **规范化路径**：先 `lstat` 校验，再解析符号链接并标准化。
 2. **白名单**：目标必须位于已知全局缓存根目录，或位于工作区内且包含受认可的产物目录名（`node_modules`、`build`、`DerivedData`、`.dart_tool`、`.gradle`、`vendor`、`.pub-cache`、`Pods`、`bootstrap/cache`）。APK 必须以 `.apk` 结尾且位于 `build/` 下。
@@ -243,9 +258,19 @@ show_size_in_menu_bar = true
 - 配置和审计数据均保存在用户主目录。
 - 无第三方 Swift 依赖。
 
+## 已知限制
+
+- Xcode 内部 DerivedData 缓存（`ModuleCache.noindex`、`SDKStatCaches.noindex` 等）会从工程列表中过滤；自定义 `-derivedDataPath` 不会被扫描。
+- APK 发现仅遍历工作区下名为 `build/` 的目录。
+- 进程检测基于 `ps` 命令行，属于启发式判断。
+- Docker 支持需要本地 daemon 与 CLI。
+- 应用没有定时任务或后台监听。
+- 未启用沙盒；上架 Mac App Store 需要安全作用域书签。
+- 路径校验与实际删除不是原子操作，并发本地进程存在竞态，详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
 ## 状态
 
-当前实现覆盖菜单栏应用、八类工具链扫描、APK 清理、受控删除、废纸篓/永久删除、审计轮转、进程提示、中英双语、自动外观、过渡动画与“减弱动态效果”支持。自动化测试覆盖大小统计、配置、路径守卫、清理、审计轮转与 APK 发现。
+当前实现覆盖菜单栏应用、八类工具链扫描、APK 清理、受控删除、废纸篓/永久删除、审计轮转、进程提示、中英双语、自动外观、过渡动画与“减弱动态效果”支持。测试套件包含 36 个 XCTest 用例，Xcode 工程无第三方依赖。
 
 ## 致谢
 

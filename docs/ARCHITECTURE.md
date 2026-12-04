@@ -1,0 +1,158 @@
+# DevCache Architecture
+
+This document describes the runtime model, the measurement and deletion
+invariants, and the constraints that shaped the implementation. It is intended
+for reviewers and maintainers rather than end users.
+
+## Goals
+
+DevCache answers one question: *what can be removed without touching source
+code or an active toolchain?* The answer is presented per path, with a
+measured footprint and a safety classification. There is deliberately no
+"remove everything" command.
+
+The application is a status-bar-only AppKit process. It has no privileged
+helper, no network entitlement, no account system and no third-party
+dependencies.
+
+## Runtime model
+
+- `AppDelegate` installs an `NSStatusItem`, an `NSPopover`, an optional
+  expanded `NSWindow` and an optional Settings window. The process runs with
+  `NSApplication.ActivationPolicy.accessory`.
+- `AppModel` is a `@MainActor` observable object. It owns the persisted
+  configuration, the current scan result, process warnings and cleanup state.
+- A rescan builds a `ScanContext` off the main actor. `ScanRunner` starts the
+  ecosystem providers in a `TaskGroup`; each provider performs blocking
+  filesystem work on a cooperative worker.
+- Providers return `ScanBatch` values. The scan task collects them without
+  touching published state. When all providers finish, the result is
+  de-duplicated, sorted and applied to the model in a single main-actor
+  transaction. The previous result remains visible while a refresh is in
+  progress, so the popover does not collapse and rebuild during a rescan.
+- Cleanup runs in a detached task because directory removal and `trashItem`
+  can block. UI state transitions happen on the main actor when the receipt
+  returns.
+
+## Measurement
+
+`BlockSizer` performs a bounded depth-first walk using `lstat(2)` and sums
+`st_blocks * 512` for regular files and directories. This is the allocated
+size on disk, not `st_size`.
+
+Rules:
+
+- symbolic links are never followed and are not counted;
+- hard links are counted once via `(st_dev, st_ino)`;
+- entries whose `st_dev` differs from the root are ignored, so APFS firmlinks
+  and mounted volumes cannot be double-counted;
+- sockets and FIFOs are skipped;
+- the walk is capped at 1.5 million entries to bound an adversarial or
+  pathological tree;
+- a provider measures targets concurrently, but each target is walked by one
+  thread.
+
+The size shown in a row is an estimate captured during the scan. Immediately
+before deletion, `CleanEngine` measures the canonical target again and uses
+that fresher number for the audit entry and the user-facing receipt. If the
+fresh measurement is zero, the scan-sized value is retained as a fallback.
+
+## Deletion invariants
+
+Deletion is the only destructive operation. `PathGuard` is the sole authority
+for whether a path may be removed:
+
+1. `lstat` must report a real directory, or a regular `.apk` file.
+2. The path is resolved with `resolvingSymlinksInPath` and standardized.
+3. The canonical path must match one of:
+   - a known global cache root (fixed catalog plus toolchain-resolved Flutter,
+     Android SDK, Go and Homebrew locations);
+   - a configured workspace root, with the relative path containing an
+     approved artifact component (`node_modules`, `build`, `DerivedData`,
+     `.dart_tool`, `.gradle`, `vendor`, `.pub-cache`, `Pods`) or
+     `bootstrap/cache`.
+   APKs additionally require a `.apk` extension and a `build` path component.
+4. The canonical path must not be `/`, a protected system path, the home
+   folder, a sensitive home subfolder, a workspace root, or an ancestor of a
+   configured workspace root.
+5. No path component may be `.git`; a directory that directly contains `.git`
+   is treated as a repository root and refused.
+6. A symbolic link is never a deletion target.
+
+The Docker actions bypass path deletion and only invoke the fixed commands
+`docker builder prune -f` and `docker image prune -f`. `Docker.raw` is
+inspect-only.
+
+### Race conditions
+
+There is no privileged daemon and no filesystem transaction that can make
+path validation and removal atomic. A local process with write access to the
+same directories could replace a validated path with a symlink between the
+checks and `FileManager.removeItem`. DevCache reduces that surface by
+re-validating the canonical path immediately before removal and by rejecting
+symlink targets, but it does not claim to defend against a concurrent local
+attacker. This is noted explicitly rather than hidden behind a generic
+"secure" claim.
+
+## Failure handling
+
+- Unreadable directories are skipped; a single permission error does not fail
+  a scan.
+- Subprocesses run with a timeout. `CommandRunner` reads stdout and stderr
+  concurrently to avoid pipe deadlocks, terminates on timeout, and escalates
+  to `SIGKILL` if necessary.
+- Trash failures are reported to the UI and written to the audit log. There is
+  no silent fallback to permanent deletion.
+- Scan results are replaced only after a complete scan; a failed or cancelled
+  scan does not discard the previous list. An empty completed scan replaces it
+  with the empty state.
+- The audit log records `ok`, `refused` and `failed` outcomes separately.
+
+## Docker integration
+
+Docker is optional. The scanner reads the `Docker.raw` allocated footprint
+directly and, if the CLI and daemon are reachable, asks
+`docker system df --format '{{json .}}'` for build cache, image and container
+reclaimables. Only the two prune commands above are exposed. No volume or
+container data is deleted.
+
+## Concurrency and memory
+
+- Provider work is limited to one task group; filesystem walks within a
+  provider use `DispatchQueue.concurrentPerform` over independent targets.
+- Published model state is mutated only on the main actor.
+- No global mutable caches exist outside the audit lock and the subprocess
+  output collector's lock.
+- The scan result is a value snapshot; a rescan cannot mix partial batches
+  into the displayed list.
+
+## Tests
+
+The repository ships XCTest coverage for block sizing, path guard behavior,
+TOML configuration, cleanup receipts, audit rotation, APK discovery, Docker
+size parsing and bounded subprocess execution. The CI workflow runs `swift
+build --build-tests`, `swift test` and an unsigned Xcode Debug build on a
+macOS runner.
+
+UI behavior is verified manually with real scans; there is no automated UI
+test target at this stage. The absence is intentional: the popover depends on
+system appearance, materials, accessibility settings and a window server.
+
+## Known limitations
+
+- DerivedData is scanned per project folder. Xcode's internal
+  `ModuleCache.noindex`, `SDKStatCaches.noindex` and similar directories are
+  filtered out rather than presented as projects.
+- A custom `-derivedDataPath` or `IDECustomDerivedDataLocation` is not
+  discovered; only the standard `~/Library/Developer/Xcode/DerivedData` root.
+- APK discovery is limited to directories named `build` under configured
+  workspace roots; it deliberately does not search generated output elsewhere.
+- Process detection is heuristic (`ps` command lines). A renamed binary or a
+  remote build host is not detected.
+- Docker integration requires a reachable local daemon and the CLI on
+  `PATH`/Homebrew locations.
+- There is no scheduler, event watcher or background daemon.
+- The app is not sandboxed. Mac App Store distribution would require a
+  different access model with security-scoped bookmarks.
+- Path validation and deletion are not atomic against a hostile local process;
+  see the race-condition note above.

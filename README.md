@@ -10,6 +10,7 @@
 [![License](https://img.shields.io/badge/License-MIT-2F855A?style=flat-square)](LICENSE)
 [![Local only](https://img.shields.io/badge/local--only-no%20telemetry-4A5568?style=flat-square)](#privacy)
 [![English / 中文](https://img.shields.io/badge/English%20%2F%20%E4%B8%AD%E6%96%87-4A5568?style=flat-square)](README.zh-CN.md)
+[![CI](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml/badge.svg)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml)
 
 <sub>English · [简体中文](README.zh-CN.md)</sub>
 
@@ -121,13 +122,33 @@ Sources/NezhaCyberDevToolKit/
 
 The Xcode target and app product are named `DevCache`; the repository and Swift package keep the internal name `NezhaCyberDevToolKit`.
 
+Detailed measurement, concurrency and deletion invariants are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The security policy is in [SECURITY.md](SECURITY.md).
+
 ### Physical size
 
 `BlockSizer` walks each target with `lstat(2)` and sums `st_blocks * 512`. Sparse files and Docker images report allocated space, hard links are deduplicated by `(st_dev, st_ino)`, symbolic links are skipped, and entries on a different device are ignored. Directory walks are bounded to avoid runaway scans.
 
 Scan providers run concurrently and publish results as they finish.
 
+## Testing
+
+```bash
+swift build --build-tests
+swift test
+```
+
+The suite covers allocated-size walks, symlink and hard-link handling, path
+guard rules, TOML configuration, cleanup receipts and audit rotation, APK
+discovery, Docker size parsing and bounded subprocess execution. The GitHub
+Actions workflow in `.github/workflows/ci.yml` runs the SwiftPM build, the
+SwiftPM tests and an unsigned Xcode Debug build on macOS.
+
+UI behavior is verified manually against real scans. There is no automated UI
+test target: the popover depends on the window server, system materials and
+accessibility settings.
+
 ## Safety model
+
 
 1. **Canonical path** — `lstat` verifies the target, then the path is resolved with symlinks and standardized.
 2. **Allowlist** — a target must live under a known global cache root, or under a configured workspace root and inside an approved artifact component (`node_modules`, `build`, `DerivedData`, `.dart_tool`, `.gradle`, `vendor`, `.pub-cache`, `Pods`, `bootstrap/cache`). APKs must end in `.apk` and sit below `build/`.
@@ -243,9 +264,19 @@ Columns: timestamp · mode · action (`target`, `apk`, `docker`) · outcome · b
 - Configuration and audit data remain under the user's home directory.
 - No third-party Swift packages.
 
+## Known limitations
+
+- Xcode's internal DerivedData caches (`ModuleCache.noindex`, `SDKStatCaches.noindex`, and similar) are filtered from the project list. Custom `-derivedDataPath` locations are not inspected.
+- APK discovery only walks `build/` directories under configured workspace roots.
+- Process detection is heuristic and depends on `ps` command lines.
+- Docker support requires a reachable local daemon and CLI.
+- The app has no scheduler or background watcher.
+- It is not sandboxed; Mac App Store distribution would require security-scoped bookmarks.
+- Validation and deletion are not atomic against a concurrent local process; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Status
 
-The implementation covers the menu bar application, eight ecosystem providers, the APK sweeper, guarded cleanup, Trash/permanent modes, rotating audit logging, process warnings, bilingual UI with automatic appearance, animated transitions and Reduce Motion support. Automated coverage includes sizing, configuration, path guard, cleanup, audit rotation and APK discovery.
+The current implementation covers the menu bar application, eight ecosystem providers, the APK sweeper, guarded cleanup, Trash/permanent modes, rotating audit logging, process warnings, bilingual UI with automatic appearance, animated transitions and Reduce Motion support. The test suite contains 36 XCTest cases and the Xcode project builds without third-party dependencies.
 
 ## Credits
 

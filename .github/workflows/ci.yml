@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-14
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: SwiftPM build
+        run: swift build --build-tests
+
+      - name: SwiftPM tests
+        run: swift test
+
+      - name: Xcode Debug build
+        run: |
+          xcodebuild \
+            -project DevCache.xcodeproj \
+            -scheme DevCache \
+            -configuration Debug \
+            -derivedDataPath .build/ci-derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
