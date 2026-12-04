@@ -31,8 +31,12 @@ DevCache 只清理**磁盘缓存**，不会清理内存、日志、凭据、浏�
 - **菜单栏汇总**：状态栏显示可回收总量，点击后在图标下方打开紧凑面板。
 - **逐项清理**：每个缓存或产物一行，显示安全缓存、需重新构建、谨慎操作三档分级。
 - **原生交互**：AppKit 状态栏与 `NSPopover`、SwiftUI 内容、系统强调色、自动明暗模式、支持“减弱动态效果”、原生确认控件和数字动画。
+- **实时系统看板**：面板顶部显示 CPU、内存、存储的已用量/总量、百分比、迷你历史曲线与精确数值提示。
+- **系统活动**：独立窗口列出 CPU 与内存占用最高的进程，以及检测到的所有浏览器（Chrome、Firefox、Safari、Edge、Brave、Arc、Opera、Vivaldi、Chromium），包含运行状态、进程数、CPU 与内存。
+- **可配置监控**：可选实时、5 分钟、15 分钟、30 分钟、50 分钟或 1 小时；仅当面板或系统活动窗口打开时采样。
 - **可见进度**：扫描时显示已完成扫描器数量、总扫描器数量与发现项数；清理、APK 删除和管理员授权分别显示忙碌状态。
 - **精确数值**：大小明确标注为磁盘实际分配字节、十进制单位；悬停可查看精确字节数、文件数量和修改时间；分组标题包含项数与分组总量。
+- **浏览器/进程监控**：系统看板可打开“系统活动”窗口，查看 CPU 与内存最高的进程，以及各浏览器的进程数和资源占用。
 - **Flutter APK 清理**：聚合工作区内 `build/` 目录下的 `.apk`，支持展开文件列表与一键清理。
 - **更广的语言覆盖**：Python（pip、uv、Poetry、Conda）、Rust（Cargo、rustup）、Java（Maven、Ivy、JetBrains）、.NET（NuGet）、C/C++（ccache、sccache），以及 Flutter、Xcode、Android、Node.js、Go、Ruby 与 PHP。
 - **AI/ML 缓存**：Hugging Face hub/datasets、PyTorch、Keras、Ollama、LM Studio、Whisper、MLX，以及 Cursor/Windsurf 缓存。模型凭据和访问令牌不在任何清理目标内。
@@ -82,6 +86,7 @@ APK 卡片汇总工作区 `build/` 目录下所有 `*.apk`，显示 APK 数量�
 
 <div align="center">
 <img src="docs/popover.png" width="440" alt="DevCache 面板">
+<img src="docs/system-activity.png" width="520" alt="DevCache 系统活动">
 </div>
 
 - 440 × 620 pt 面板，使用原生 `NSPopover` 呈现。
@@ -254,6 +259,7 @@ language = "system"                # system | english | chinese
 rescan_on_open = true
 pin_popover = false
 show_size_in_menu_bar = true
+monitor_interval = "realtime"   # realtime | fiveMinutes | fifteenMinutes | thirtyMinutes | fiftyMinutes | oneHour
 ```
 
 工作区与排除目录在扫描时展开并去重；排除项按路径前缀、不区分大小写匹配。
@@ -284,7 +290,9 @@ show_size_in_menu_bar = true
 - Docker 支持需要本地 daemon 与 CLI。
 - 共享系统缓存是固定白名单，不提供整目录 `/Library/Caches` 清理。
 - AI 模型缓存可能很大，清理后需重新下载模型或数据集。
-- 内存、日志、凭据、浏览器 Cookie 与废纸篓不在清理范围内。
+- 内存、日志、凭据、浏览器 Cookie 与废纸篓不在清理范围内；系统看板只读取内存与存储遥测。
+- 浏览器检测依赖已知应用名与进程树；重命名二进制或非标准安装包可能无法正确归属。
+- CPU/内存采样使用公开 host 统计与 `ps`；不采集 GPU 与能耗指标。
 - 应用没有定时任务或后台监听。
 - 未启用沙盒；上架 Mac App Store 需要安全作用域书签。
 - 路径校验与实际删除不是原子操作，并发本地进程存在竞态，详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。

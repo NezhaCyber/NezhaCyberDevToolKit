@@ -17,7 +17,8 @@ problem.
 - It makes no network requests and has no telemetry or account system.
 - It invokes only fixed local commands: `docker info`, `docker system df`,
   `docker builder prune -f`, `docker image prune -f`, `go env`, `brew --cache`,
-  `ps`, and `osascript` for an administrator-authorized shared-cache deletion.
+  `ps` for process and browser monitoring/process warnings, and `osascript` for
+  an administrator-authorized shared-cache deletion.
 - Shell commands are never constructed from user input; arguments are passed
   directly to `Process`. The one AppleScript command is static, with the
   canonical path passed through `quoted form` and control characters rejected.

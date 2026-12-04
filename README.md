@@ -31,6 +31,9 @@ DevCache removes **on-disk** caches only. It does not purge RAM, logs, credentia
 - **Menu bar summary** — the status item shows the reclaimable total; clicking it opens a compact popover anchored beneath the icon.
 - **Granular cleanup** — one row per cache or artifact. Safe Cache, Rebuild Required and Caution tiers are shown inline.
 - **Native interaction** — an AppKit status item and `NSPopover`, SwiftUI content, system accent color, automatic light/dark appearance, Reduce Motion support, native confirmation controls and animated totals.
+- **Live system dashboard** — CPU, memory and storage gauges show used versus total, percentages, sparkline history and exact tooltips at the top of the popover.
+- **System activity** — a dedicated window lists the top CPU and memory processes plus every detected browser (Chrome, Firefox, Safari, Edge, Brave, Arc, Opera, Vivaldi and Chromium), including running state, process count, CPU and memory.
+- **Configurable monitoring** — choose real-time, 5, 15, 30 or 50 minutes, or 1 hour. Monitoring runs only while the popover or System Activity window is open.
 - **Visible progress** — each scan reports completed providers, total providers and items found; cleanup, APK sweeping and administrator authorization each show their own busy state.
 - **Exact values** — sizes are labelled as allocated disk bytes in decimal units. Hovering a size shows the exact byte count, file count and modification timestamp; section headers include item counts and totals.
 - **Flutter APK sweeper** — aggregated `.apk` discovery inside `build/` directories across workspace roots, with a file list and a single sweep action.
@@ -82,6 +85,7 @@ The APK card aggregates every `*.apk` found beneath a `build/` directory in the 
 
 <div align="center">
 <img src="docs/popover.png" width="440" alt="DevCache popover">
+<img src="docs/system-activity.png" width="520" alt="DevCache system activity">
 </div>
 
 - 440 × 620 pt popover with a native `NSPopover` presentation.
@@ -262,6 +266,7 @@ language = "system"                # system | english | chinese
 rescan_on_open = true
 pin_popover = false
 show_size_in_menu_bar = true
+monitor_interval = "realtime"   # realtime | fiveMinutes | fifteenMinutes | thirtyMinutes | fiftyMinutes | oneHour
 ```
 
 Workspace roots and exclusions are expanded and deduplicated at scan time; exclusions match case-insensitive path prefixes.
@@ -292,7 +297,9 @@ Columns: timestamp · mode · action (`target`, `apk`, `docker`) · outcome · b
 - Docker support requires a reachable local daemon and CLI.
 - Shared system caches are a curated list; there is no blanket `/Library/Caches` wipe.
 - AI model caches can be large and may require re-downloading models or datasets.
-- RAM, logs, credentials, browser cookies and Trash are intentionally out of scope.
+- RAM, logs, credentials, browser cookies and Trash are intentionally out of scope for cleanup; the dashboard only reads memory and storage telemetry.
+- Browser detection is based on known application names and process trees; browsers launched from renamed binaries or unusual bundles may not be attributed correctly.
+- CPU and memory sampling use public host statistics and `ps`; GPU and energy metrics are not collected.
 - The app has no scheduler or background watcher.
 - It is not sandboxed; Mac App Store distribution would require security-scoped bookmarks.
 - Validation and deletion are not atomic against a concurrent local process; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

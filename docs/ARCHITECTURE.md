@@ -38,6 +38,11 @@ bundled root helper or daemon.
 - Cleanup runs in a detached task because directory removal and `trashItem`
   can block. UI state transitions happen on the main actor when the receipt
   returns.
+- System monitoring is separate from cache scanning. `SystemSampler` is an
+  actor that samples host CPU/memory/storage and reads `ps` output. Monitoring
+  is reference-counted: it starts when the popover or expanded/activity window
+  opens and stops when the last consumer closes. The refresh interval is
+  configurable from 2 seconds (Real time) to 1 hour.
 
 ## Measurement
 
@@ -148,6 +153,26 @@ attacker. This is noted explicitly rather than hidden behind a generic
   with the empty state.
 - The audit log records `ok`, `refused` and `failed` outcomes separately.
 
+## System monitoring
+
+The popover dashboard and System Activity window are driven by
+`SystemSampler`, an actor that returns a `SystemSnapshot`:
+
+- CPU usage comes from `host_statistics(HOST_CPU_LOAD_INFO)` deltas, with the
+  number of logical cores reported separately.
+- Memory usage comes from `host_statistics64(HOST_VM_INFO64)`. Used memory is
+  the sum of active, wired and compressed pages; total is physical memory.
+- Storage usage comes from `statfs("/")`: total blocks and available blocks on
+  the boot volume.
+- Process rows and browser attribution come from
+  `ps -axo pid=,ppid=,pcpu=,pmem=,rss=,comm=`. Chromium helpers are included
+  by process-tree descendants and helper-name prefixes; Safari includes WebKit
+  processes while Safari is running.
+
+Monitoring runs only while a consuming UI surface is visible. The interval is
+persisted as `monitor_interval` in the TOML configuration. All sampling is
+local; no process list, browser list or metric is transmitted.
+
 ## Docker integration
 
 Docker is optional. The scanner reads the `Docker.raw` allocated footprint
@@ -172,7 +197,9 @@ The repository ships XCTest coverage for block sizing, path guard behavior
 (including the privileged system allowlist), TOML configuration, cleanup
 receipts, audit rotation, APK and AI/language cache discovery, Docker size
 parsing, authorization cancellation and bounded subprocess execution. The
-suite currently contains 41 tests. The CI workflow runs `swift
+suite currently contains 41 tests. System monitoring is verified manually
+against real Chrome, Safari and helper processes because the sampler reads live
+host state. The CI workflow runs `swift
 build --build-tests`, `swift test` and an unsigned Xcode Debug build on a
 macOS runner.
 
@@ -191,6 +218,10 @@ system appearance, materials, accessibility settings and a window server.
   workspace roots; it deliberately does not search generated output elsewhere.
 - Process detection is heuristic (`ps` command lines). A renamed binary or a
   remote build host is not detected.
+- Browser attribution depends on known main process names and installed
+  application paths. Renamed browsers or unusual wrappers may be missed.
+- CPU and memory metrics come from public host statistics; GPU and energy
+  metrics are not collected.
 - Docker integration requires a reachable local daemon and the CLI on
   `PATH`/Homebrew locations.
 - Shared system caches are a curated list; there is no blanket
