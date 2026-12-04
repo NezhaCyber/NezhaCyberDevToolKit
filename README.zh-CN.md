@@ -22,7 +22,9 @@
 
 DevCache 常驻 macOS 菜单栏，展示可安全释放的开发者缓存空间。每个全局缓存、构建产物和 APK 都是独立一行，提供准确路径、实际占用、最后修改时间、安全分级和独立的**清理**操作。
 
-应用不提供“全部清理”。它只处理开发者实际使用的工具链，遵循 macOS 的存储和交互规范，并为每一次删除保留审计记录。
+应用不提供“全部清理”。它覆盖开发者实际使用的工具链、AI/ML 模型缓存和少量需要管理员认证的共享系统缓存，遵循 macOS 的存储与交互规范，并为每一次删除保留审计记录。
+
+DevCache 只清理**磁盘缓存**，不会清理内存、日志、凭据、浏览器 Cookie、废纸篓或其他敏感应用数据。
 
 ## 功能
 
@@ -30,7 +32,10 @@ DevCache 常驻 macOS 菜单栏，展示可安全释放的开发者缓存空间�
 - **逐项清理**：每个缓存或产物一行，显示安全缓存、需重新构建、谨慎操作三档分级。
 - **原生交互**：AppKit 状态栏与 `NSPopover`、SwiftUI 内容、系统强调色、自动明暗模式、支持“减弱动态效果”、原生确认控件和数字动画。
 - **Flutter APK 清理**：聚合工作区内 `build/` 目录下的 `.apk`，支持展开文件列表与一键清理。
-- **进程感知**：清理前检测 Xcode、Android Studio、Gradle、Docker 和 Flutter 构建进程。
+- **更广的语言覆盖**：Python（pip、uv、Poetry、Conda）、Rust（Cargo、rustup）、Java（Maven、Ivy、JetBrains）、.NET（NuGet）、C/C++（ccache、sccache），以及 Flutter、Xcode、Android、Node.js、Go、Ruby 与 PHP。
+- **AI/ML 缓存**：Hugging Face hub/datasets、PyTorch、Keras、Ollama、LM Studio、Whisper、MLX，以及 Cursor/Windsurf 缓存。模型凭据和访问令牌不在任何清理目标内。
+- **管理员系统缓存**：内置固定共享缓存白名单；仅在 macOS 管理员认证后清理，且始终永久删除，不使用废纸篓。
+- **进程感知**：清理前检测 Xcode、Android Studio、Gradle、Docker、Flutter 与 AI 运行时进程。
 - **默认移入废纸篓**：只有主动选择后才执行永久删除。
 - **审计日志**：成功、拒绝和失败操作都会写入本地轮转日志。
 - **中英双语**：跟随系统语言，或在设置中手动切换。
@@ -41,10 +46,17 @@ DevCache 常驻 macOS 菜单栏，展示可安全释放的开发者缓存空间�
 | 工具链 | 全局位置 | 工程内产物 |
 |--------|----------|------------|
 | **Flutter / Dart** | `~/.pub-cache`、Flutter SDK `bin/cache` | `build/`、`.dart_tool/`、APK 产物 |
-| **Xcode** | DerivedData、Archives、iOS DeviceSupport、模拟器缓存、`com.apple.dt.Xcode`、CocoaPods 缓存与 spec 仓库 | — |
+| **Xcode / Swift** | DerivedData、Archives、iOS DeviceSupport、模拟器缓存、`com.apple.dt.Xcode`、CocoaPods 缓存与 spec 仓库、SwiftPM 缓存 | — |
 | **Android / Gradle** | Gradle caches、wrapper dists、daemon logs、Android Studio 缓存与日志、Android build cache、SDK system images 与 NDK | Gradle 模块 `build/` |
-| **Node.js** | npm、pnpm、Yarn、Bun 缓存 | `node_modules/` |
+| **Node.js** | npm、pnpm、Yarn、Bun 缓存，Playwright 与 Puppeteer 浏览器 | `node_modules/` |
 | **Go** | `GOMODCACHE`、`GOCACHE` | — |
+| **Python** | pip、uv、Poetry、Conda 包缓存 | — |
+| **Rust** | Cargo registry/source/git 缓存、rustup 下载 | — |
+| **Java / JVM** | Maven 本地仓库、Ivy 缓存、JetBrains 缓存 | — |
+| **.NET** | NuGet 全局包与 HTTP 缓存 | — |
+| **C / C++** | ccache、sccache | — |
+| **AI / ML** | Hugging Face hub/datasets、PyTorch、Keras、Ollama 模型、LM Studio、Whisper、MLX、Cursor/Windsurf 缓存 | — |
+| **System** | `/Library` 下固定共享缓存白名单（需要管理员认证） | — |
 | **Docker** | `Docker.raw` 占用、build cache、dangling images、stopped containers | — |
 | **Ruby** | gem home、Bundler 缓存、Homebrew 下载缓存 | `vendor/bundle/` |
 | **PHP / Laravel** | Composer 缓存 | `vendor/`、`bootstrap/cache/` |
@@ -55,7 +67,10 @@ DevCache 常驻 macOS 菜单栏，展示可安全释放的开发者缓存空间�
 |------|------|
 | **安全缓存** | 自动重建或可安全重新下载，不损失工程信息。 |
 | **需重新构建** | 下次构建或安装时重建，可能消耗时间和带宽。 |
-| **谨慎操作** | 归档、NDK/模拟器镜像或发布产物，清理前请确认。 |
+| **谨慎操作** | 归档、NDK/模拟器镜像、模型下载或发布产物，清理前请确认。 |
+
+系统/共享缓存带有锁标识。点击清理后会明确提示 macOS 将要求管理员身份验证，并说明不使用废纸篓。取消授权不会删除任何内容。
+
 
 ### APK 清理
 
@@ -137,7 +152,7 @@ swift build --build-tests
 swift test
 ```
 
-测试覆盖实际占用统计、符号链接与硬链接、路径守卫、TOML 配置、清理回执与审计轮转、APK 发现、Docker 大小解析以及带超时的子进程执行。`.github/workflows/ci.yml` 会在 macOS runner 上执行 SwiftPM 构建、测试和未签名的 Xcode Debug 构建。
+测试覆盖实际占用统计、符号链接与硬链接、路径守卫（含管理员白名单）、TOML 配置、清理回执与审计轮转、APK 发现、AI/语言缓存发现、Docker 大小解析、管理员授权取消以及带超时的子进程执行。`.github/workflows/ci.yml` 会在 macOS runner 上执行 SwiftPM 构建、测试和未签名的 Xcode Debug 构建。
 
 界面行为通过真实扫描人工验证；当前没有自动化 UI 测试。悬浮面板依赖窗口服务器、系统材质和辅助功能设置。
 
@@ -145,13 +160,14 @@ swift test
 
 
 1. **规范化路径**：先 `lstat` 校验，再解析符号链接并标准化。
-2. **白名单**：目标必须位于已知全局缓存根目录，或位于工作区内且包含受认可的产物目录名（`node_modules`、`build`、`DerivedData`、`.dart_tool`、`.gradle`、`vendor`、`.pub-cache`、`Pods`、`bootstrap/cache`）。APK 必须以 `.apk` 结尾且位于 `build/` 下。
+2. **白名单**：目标必须位于已知全局缓存根目录（包含 AI、语言与编辑器缓存），或位于工作区内且包含受认可的产物目录名（`node_modules`、`build`、`DerivedData`、`.dart_tool`、`.gradle`、`vendor`、`.pub-cache`、`Pods`、`bootstrap/cache`）。APK 必须以 `.apk` 结尾且位于 `build/` 下。
 3. **黑名单**：拒绝 `/`、`/System`、`/Applications`、`/Library`、`/usr`、`/bin`、`/sbin`、`/etc`、`/var`、`/private`、`/opt`、`/Users`、用户主目录，以及 `Desktop`、`Documents`、`Downloads`、`.ssh`、`.gnupg`、`.aws`、`~/Library/Keychains`、`~/Library/Messages`、`~/Library/Mail`、`~/Library/Safari`、`~/Library/Mobile Documents`。目标不能是工作区根目录或其祖先。
 4. **符号链接保护**：目标是符号链接时拒绝；统计与删除过程中跳过符号链接。
 5. **Git 保护**：路径包含名为 `.git` 的组件时拒绝；直接包含 `.git` 的目录视为仓库根并拒绝。
 6. **进程感知**：开发工具运行时会提示；开启严格保护后直接拒绝。
 7. **废纸篓优先**：永久删除需主动开启，确认条始终显示字节数与删除方式。
-8. **审计**：成功、拒绝和失败写入 `~/.local/share/devcache/cleanup.log`，超过 1 MiB 自动轮转。
+8. **管理员路径**：共享系统缓存使用独立的固定白名单，通过 `/usr/bin/osascript` 获取 macOS 原生管理员授权。Shell 命令固定，规范化路径通过 AppleScript `quoted form` 传入，并拒绝控制字符；该操作始终永久删除。
+9. **审计**：成功、拒绝和失败写入 `~/.local/share/devcache/cleanup.log`，超过 1 MiB 自动轮转。
 
 Docker 操作仅限 `docker builder prune -f` 与 `docker image prune -f`。卷、运行中的容器和正在使用的镜像不会被触碰；`Docker.raw` 仅展示。
 
@@ -254,7 +270,7 @@ show_size_in_menu_bar = true
 ## 隐私
 
 - 无网络请求、无遥测、无账号。
-- 仅调用本地子进程：`go env`、`brew --cache`、`docker info`、`docker system df`、`docker * prune`，以及用于进程提示的 `ps`。
+- 仅调用本地子进程：`go env`、`brew --cache`、`docker info`、`docker system df`、`docker * prune`、用于进程提示的 `ps`，以及仅在用户授权共享系统缓存删除时调用的 `osascript`。
 - 配置和审计数据均保存在用户主目录。
 - 无第三方 Swift 依赖。
 
@@ -264,13 +280,16 @@ show_size_in_menu_bar = true
 - APK 发现仅遍历工作区下名为 `build/` 的目录。
 - 进程检测基于 `ps` 命令行，属于启发式判断。
 - Docker 支持需要本地 daemon 与 CLI。
+- 共享系统缓存是固定白名单，不提供整目录 `/Library/Caches` 清理。
+- AI 模型缓存可能很大，清理后需重新下载模型或数据集。
+- 内存、日志、凭据、浏览器 Cookie 与废纸篓不在清理范围内。
 - 应用没有定时任务或后台监听。
 - 未启用沙盒；上架 Mac App Store 需要安全作用域书签。
 - 路径校验与实际删除不是原子操作，并发本地进程存在竞态，详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 状态
 
-当前实现覆盖菜单栏应用、八类工具链扫描、APK 清理、受控删除、废纸篓/永久删除、审计轮转、进程提示、中英双语、自动外观、过渡动画与“减弱动态效果”支持。测试套件包含 36 个 XCTest 用例，Xcode 工程无第三方依赖。
+当前实现覆盖菜单栏应用、十五类工具链/缓存扫描（包含 AI/ML 与管理员系统缓存）、APK 清理、受控删除、废纸篓/永久删除、审计轮转、进程提示、中英双语、自动外观、过渡动画与“减弱动态效果”支持。测试套件包含 41 个 XCTest 用例，Xcode 工程无第三方依赖。
 
 ## 致谢
 

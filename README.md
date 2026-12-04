@@ -22,7 +22,9 @@
 
 DevCache lives in the macOS menu bar and reports the space that developer caches can release without touching source code. Each global cache, build artifact and APK is presented as its own row with an exact path, physical size, last modification time, safety tier and a dedicated **Clean** action.
 
-There is no "clean everything" command. The application targets the toolchains developers actually use, follows macOS storage conventions and keeps an audit trail of every removal.
+There is no "clean everything" command. The application targets the toolchains developers actually use, follows macOS storage conventions and keeps an audit trail of every removal. Coverage includes AI/ML model caches, language package managers and a small, explicit set of shared system caches that require administrator authentication.
+
+DevCache removes **on-disk** caches only. It does not purge RAM, logs, credentials, browser cookies, Trash or other sensitive application data.
 
 ## Features
 
@@ -30,7 +32,10 @@ There is no "clean everything" command. The application targets the toolchains d
 - **Granular cleanup** — one row per cache or artifact. Safe Cache, Rebuild Required and Caution tiers are shown inline.
 - **Native interaction** — an AppKit status item and `NSPopover`, SwiftUI content, system accent color, automatic light/dark appearance, Reduce Motion support, native confirmation controls and animated totals.
 - **Flutter APK sweeper** — aggregated `.apk` discovery inside `build/` directories across workspace roots, with a file list and a single sweep action.
-- **Process awareness** — Xcode, Android Studio, Gradle, Docker and Flutter build processes are detected before their caches are touched.
+- **Broader language coverage** — Python (pip, uv, Poetry, Conda), Rust (Cargo, rustup), Java (Maven, Ivy, JetBrains), .NET (NuGet), C/C++ (ccache, sccache) alongside Flutter, Xcode, Android, Node.js, Go, Ruby and PHP.
+- **AI/ML caches** — Hugging Face hub and datasets, PyTorch, Keras, Ollama, LM Studio, Whisper, MLX and Cursor/Windsurf caches. Model credentials and access tokens are excluded from every target.
+- **Administrator-gated system caches** — a fixed list of shared caches is available, but only after macOS administrator authentication. These rows are always permanent, never Trash.
+- **Process awareness** — Xcode, Android Studio, Gradle, Docker, Flutter and AI runtime processes are detected before their caches are touched.
 - **Trash by default** — `FileManager.trashItem` unless permanent deletion is explicitly selected.
 - **Audit log** — every success, refusal and failure is appended to a rotating local log.
 - **Bilingual** — English and Simplified Chinese, following the system language or selectable in Settings.
@@ -41,10 +46,17 @@ There is no "clean everything" command. The application targets the toolchains d
 | Toolchain | Global locations | Per-project artifacts |
 |-----------|------------------|-----------------------|
 | **Flutter / Dart** | `~/.pub-cache`, Flutter SDK `bin/cache` | `build/`, `.dart_tool/`, APK outputs |
-| **Xcode** | DerivedData, Archives, iOS DeviceSupport, simulator caches, `com.apple.dt.Xcode`, CocoaPods caches and spec repos | — |
+| **Xcode / Swift** | DerivedData, Archives, iOS DeviceSupport, simulator caches, `com.apple.dt.Xcode`, CocoaPods caches and spec repos, SwiftPM cache | — |
 | **Android / Gradle** | Gradle caches, wrapper dists, daemon logs, Android Studio caches and logs, Android build caches, SDK system images and NDK | Gradle module `build/` directories |
-| **Node.js** | npm, pnpm, Yarn, Bun caches | `node_modules/` |
+| **Node.js** | npm, pnpm, Yarn, Bun caches, Playwright and Puppeteer browsers | `node_modules/` |
 | **Go** | `GOMODCACHE`, `GOCACHE` | — |
+| **Python** | pip, uv, Poetry, Conda package caches | — |
+| **Rust** | Cargo registry/source/git caches, rustup downloads | — |
+| **Java / JVM** | Maven local repository, Ivy cache, JetBrains caches | — |
+| **.NET** | NuGet global packages and HTTP cache | — |
+| **C / C++** | ccache and sccache | — |
+| **AI / ML** | Hugging Face hub/datasets, PyTorch, Keras, Ollama models, LM Studio, Whisper, MLX, Cursor/Windsurf caches | — |
+| **System** | Fixed shared-cache allowlist under `/Library` (requires administrator authentication) | — |
 | **Docker** | `Docker.raw` footprint, build cache, dangling images, stopped containers | — |
 | **Ruby** | gem home, Bundler cache, Homebrew download cache | `vendor/bundle/` |
 | **PHP / Laravel** | Composer caches | `vendor/`, `bootstrap/cache/` |
@@ -55,7 +67,10 @@ Safety tiers:
 |------|---------|
 | **Safe Cache** | Regenerated automatically or safely re-downloaded; no project knowledge is lost. |
 | **Rebuild Required** | Rebuilt on the next build or install; may consume time and bandwidth. |
-| **Caution** | Archives, NDK/emulator images or release artifacts. Review before cleaning. |
+| **Caution** | Archives, NDK/emulator images, model downloads or release artifacts. Review before cleaning. |
+
+System/shared caches are shown with a lock indicator. Selecting Clean opens a confirmation that explicitly states macOS will request administrator authentication and that Trash is bypassed. Canceling the authorization leaves the target untouched.
+
 
 ### APK sweeper
 
@@ -138,8 +153,10 @@ swift test
 ```
 
 The suite covers allocated-size walks, symlink and hard-link handling, path
-guard rules, TOML configuration, cleanup receipts and audit rotation, APK
-discovery, Docker size parsing and bounded subprocess execution. The GitHub
+guard rules including the privileged allowlist, TOML configuration, cleanup
+receipts and audit rotation, APK discovery, AI/language cache discovery,
+Docker size parsing, administrator authorization cancellation and bounded
+subprocess execution. The GitHub
 Actions workflow in `.github/workflows/ci.yml` runs the SwiftPM build, the
 SwiftPM tests and an unsigned Xcode Debug build on macOS.
 
@@ -151,13 +168,14 @@ accessibility settings.
 
 
 1. **Canonical path** — `lstat` verifies the target, then the path is resolved with symlinks and standardized.
-2. **Allowlist** — a target must live under a known global cache root, or under a configured workspace root and inside an approved artifact component (`node_modules`, `build`, `DerivedData`, `.dart_tool`, `.gradle`, `vendor`, `.pub-cache`, `Pods`, `bootstrap/cache`). APKs must end in `.apk` and sit below `build/`.
+2. **Allowlist** — a target must live under a known global cache root (including AI, language and editor caches), or under a configured workspace root and inside an approved artifact component (`node_modules`, `build`, `DerivedData`, `.dart_tool`, `.gradle`, `vendor`, `.pub-cache`, `Pods`, `bootstrap/cache`). APKs must end in `.apk` and sit below `build/`.
 3. **Blocklist** — `/`, `/System`, `/Applications`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`, `/var`, `/private`, `/opt`, `/Users`, the home directory, and sensitive home folders such as `Desktop`, `Documents`, `Downloads`, `.ssh`, `.gnupg`, `.aws`, `~/Library/Keychains`, `~/Library/Messages`, `~/Library/Mail`, `~/Library/Safari` and `~/Library/Mobile Documents` are refused. A target may not be a workspace root or its ancestor.
 4. **Symlink protection** — symlinks are rejected as targets and skipped during sizing and deletion.
 5. **Git protection** — any path component named `.git` is refused; a directory containing `.git` is treated as a repository root and refused.
 6. **Process awareness** — running developer tools produce a warning; enabling the strict guard turns warnings into refusals.
 7. **Trash first** — permanent deletion is opt-in; confirmations always show the exact byte count and method.
-8. **Audit** — successes, refusals and failures are recorded in `~/.local/share/devcache/cleanup.log`, rotated at 1 MiB.
+8. **Administrator path** — shared system caches use a separate fixed allowlist and invoke `/usr/bin/osascript` to obtain the native macOS administrator prompt. The shell command is static; the canonical path is passed through AppleScript `quoted form`, and control characters are rejected. The operation is always permanent.
+9. **Audit** — successes, refusals and failures are recorded in `~/.local/share/devcache/cleanup.log`, rotated at 1 MiB.
 
 Docker actions are limited to `docker builder prune -f` and `docker image prune -f`. Volumes, running containers and in-use images are never touched; `Docker.raw` is inspect-only.
 
@@ -260,7 +278,7 @@ Columns: timestamp · mode · action (`target`, `apk`, `docker`) · outcome · b
 ## Privacy
 
 - No network requests, telemetry or accounts.
-- Local subprocesses only: `go env`, `brew --cache`, `docker info`, `docker system df`, `docker * prune`, and `ps` for process warnings.
+- Local subprocesses only: `go env`, `brew --cache`, `docker info`, `docker system df`, `docker * prune`, `ps` for process warnings, and `osascript` only when the user authorizes a shared system cache deletion.
 - Configuration and audit data remain under the user's home directory.
 - No third-party Swift packages.
 
@@ -270,13 +288,16 @@ Columns: timestamp · mode · action (`target`, `apk`, `docker`) · outcome · b
 - APK discovery only walks `build/` directories under configured workspace roots.
 - Process detection is heuristic and depends on `ps` command lines.
 - Docker support requires a reachable local daemon and CLI.
+- Shared system caches are a curated list; there is no blanket `/Library/Caches` wipe.
+- AI model caches can be large and may require re-downloading models or datasets.
+- RAM, logs, credentials, browser cookies and Trash are intentionally out of scope.
 - The app has no scheduler or background watcher.
 - It is not sandboxed; Mac App Store distribution would require security-scoped bookmarks.
 - Validation and deletion are not atomic against a concurrent local process; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Status
 
-The current implementation covers the menu bar application, eight ecosystem providers, the APK sweeper, guarded cleanup, Trash/permanent modes, rotating audit logging, process warnings, bilingual UI with automatic appearance, animated transitions and Reduce Motion support. The test suite contains 36 XCTest cases and the Xcode project builds without third-party dependencies.
+The current implementation covers the menu bar application, fifteen ecosystem providers (including AI/ML and administrator-gated system caches), the APK sweeper, guarded cleanup, Trash/permanent modes, rotating audit logging, process warnings, bilingual UI with automatic appearance, animated transitions and Reduce Motion support. The test suite contains 41 XCTest cases and the Xcode project builds without third-party dependencies.
 
 ## Credits
 

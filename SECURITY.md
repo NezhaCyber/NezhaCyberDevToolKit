@@ -16,10 +16,11 @@ problem.
 - The application runs as the logged-in user, without a privileged helper.
 - It makes no network requests and has no telemetry or account system.
 - It invokes only fixed local commands: `docker info`, `docker system df`,
-  `docker builder prune -f`, `docker image prune -f`, `go env`, `brew --cache`
-  and `ps`.
+  `docker builder prune -f`, `docker image prune -f`, `go env`, `brew --cache`,
+  `ps`, and `osascript` for an administrator-authorized shared-cache deletion.
 - Shell commands are never constructed from user input; arguments are passed
-  directly to `Process`.
+  directly to `Process`. The one AppleScript command is static, with the
+  canonical path passed through `quoted form` and control characters rejected.
 
 ## Deletion safeguards
 
@@ -30,6 +31,9 @@ problem.
   subfolders, workspace roots and their ancestors, any `.git` component and
   repository roots.
 - Symbolic links are rejected as targets and skipped while measuring.
+- Administrator-owned targets use a separate fixed allowlist, require the
+  macOS authentication prompt, are permanent-only, and cannot be reached by
+  the normal deletion validator.
 - Trash is the default; permanent deletion is opt-in.
 - Every deletion attempt is recorded in `~/.local/share/devcache/cleanup.log`.
 - Docker volume deletion is not implemented.

@@ -11,9 +11,10 @@ code or an active toolchain?* The answer is presented per path, with a
 measured footprint and a safety classification. There is deliberately no
 "remove everything" command.
 
-The application is a status-bar-only AppKit process. It has no privileged
-helper, no network entitlement, no account system and no third-party
-dependencies.
+The application is a status-bar-only AppKit process. It has no network
+entitlement, no account system and no third-party dependencies. Administrator-
+owned caches are gated behind the system authorization prompt; there is no
+bundled root helper or daemon.
 
 ## Runtime model
 
@@ -24,7 +25,9 @@ dependencies.
   configuration, the current scan result, process warnings and cleanup state.
 - A rescan builds a `ScanContext` off the main actor. `ScanRunner` starts the
   ecosystem providers in a `TaskGroup`; each provider performs blocking
-  filesystem work on a cooperative worker.
+  filesystem work on a cooperative worker. Providers cover Flutter, Xcode,
+  Android, AI/ML, Node.js, Go, Python, Rust, Java/JVM, .NET, C/C++, Ruby, PHP,
+  Docker and a fixed shared-system cache list.
 - Providers return `ScanBatch` values. The scan task collects them without
   touching published state. When all providers finish, the result is
   de-duplicated, sorted and applied to the model in a single main-actor
@@ -66,7 +69,8 @@ for whether a path may be removed:
 2. The path is resolved with `resolvingSymlinksInPath` and standardized.
 3. The canonical path must match one of:
    - a known global cache root (fixed catalog plus toolchain-resolved Flutter,
-     Android SDK, Go and Homebrew locations);
+     Android SDK, Go and Homebrew locations, AI/ML model caches, language
+     package managers and editor caches);
    - a configured workspace root, with the relative path containing an
      approved artifact component (`node_modules`, `build`, `DerivedData`,
      `.dart_tool`, `.gradle`, `vendor`, `.pub-cache`, `Pods`) or
@@ -82,6 +86,32 @@ for whether a path may be removed:
 The Docker actions bypass path deletion and only invoke the fixed commands
 `docker builder prune -f` and `docker image prune -f`. `Docker.raw` is
 inspect-only.
+
+### Privileged deletion
+
+Administrator-owned shared caches are a separate, explicit list
+(`CacheCatalog.systemCaches`): Homebrew, Playwright, Xcode, Android Studio,
+CoreSimulator and shared Xcode DerivedData caches. A normal deletion may never
+target `/Library`; the blocklist still applies to the regular path validator.
+
+A target declared `requiresAdmin` goes through
+`PathGuard.validatePrivilegedDeletion`, which accepts only canonical paths
+inside one of those exact system roots, rejects symlinks and sensitive
+components, and is re-run after sizing. `CleanEngine` then calls
+`PrivilegedDelete`, which invokes `/usr/bin/osascript` with a static
+AppleScript command:
+
+```applescript
+do shell script "/bin/rm -rf " & quoted form of "<path>" with administrator privileges
+```
+
+The path is AppleScript-literal escaped and passed through `quoted form`;
+control characters, including newlines, are rejected. The system shows its
+native administrator authentication dialog. Cancellation leaves the target
+untouched and is audited as `refused`. Successful privileged deletions are
+always recorded as `permanent`, regardless of the Trash setting. Using the
+system prompt avoids shipping a privileged helper, but it is not a substitute
+for a notarized SMAppService helper in a hardened distribution.
 
 ### Race conditions
 
@@ -103,6 +133,8 @@ attacker. This is noted explicitly rather than hidden behind a generic
   to `SIGKILL` if necessary.
 - Trash failures are reported to the UI and written to the audit log. There is
   no silent fallback to permanent deletion.
+- Administrator authorization cancellation is reported distinctly and audited
+  as a refusal; no fallback deletion is attempted.
 - Scan results are replaced only after a complete scan; a failed or cancelled
   scan does not discard the previous list. An empty completed scan replaces it
   with the empty state.
@@ -128,9 +160,11 @@ container data is deleted.
 
 ## Tests
 
-The repository ships XCTest coverage for block sizing, path guard behavior,
-TOML configuration, cleanup receipts, audit rotation, APK discovery, Docker
-size parsing and bounded subprocess execution. The CI workflow runs `swift
+The repository ships XCTest coverage for block sizing, path guard behavior
+(including the privileged system allowlist), TOML configuration, cleanup
+receipts, audit rotation, APK and AI/language cache discovery, Docker size
+parsing, authorization cancellation and bounded subprocess execution. The
+suite currently contains 41 tests. The CI workflow runs `swift
 build --build-tests`, `swift test` and an unsigned Xcode Debug build on a
 macOS runner.
 
@@ -151,6 +185,12 @@ system appearance, materials, accessibility settings and a window server.
   remote build host is not detected.
 - Docker integration requires a reachable local daemon and the CLI on
   `PATH`/Homebrew locations.
+- Shared system caches are a curated list; there is no blanket
+  `/Library/Caches` wipe.
+- AI model caches can be large; clearing them may require re-downloading
+  models or datasets.
+- RAM, logs, credentials, browser cookies and Trash are intentionally out of
+  scope.
 - There is no scheduler, event watcher or background daemon.
 - The app is not sandboxed. Mac App Store distribution would require a
   different access model with security-scoped bookmarks.
