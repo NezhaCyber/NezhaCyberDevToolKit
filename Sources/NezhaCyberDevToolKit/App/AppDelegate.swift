@@ -9,10 +9,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var expandedWindow: NSWindowController?
     private var activityWindow: NSWindowController?
     private var agentsWindow: NSWindowController?
+    private var hardwareWindow: NSWindowController?
     private var settingsObserver: WindowCloseObserver?
     private var expandedObserver: WindowCloseObserver?
     private var activityObserver: WindowCloseObserver?
     private var agentsObserver: WindowCloseObserver?
+    private var hardwareObserver: WindowCloseObserver?
     private var screenshotSession: ScreenshotSession?
     private var snapshotBackdrop: NSWindow?
 
@@ -32,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.openExpandedAction = { [weak self] in self?.showExpanded() }
         model.openActivityAction = { [weak self] in self?.showActivity() }
         model.openAgentsAction = { [weak self] in self?.showAgents() }
+        model.openHardwareAction = { [weak self] in self?.showHardware() }
 
         installMainMenu()
         menuBar.install()
@@ -192,6 +195,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.async { window.makeFirstResponder(nil) }
     }
 
+    private func showHardware() {
+        menuBar?.closePopover()
+        if let window = hardwareWindow?.window {
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        let view = HardwareView(model: model!)
+        let hosting = NSHostingController(rootView: view)
+        // The hardware panel is a scrolling inspector whose ideal height is
+        // larger than the screen, so the hosting controller must not drive the
+        // window size; `makeWindow` sets the documented size instead.
+        hosting.sizingOptions = []
+        let window = makeWindow(
+            title: model!.t(.hardware),
+            size: NSSize(width: 920, height: 880),
+            content: hosting,
+            minSize: NSSize(width: 800, height: 640)
+        )
+
+        let observer = WindowCloseObserver { [weak self] in
+            self?.hardwareWindow = nil
+            self?.hardwareObserver = nil
+            self?.restoreActivationPolicy()
+        }
+        window.delegate = observer
+        hardwareObserver = observer
+
+        // The panel is tall; park it just under the menu bar so its full
+        // height stays on screen instead of being centred and clipped.
+        if let screen = NSScreen.main {
+            let visible = screen.visibleFrame
+            window.setFrameTopLeftPoint(NSPoint(
+                x: visible.midX - window.frame.width / 2,
+                y: visible.maxY - 48
+            ))
+        }
+
+        let controller = NSWindowController(window: window)
+        hardwareWindow = controller
+
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        controller.showWindow(nil)
+        window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { window.makeFirstResponder(nil) }
+    }
+
     private func showAgents() {
         menuBar?.closePopover()
         if let window = agentsWindow?.window {
@@ -283,6 +336,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ensureSnapshotBackdrop()
             showAgents()
             floatScreenshotWindow(agentsWindow?.window)
+        case .hardware:
+            ensureSnapshotBackdrop()
+            showHardware()
+            floatScreenshotWindow(hardwareWindow?.window)
         case .activity:
             ensureSnapshotBackdrop()
             showActivity()
@@ -320,6 +377,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch mode {
         case .popover: return menuBar?.popoverScreenFrame
         case .agents: return agentsWindow?.window?.frame
+        case .hardware: return hardwareWindow?.window?.frame
         case .activity: return activityWindow?.window?.frame
         case .settings: return settingsWindow?.window?.frame
         case .expanded: return expandedWindow?.window?.frame
@@ -331,12 +389,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar?.closePopover()
         settingsWindow?.close()
         agentsWindow?.close()
+        hardwareWindow?.close()
         activityWindow?.close()
         expandedWindow?.close()
     }
 
     private func restoreActivationPolicy() {
-        if settingsWindow == nil && expandedWindow == nil && activityWindow == nil && agentsWindow == nil {
+        if settingsWindow == nil && expandedWindow == nil && activityWindow == nil && agentsWindow == nil && hardwareWindow == nil {
             NSApp.setActivationPolicy(.accessory)
         }
     }

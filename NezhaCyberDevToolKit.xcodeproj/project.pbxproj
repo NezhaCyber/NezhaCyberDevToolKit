@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9A4739DCC0E82C2D93AD1A84 /* HardwarePower.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6280B4E23D957588DA6AE31D /* HardwarePower.swift */; };
+		3EFF812A7C8E6C5F5AF336ED /* HardwareTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0933D103F88A0DBB6E89B08C /* HardwareTelemetry.swift */; };
+		43808218529C820CA0BA184D /* HardwareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272DCF391FCB70CD9D61ACC2 /* HardwareView.swift */; };
 		012A7A9AFC43CE093DAB9692 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = BDF58C6A52BF2B123262937C /* AppIcon.icns */; };
 		09E29A69815A2EA1D1BCDE49 /* SystemActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A0E9061C492591B8A7D2F2 /* SystemActivityView.swift */; };
 		09E89F1ABDA9D35D42DFBD60 /* PathGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325843DAE4AF6D71E29DEA89 /* PathGuard.swift */; };
@@ -47,6 +50,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		6280B4E23D957588DA6AE31D /* HardwarePower.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HardwarePower.swift; sourceTree = "<group>"; };
+		0933D103F88A0DBB6E89B08C /* HardwareTelemetry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HardwareTelemetry.swift; sourceTree = "<group>"; };
+		272DCF391FCB70CD9D61ACC2 /* HardwareView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HardwareView.swift; sourceTree = "<group>"; };
 		0B33AB73291A3638A4E740BC /* ProjectScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProjectScanner.swift; sourceTree = "<group>"; };
 		0B34C410852044FA229F3343 /* TargetRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TargetRow.swift; sourceTree = "<group>"; };
 		0C2644D57179EF4B4FE9A719 /* SystemMetrics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
@@ -207,6 +213,7 @@
 				F31A824EC8CF3D9CDE9ACB6B /* ApkSweeperCard.swift */,
 				59AA1D4E0948EBC3F75C5A14 /* Chrome.swift */,
 				B870A7893BC8C5FADE3D6639 /* Components.swift */,
+				272DCF391FCB70CD9D61ACC2 /* HardwareView.swift */,
 				CA61BE1EF09700A8F8C2A051 /* PopoverRootView.swift */,
 				DCEB699B1D676FB2EE765E6C /* SettingsView.swift */,
 				B1A0E9061C492591B8A7D2F2 /* SystemActivityView.swift */,
@@ -241,6 +248,8 @@
 				C8A21F811469513795581F2E /* CommandRunner.swift */,
 				0FE5EA10438F86303EBBD88B /* Config.swift */,
 				56C51AC455B9C92B75CD3C48 /* Formatters.swift */,
+				6280B4E23D957588DA6AE31D /* HardwarePower.swift */,
+				0933D103F88A0DBB6E89B08C /* HardwareTelemetry.swift */,
 				4A665A042C968D8987480020 /* Localization.swift */,
 				0C2644D57179EF4B4FE9A719 /* SystemMetrics.swift */,
 			);
@@ -340,6 +349,8 @@
 				1B29DC5C46408D7C4337E06A /* CommandRunner.swift in Sources */,
 				AF4E5CB9DCC4ECDD6CCC4926 /* Config.swift in Sources */,
 				6A4756548B14E29F3DACA678 /* Formatters.swift in Sources */,
+				9A4739DCC0E82C2D93AD1A84 /* HardwarePower.swift in Sources */,
+				3EFF812A7C8E6C5F5AF336ED /* HardwareTelemetry.swift in Sources */,
 				338FBF830DCD8B711185919B /* Localization.swift in Sources */,
 				89BDF339A545DF6B9C1FA76B /* SystemMetrics.swift in Sources */,
 				66E4556B6D590E772A40DE0F /* Models.swift in Sources */,
@@ -355,6 +366,7 @@
 				BC6170B35E860E097AF7CE2D /* ApkSweeperCard.swift in Sources */,
 				53EC057D91775D33193D372C /* Chrome.swift in Sources */,
 				A45FB5A211E3889818166375 /* Components.swift in Sources */,
+				43808218529C820CA0BA184D /* HardwareView.swift in Sources */,
 				12F00054B92A73BCE7FDA79A /* PopoverRootView.swift in Sources */,
 				60A1DBCAE12FD40E954432CB /* SettingsView.swift in Sources */,
 				09E29A69815A2EA1D1BCDE49 /* SystemActivityView.swift in Sources */,

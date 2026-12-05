@@ -37,6 +37,7 @@ final class AppModel: ObservableObject {
     var openExpandedAction: (() -> Void)?
     var openActivityAction: (() -> Void)?
     var openAgentsAction: (() -> Void)?
+    var openHardwareAction: (() -> Void)?
 
     private let configStore: ConfigStore
     private var scanTask: Task<Void, Never>?
@@ -479,6 +480,10 @@ final class AppModel: ObservableObject {
     func openAgents() {
         refreshAgents()
         openAgentsAction?()
+    }
+
+    func openHardware() {
+        openHardwareAction?()
     }
 
     /// Re-samples installed/running AI tools and joins the result with the

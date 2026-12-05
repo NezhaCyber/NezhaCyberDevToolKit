@@ -12,6 +12,7 @@ enum ScreenshotMode: String, CaseIterable {
     case statusBar = "statusbar"
     case popover
     case agents
+    case hardware
     case activity
     case settings
     case expanded
@@ -140,7 +141,7 @@ final class ScreenshotSession {
         }
 
         let modes: [ScreenshotMode] = request.mode == .session
-            ? [.statusBar, .popover, .agents, .activity, .settings]
+            ? [.statusBar, .popover, .agents, .hardware, .activity, .settings]
             : [request.mode]
 
         for mode in modes {

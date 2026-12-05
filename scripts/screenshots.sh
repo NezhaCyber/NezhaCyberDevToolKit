@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP="$ROOT/dist/NezhaCyberDevToolKit.app"
 OUT="$ROOT/docs/assets/screenshots"
 BUNDLE_ID="dev.nezha.cyber.devtoolkit"
-MODES=(statusbar popover agents activity settings)
+MODES=(statusbar popover agents hardware activity settings)
 
 SKIP_BUILD=0
 ONLY=""
@@ -53,14 +53,16 @@ quit_app() {
     sleep 0.6
 }
 
-geom_for() { # manifest, full png, margin -> WxH+X+Y
-    python3 - "$1" "$2" "$3" <<'PY'
+geom_for() { # manifest, full png, margin, [bottom margin] -> WxH+X+Y
+    python3 - "$1" "$2" "$3" "${4:-$3}" <<'PY'
 import json
 import re
 import subprocess
 import sys
 
-manifest_path, image_path, margin = sys.argv[1], sys.argv[2], float(sys.argv[3])
+manifest_path, image_path, margin, bottom = (
+    sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+)
 with open(manifest_path) as handle:
     manifest = json.load(handle)
 
@@ -85,7 +87,7 @@ else:
     x = (rect["x"] - margin) * scale
     y = (rect["y"] - margin) * scale
     w = (rect["width"] + margin * 2) * scale
-    h = (rect["height"] + margin * 2) * scale
+    h = (rect["height"] + margin + bottom) * scale
 
 x = max(0, int(round(x)))
 y = max(0, int(round(y)))
@@ -142,6 +144,12 @@ PY
                 ;;
             agents)
                 magick "$dir/full.png" -crop "$(geom_for "$dir/$mode.json" "$dir/full.png" 48)" +repage "$OUT/agents-$lang.png"
+                ;;
+            hardware)
+                # The Hardware panel is tall enough to sit just above the Dock,
+                # so it is cropped with a thin bottom margin to keep the Dock
+                # and its badges out of the documentation image.
+                magick "$dir/full.png" -crop "$(geom_for "$dir/$mode.json" "$dir/full.png" 48 8)" +repage "$OUT/hardware-$lang.png"
                 ;;
             activity)
                 magick "$dir/full.png" -crop "$(geom_for "$dir/$mode.json" "$dir/full.png" 48)" +repage "$OUT/system-activity-$lang.png"

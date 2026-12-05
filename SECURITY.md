@@ -17,8 +17,9 @@ problem.
 - It makes no network requests and has no telemetry or account system.
 - It invokes only fixed local commands: `docker info`, `docker system df`,
   `docker builder prune -f`, `docker image prune -f`, `go env`, `brew --cache`,
-  `ps` for process and browser monitoring/process warnings, and `osascript` for
-  an administrator-authorized shared-cache deletion.
+  `ps` for process and browser monitoring/process warnings, `system_profiler`
+  for the hardware identity card, and `osascript` for an
+  administrator-authorized shared-cache deletion or fan-RPM read.
 - Shell commands are never constructed from user input; arguments are passed
   directly to `Process`. The one AppleScript command is static, with the
   canonical path passed through `quoted form` and control characters rejected.
@@ -52,6 +53,12 @@ problem.
 - There is no privileged filesystem transaction between validation and
   deletion. A local process with write access to the same directory could
   race the path. This is documented in `docs/ARCHITECTURE.md`.
+- Fan RPM needs one root `AppleSMC` read on current Apple silicon builds. The
+  Hardware window only does that after an explicit **Read fan RPM** click: the
+  app re-executes its own binary with `--smc-fan-probe` through the standard
+  macOS authorization prompt, the helper reads `FNum`/`F0Ac`/`F0Mn`/`F0Mx`/
+  `F0Tg`, prints JSON and exits. It never writes SMC keys, reads no user data
+  and cannot be reached without the prompt.
 - Full Disk Access may be required to inspect protected directories; the app
   does not request elevated privileges.
 - Ad-hoc signed local builds are not notarised.

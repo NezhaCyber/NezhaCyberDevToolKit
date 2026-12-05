@@ -26,6 +26,7 @@
       <a href="#overview" data-target="overview"><span class="en-only">Overview</span><span class="zh-only">概览</span></a>
       <a href="#menu-bar" data-target="menu-bar"><span class="en-only">Menu bar</span><span class="zh-only">菜单栏</span></a>
       <a href="#ai-tools" data-target="ai-tools"><span class="en-only">AI Tools</span><span class="zh-only">AI 工具</span></a>
+      <a href="#hardware" data-target="hardware"><span class="en-only">Hardware</span><span class="zh-only">硬件</span></a>
       <a href="#screens" data-target="screens"><span class="en-only">Screenshots</span><span class="zh-only">截图</span></a>
       <a href="#coverage" data-target="coverage"><span class="en-only">Toolchains</span><span class="zh-only">工具链</span></a>
       <a href="#safety" data-target="safety"><span class="en-only">Safety</span><span class="zh-only">安全</span></a>
@@ -193,14 +194,44 @@
     </div>
   </section>
 
+  <section id="hardware">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Hardware</span>
+        <h2>Temperatures, fans and real chip power — without a daemon.</h2>
+        <p class="lead">The Hardware window samples every HID temperature sensor, fan RPM
+          through <code>AppleSMC</code>, per-block power in watts from IOReport, GPU
+          utilization, per-core load, battery health and the full machine identity every
+          two seconds. Everything is read in-process and locally; nothing is stored or
+          transmitted.</p>
+      </div>
+      <div class="grid two" style="align-items:start">
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/hardware-en.png" width="2032" height="1928" loading="lazy" alt="Hardware window with die temperatures, fans, SoC power, per-core load, GPU, memory and battery"></div>
+          <figcaption><strong>Hardware</strong><span>Sensors · fans · watts · per-core load</span></figcaption>
+        </figure>
+        <ul class="feature-list">
+          <li>Every <code>PMU</code>/<code>PMU2</code> die sensor, <code>NAND</code> channel and gas-gauge reading, grouped and colour-coded</li>
+          <li>CPU package, GPU, ANE and DRAM power in watts from the IOReport Energy Model counters</li>
+          <li>Fan RPM and its min/max limits after one administrator-approved SMC read</li>
+          <li>Device, renderer and tiler GPU utilization plus GPU memory in use and allocated</li>
+          <li>Per-core load with primed tick baselines, load average, P/E cluster counts and uptime</li>
+          <li>Battery health, cycle count, voltage, current, adapter and cell temperature</li>
+          <li>Missing hardware degrades to “Unavailable”; Intel Macs and VMs simply show fewer rows</li>
+          <li>Read-only: nothing is sampled while the window is closed</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="screens">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Screenshots</span>
         <h2>Generated from the running app.</h2>
-        <p class="lead">These are not mockups. The status item, popover, System Activity
-          window and Settings window are presented in turn, captured at 2× and cropped by
-          <code>scripts/screenshots.sh</code>.</p>
+        <p class="lead">These are not mockups. The status item, popover, AI Tools, Hardware,
+          System Activity and Settings surfaces are presented in turn, captured at 2× and
+          cropped by <code>scripts/screenshots.sh</code>.</p>
       </div>
       <div class="gallery">
         <figure class="shot">
@@ -524,13 +555,41 @@ git push origin v1.1.0</code></pre>
     </div>
   </section>
 
+  <section id="hardware-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">硬件</span>
+        <h2>温度、风扇与真实芯片功耗，不需要守护进程。</h2>
+        <p class="lead">硬件窗口每两秒采样全部 HID 温度传感器、经 <code>AppleSMC</code>
+          读取的风扇转速、IOReport 的分模块功耗（瓦特）、GPU 利用率、各核心负载、电池健康
+          与整机信息。所有数据都在进程内本地读取，不保存、不上传。</p>
+      </div>
+      <div class="grid two" style="align-items:start">
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/hardware-zh.png" width="2032" height="1928" loading="lazy" alt="硬件窗口：核心温度、风扇、SoC 功耗、各核心负载、GPU、内存与电池"></div>
+          <figcaption><strong>硬件</strong><span>传感器 · 风扇 · 功耗 · 各核心负载</span></figcaption>
+        </figure>
+        <ul class="feature-list">
+          <li>列出全部 <code>PMU</code>/<code>PMU2</code> 核心温度、<code>NAND</code> 通道与气量表读数，并按传感器族分组着色</li>
+          <li>来自 IOReport Energy Model 的 CPU 封装、GPU、ANE、DRAM 功耗（瓦特）</li>
+          <li>经一次管理员授权的 SMC 读取后显示风扇转速与最小/最大值</li>
+          <li>设备、渲染器、光栅化 GPU 利用率，以及 GPU 已用与已分配内存</li>
+          <li>各核心负载（首次采样预热基线）、平均负载、性能/能效核心数与运行时间</li>
+          <li>电池健康度、循环次数、电压、电流、适配器与电芯温度</li>
+          <li>缺失硬件显示为「不可用」；Intel Mac 与虚拟机只是少几行</li>
+          <li>全程只读：窗口关闭后不再采样</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="screens-zh">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">截图</span>
         <h2>全部来自真实运行的应用。</h2>
-        <p class="lead">不是设计稿。状态栏、面板、系统活动与设置窗口依次呈现，以 2× 捕获，
-          并由 <code>scripts/screenshots.sh</code> 裁切生成。</p>
+        <p class="lead">不是设计稿。状态栏、面板、AI 工具、硬件、系统活动与设置依次呈现，
+          以 2× 捕获，并由 <code>scripts/screenshots.sh</code> 裁切生成。</p>
       </div>
       <div class="gallery">
         <figure class="shot">

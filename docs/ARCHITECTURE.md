@@ -237,6 +237,44 @@ Monitoring runs only while a consuming UI surface is visible. The interval is
 persisted as `monitor_interval` in the TOML configuration. All sampling is
 local; no process list, browser list or metric is transmitted.
 
+## Hardware telemetry
+
+The Hardware window is driven by `HardwareSampler`, an actor that returns a
+`HardwareSnapshot` every two seconds while the window is visible. Nothing is
+cached to disk and nothing leaves the machine.
+
+- **Temperatures** come from `IOHIDEventSystemClient` services on usage page
+  `0xFF00` usage `5`. Each matching service is asked for the temperature event
+  (`kIOHIDEventTypeTemperature = 15`); sensors are grouped by name into CPU
+  (`PMU`, `tdie`), GPU (`PMU2`), storage (`NAND`) and battery (gas gauge).
+- **Fan RPM** is read from `AppleSMC` with the usual `SMCKeyData` struct
+  method: `FNum`, then `F<i>Ac`, `F<i>Mn`, `F<i>Mx`, `F<i>Tg`. Current Apple
+  silicon kernels answer `kIOReturnNotPrivileged` (`0xe00002c7`) to key reads
+  from an unprivileged process, so the window offers an explicit
+  **Read fan RPM** action that re-executes the app binary as root through
+  `osascript … with administrator privileges`. The helper mode
+  (`--smc-fan-probe`) never starts AppKit: it prints one JSON report and exits.
+- **Power** comes from the private IOReport "Energy Model" channels. The dylib
+  is opened with `dlopen("/usr/lib/libIOReport.dylib")` and every symbol is
+  resolved with `dlsym`, so a missing or renamed API degrades to "unavailable"
+  instead of failing to build. Each channel's `IOReportChannelUnit` label
+  (`mJ`, `uJ`, `nJ`) converts the energy delta into watts over the elapsed
+  window; CPU, GPU, ANE, DRAM and DCS are summed for the SoC total.
+- **GPU** utilization, in-use and allocated memory come from the
+  `IOAccelerator` service's `PerformanceStatistics` dictionary.
+- **Battery** health, cycle count, voltage, current, adapter and cell
+  temperature come from the `AppleSmartBattery` registry entry.
+- **CPU load** uses `host_processor_info(PROCESSOR_CPU_LOAD_INFO)` tick deltas.
+  The first sample primes the baseline and waits 250 ms, so the first painted
+  frame already carries real numbers instead of zeros.
+- **Identity** is a mix of `sysctl` (`hw.model`, `machdep.cpu.brand_string`,
+  `hw.perflevel0/1.logicalcpu`, `kern.osversion`), `uname` and one
+  `system_profiler -json SPHardwareDataType SPDisplaysDataType` call for the
+  marketing model name, GPU core count and display resolution.
+
+Intel Macs and virtual machines are handled by omission: any sensor that does
+not exist is simply absent from the snapshot and the UI shows "Unavailable".
+
 ## Docker integration
 
 Docker is optional. The scanner locates `Docker.raw`, Colima/Lima and Rancher
@@ -280,10 +318,10 @@ accessibility settings and a window server.
 ## Documentation screenshots
 
 `scripts/screenshots.sh` launches the built app with `--screenshot session`.
-The app performs one scan, then presents four surfaces in order: the menu bar
-item, the popover, AI Tools, System Activity and Settings. After each surface settles it
-writes a manifest with the on-screen rectangle in points plus the backing scale,
-and waits for a `<mode>.done` marker. The shell takes a single full-screen
+The app performs one scan, then presents six surfaces in order: the menu bar
+item, the popover, AI Tools, Hardware, System Activity and Settings. After each
+surface settles it writes a manifest with the on-screen rectangle in points plus
+the backing scale, and waits for a `<mode>.done` marker. The shell takes a single full-screen
 capture per surface and crops it with ImageMagick; a neutral `NSWindow`
 backdrop is ordered above other applications' windows so the popover and
 utility windows are not photographed over unrelated content. The app exits when

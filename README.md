@@ -43,6 +43,7 @@ It removes **on-disk** caches only. It does not purge RAM, logs, credentials, br
 - **Granular cleanup** — one row per cache or artifact. Safe Cache, Rebuild Required and Caution tiers are shown inline.
 - **Native interaction** — an AppKit status item and `NSPopover`, an AI Tools status window, SwiftUI content, system accent color, automatic light/dark appearance, Reduce Motion support, native confirmation controls and animated totals.
 - **Live system dashboard** — CPU, memory and storage gauges show used versus total, percentages, sparkline history and exact tooltips at the top of the popover.
+- **Hardware telemetry** — a dedicated window samples HID die sensors (CPU/PMU, GPU/PMU2, NAND, battery), fan RPM through `AppleSMC`, chip power in watts from IOReport (CPU, GPU, ANE, DRAM), IOAccelerator utilization, per-core load, battery health and full machine identity every two seconds, locally.
 - **System activity** — a dedicated window lists the top CPU and memory processes plus every detected browser (Chrome, Firefox, Safari, Edge, Brave, Arc, Opera, Vivaldi and Chromium), including running state, process count, CPU and memory.
 - **Configurable monitoring** — choose real-time, 5, 15, 30 or 50 minutes, or 1 hour. Monitoring runs only while the popover or System Activity window is open.
 - **Visible progress** — each scan reports completed providers, total providers and items found; cleanup, APK sweeping and administrator authorization each show their own busy state.
@@ -104,6 +105,43 @@ cache folders.
   `mcp`, `plugins` or `extensions`, and by protecting Claude projects, Gemini
   config, and DeepSeek Harness profiles/sessions/attachments.
 
+## Hardware
+
+<div align="center">
+<img src="docs/assets/screenshots/hardware-en.png" width="860" alt="Hardware window: temperatures, fans, SoC power, per-core load, GPU, memory and battery">
+</div>
+
+**Hardware** opens from the thermometer button in the popover header, from the
+status item menu, or from the full window. It is a technical read-out, not a
+summary: every value is sampled in-process every two seconds, with no helper
+daemon and no `powermetrics` subprocess.
+
+| Source | Metrics |
+|--------|---------|
+| `IOHIDEventSystemClient` (usage page `0xFF00`) | every `PMU`/`PMU2` die sensor, `NAND` channels, gas-gauge battery temperature — 30+ sensors on a MacBook Pro |
+| `IOReport` "Energy Model" (private, loaded with `dlopen`) | CPU package, GPU, ANE, DRAM and DCS power in watts plus the SoC total, converted from each channel's `mJ`/`uJ`/`nJ` unit over the sampling window |
+| `IOAccelerator` `PerformanceStatistics` | device, renderer and tiler utilization, GPU memory in use and allocated |
+| `AppleSmartBattery` | charge, health against design capacity, cycle count, voltage, current, power, adapter, cell temperature |
+| `host_processor_info` + `sysctl` | per-core load with a primed tick baseline, load average, chip and P/E cluster counts, memory, compressed memory, swap, kernel and build |
+| `system_profiler` | marketing model name, GPU core count, display resolution and refresh rate |
+
+Fan RPM is the one metric macOS no longer hands to an unprivileged process: on
+Apple silicon the `AppleSMC` user client answers `kIOReturnNotPrivileged`
+(`0xe00002c7`) for key reads, so `FNum`/`F0Ac` are unreachable without root.
+**Read fan RPM** therefore asks macOS for a single authorized read — the app
+re-executes its own binary with `--smc-fan-probe` through
+`osascript … with administrator privileges`, prints the fan keys as JSON and
+exits. The helper only reads; nothing is written to the SMC.
+
+- Temperatures are grouped by sensor family and coloured by threshold; the raw
+  list of every HID sensor is shown below the summary cards.
+- Power is unprivileged and local: the same Energy Model counters
+  `powermetrics` uses, read through the private framework's C API.
+- Missing hardware degrades to "Unavailable" instead of an error: Intel Macs,
+  virtual machines and fanless Macs simply show fewer rows.
+- Everything is read-only. Nothing is sampled, stored or transmitted while the
+  window is closed.
+
 ## Supported toolchains
 
 | Toolchain | Global locations | Per-project artifacts |
@@ -153,8 +191,8 @@ The APK card aggregates every `*.apk` found beneath a `build/` directory in the 
 </div>
 
 The screenshots above are generated from the running app, not mockups. The
-status item, popover, System Activity window and Settings window are captured at
-2× against a neutral backdrop by `scripts/screenshots.sh`; the app exposes a
+status item, popover, AI Tools, Hardware, System Activity and Settings surfaces
+are captured at 2× against a neutral backdrop by `scripts/screenshots.sh`; the app exposes a
 small, deterministic `--screenshot session` harness so the documentation can be
 regenerated after any UI change. Simplified Chinese variants live beside the
 English files in `docs/assets/screenshots/`.

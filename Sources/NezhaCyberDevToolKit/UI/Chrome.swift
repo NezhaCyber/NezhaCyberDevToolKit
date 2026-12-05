@@ -35,6 +35,9 @@ struct HeaderView: View {
                             model.openExpanded()
                         }
                     }
+                    IconButton(systemName: "thermometer", help: model.t(.hardware)) {
+                        model.openHardware()
+                    }
                     IconButton(systemName: "sparkles", help: model.t(.aiTools)) {
                         model.openAgents()
                     }

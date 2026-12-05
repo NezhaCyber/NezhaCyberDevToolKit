@@ -43,6 +43,7 @@
 - **逐项清理**：每个缓存或产物一行，显示安全缓存、需重新构建、谨慎操作三档分级。
 - **原生交互**：AppKit 状态栏与 `NSPopover`、SwiftUI 内容、系统强调色、自动明暗模式、支持“减弱动态效果”、原生确认控件和数字动画。
 - **实时系统看板**：面板顶部显示 CPU、内存、存储的已用量/总量、百分比、迷你历史曲线与精确数值提示。
+- **硬件遥测**：独立窗口每两秒在本地采样 HID 温度传感器（CPU/PMU、GPU/PMU2、NAND、电池）、`AppleSMC` 风扇转速、IOReport 芯片功耗（CPU、GPU、ANE、DRAM，瓦特）、IOAccelerator 利用率、各核心负载、电池健康与整机信息。
 - **系统活动**：独立窗口列出 CPU 与内存占用最高的进程，以及检测到的所有浏览器（Chrome、Firefox、Safari、Edge、Brave、Arc、Opera、Vivaldi、Chromium），包含运行状态、进程数、CPU 与内存。
 - **可配置监控**：可选实时、5 分钟、15 分钟、30 分钟、50 分钟或 1 小时；仅当面板或系统活动窗口打开时采样。
 - **可见进度**：扫描时显示已完成扫描器数量、总扫描器数量与发现项数；清理、APK 删除和管理员授权分别显示忙碌状态。
@@ -99,6 +100,36 @@ Cursor Agent、Doubao、WorkBuddy 与 DeepSeek Harness，显示安装/运行状�
 - 路径守卫还会拒绝包含 `skills`、`mcp`、`plugins` 或 `extensions` 的路径，并保护
   Claude projects、Gemini config 以及 DeepSeek Harness 的 profiles/sessions/attachments。
 
+## 硬件
+
+<div align="center">
+<img src="docs/assets/screenshots/hardware-zh.png" width="860" alt="硬件窗口：温度、风扇、SoC 功耗、各核心负载、GPU、内存与电池">
+</div>
+
+**硬件** 可从面板顶部的温度计按钮、状态栏菜单或完整窗口中打开。它是一块技术读数
+面板：所有数值都在进程内每两秒本地采样，不依赖特权守护进程，也不调用
+`powermetrics`。
+
+| 来源 | 指标 |
+|------|------|
+| `IOHIDEventSystemClient`（usage page `0xFF00`） | 全部 `PMU`/`PMU2` 核心温度、`NAND` 通道、电池气量表温度——MacBook Pro 上通常有 30 个以上传感器 |
+| `IOReport` “Energy Model”（私有接口，通过 `dlopen` 加载） | CPU 封装、GPU、ANE、DRAM、DCS 功耗（瓦特）以及 SoC 合计；按每个通道的 `mJ`/`uJ`/`nJ` 单位换算到采样窗口 |
+| `IOAccelerator` `PerformanceStatistics` | 设备/渲染器/光栅化利用率、GPU 已用与已分配内存 |
+| `AppleSmartBattery` | 电量、相对设计容量的健康度、循环次数、电压、电流、功率、适配器、电芯温度 |
+| `host_processor_info` + `sysctl` | 各核心负载（首次采样会预热计数基线）、平均负载、芯片与性能/能效核心数、内存、压缩内存、交换空间、内核与构建版本 |
+| `system_profiler` | 机型名称、GPU 核心数、分辨率与刷新率 |
+
+风扇转速是 macOS 目前唯一不再向非特权进程开放的一项：在 Apple 芯片上，`AppleSMC`
+的用户客户端对键值读取返回 `kIOReturnNotPrivileged`（`0xe00002c7`），没有 root 就
+读不到 `FNum`／`F0Ac`。因此 **读取风扇转速** 会请求 macOS 授权一次：应用通过
+`osascript … with administrator privileges` 以 root 重新执行自身的
+`--smc-fan-probe`，把风扇键值以 JSON 打印后立即退出。该辅助模式只读，绝不写入 SMC。
+
+- 温度按传感器族分组，并按阈值着色；摘要卡片下方列出全部 HID 传感器原始读数。
+- 功耗无需特权、完全本地：读的就是 `powermetrics` 使用的 Energy Model 计数器。
+- 缺失的硬件会显示为「不可用」而不是报错：Intel Mac、虚拟机和无风扇机型只是少几行。
+- 全部只读。窗口关闭后不再采样，也不会保存或上传任何数据。
+
 ## 支持的工具链
 
 | 工具链 | 全局位置 | 工程内产物 |
@@ -147,8 +178,8 @@ APK 卡片汇总工作区 `build/` 目录下所有 `*.apk`，显示 APK 数量�
 <img src="docs/assets/screenshots/popover-en.png" width="430" alt="Popover, English">
 </div>
 
-以上截图来自实际运行的应用，而非设计稿。状态栏、面板、系统活动与设置窗口由
-`scripts/screenshots.sh` 在 2× 分辨率下拍摄，并置于中性背景前；应用内置小型、
+以上截图来自实际运行的应用，而非设计稿。状态栏、面板、AI 工具、硬件、系统活动与设置
+由 `scripts/screenshots.sh` 在 2× 分辨率下拍摄，并置于中性背景前；应用内置小型、
 确定性的 `--screenshot session` 截图入口，UI 变更后可重新生成文档截图。英文版本
 与中文文件并列存放在 `docs/assets/screenshots/`。
 

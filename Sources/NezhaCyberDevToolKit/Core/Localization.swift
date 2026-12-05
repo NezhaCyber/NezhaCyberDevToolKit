@@ -80,6 +80,20 @@ enum TextKey: String, CaseIterable, Sendable {
     case agentMemory, agentCache, agentProcesses, agentNoCaches, agentCleanCaches, agentRefresh
     case agentDetectedCount, agentNotDetected, agentSkillsSafe, agentRunningWarning, agentNoExecutable
     case agentCacheNote, agentIdle, agentDetected, agentCacheCount
+    case hardware, hardwareHint, hardwareSampling, hardwareUnavailable, hardwareRefresh
+    case thermalAndFans, fans, fanUnavailable, cpuDieMax, gpuDieMax, ssdTemperature, batteryTemperature
+    case temperatureSensors, smcFanSensors, noTemperatureSensors
+    case batteryHealth, cycleCount, designCapacity, maxCapacity, voltage, amperage, power, adapter, condition, powerSource
+    case gpuDisplay, utilization, rendererUtilization, tilerUtilization, gpuMemory
+    case perCoreLoad, loadAverage, uptimeLabel, compressedMemory, swapMemory
+    case hardwareModel, hardwareChip, hardwareCores, hardwarePerformance, hardwareEfficiency, hardwareOS
+    case hardwareBuild, hardwareKernel, hardwareArchitecture, hardwareDisplay
+    case lowPowerModeOn, lowPowerModeOff, thermalNominal, thermalFair, thermalSerious, thermalCritical, thermalUnknown, hardwareTimeRemaining
+    case hardwareSensorSummary, socPower, powerCpu, powerGpu, powerAne, powerDram, powerTotal
+    case fanNeedsAdmin, fanUnlock, fanAdminSample, fanProbeFailed, fanProbeUnsupported
+    case usedLabel, freeLabel, swapTotalLabel, diskTotalLabel, allocatedLabel, physicalCoresFormat
+    case hardwareHidSensors, acPower, onBattery, chargingLabel, gpuCoresLabel, batteryGood, batteryService
+    case powerWindow
 }
 
 enum L10n {
@@ -290,6 +304,88 @@ enum L10n {
         .agentCacheNote: ("Only cache folders are listed. Skills, MCP servers, plugins and sessions are excluded.", "仅列出缓存目录；技能、MCP、插件与会话不在清理范围内。"),
         .agentIdle: ("Not running", "未运行"),
         .agentDetected: ("Detected", "已检测"),
-        .agentCacheCount: ("%d folders", "%d 个目录")
+        .agentCacheCount: ("%d folders", "%d 个目录"),
+
+        .hardware: ("Hardware", "硬件"),
+        .hardwareHint: ("HID thermal sensors, IOAccelerator, AppleSmartBattery, AppleSMC and sysctl, sampled locally.", "HID 温度传感器、IOAccelerator、AppleSmartBattery、AppleSMC 与 sysctl，本地采样。"),
+        .hardwareSampling: ("Sampling hardware…", "正在采集硬件数据…"),
+        .hardwareUnavailable: ("Unavailable", "不可用"),
+        .hardwareRefresh: ("Refresh", "刷新"),
+        .thermalAndFans: ("Thermal & fans", "温度与风扇"),
+        .fans: ("Fans", "风扇"),
+        .fanUnavailable: ("Fan RPM unavailable", "风扇转速不可用"),
+        .cpuDieMax: ("CPU / PMU die max", "CPU / PMU 核心最高"),
+        .gpuDieMax: ("GPU / PMU2 die max", "GPU / PMU2 核心最高"),
+        .ssdTemperature: ("NAND / SSD", "NAND / SSD"),
+        .batteryTemperature: ("Battery", "电池"),
+        .temperatureSensors: ("Temperature sensors", "温度传感器"),
+        .smcFanSensors: ("SMC fan sensors", "SMC 风扇传感器"),
+        .noTemperatureSensors: ("No HID temperature sensors found", "未找到 HID 温度传感器"),
+        .batteryHealth: ("Battery health", "电池健康"),
+        .cycleCount: ("Cycle count", "循环次数"),
+        .designCapacity: ("Design capacity", "设计容量"),
+        .maxCapacity: ("Current max capacity", "当前最大容量"),
+        .voltage: ("Voltage", "电压"),
+        .amperage: ("Current", "电流"),
+        .power: ("Power", "功率"),
+        .adapter: ("Adapter", "适配器"),
+        .condition: ("Condition", "状态"),
+        .powerSource: ("Power source", "电源"),
+        .gpuDisplay: ("GPU & display", "GPU 与显示"),
+        .utilization: ("Device utilization", "设备利用率"),
+        .rendererUtilization: ("Renderer utilization", "渲染器利用率"),
+        .tilerUtilization: ("Tiler utilization", "光栅化利用率"),
+        .gpuMemory: ("GPU memory in use", "GPU 占用内存"),
+        .perCoreLoad: ("Per-core load", "各核心负载"),
+        .loadAverage: ("Load average", "平均负载"),
+        .uptimeLabel: ("Uptime", "运行时间"),
+        .compressedMemory: ("Compressed memory", "压缩内存"),
+        .swapMemory: ("Swap", "交换空间"),
+        .hardwareModel: ("Model", "型号"),
+        .hardwareChip: ("Chip", "芯片"),
+        .hardwareCores: ("Cores", "核心"),
+        .hardwarePerformance: ("P-cores", "性能核心"),
+        .hardwareEfficiency: ("E-cores", "能效核心"),
+        .hardwareOS: ("macOS", "macOS"),
+        .hardwareBuild: ("OS build", "系统构建"),
+        .hardwareKernel: ("Kernel", "内核"),
+        .hardwareArchitecture: ("Architecture", "架构"),
+        .hardwareDisplay: ("Display", "显示器"),
+        .lowPowerModeOn: ("Low Power Mode on", "低电量模式已开启"),
+        .lowPowerModeOff: ("Low Power Mode off", "低电量模式已关闭"),
+        .thermalNominal: ("Nominal", "正常"),
+        .thermalFair: ("Fair", "偏高"),
+        .thermalSerious: ("Serious", "严重"),
+        .thermalCritical: ("Critical", "临界"),
+        .thermalUnknown: ("Unknown", "未知"),
+        .hardwareTimeRemaining: ("Time remaining", "剩余时间"),
+
+        .hardwareSensorSummary: ("%d sensors · %d cores", "%d 个传感器 · %d 个核心"),
+        .socPower: ("SoC power", "SoC 功耗"),
+        .powerCpu: ("CPU", "CPU"),
+        .powerGpu: ("GPU", "GPU"),
+        .powerAne: ("ANE", "ANE"),
+        .powerDram: ("DRAM", "DRAM"),
+        .powerTotal: ("SoC total", "SoC 合计"),
+        .fanNeedsAdmin: ("Fan keys need root on this macOS build. One administrator-approved SMC read fills them in.", "此 macOS 版本读取风扇键值需要 root。经管理员授权一次 SMC 读取即可填充。"),
+        .fanUnlock: ("Read fan RPM", "读取风扇转速"),
+        .fanAdminSample: ("root sample · %@", "root 采样 · %@"),
+        .fanProbeFailed: ("Fan read failed: %@", "读取风扇失败：%@"),
+        .fanProbeUnsupported: ("Fan RPM is not exposed by this Mac.", "此 Mac 未提供风扇转速。"),
+
+        .usedLabel: ("used", "已用"),
+        .freeLabel: ("free", "可用"),
+        .swapTotalLabel: ("swap total", "交换总容量"),
+        .diskTotalLabel: ("disk total", "磁盘总量"),
+        .allocatedLabel: ("allocated", "已分配"),
+        .physicalCoresFormat: ("%d physical", "%d 物理核心"),
+        .hardwareHidSensors: ("%d HID sensors", "%d 个 HID 传感器"),
+        .acPower: ("AC power", "电源供电"),
+        .onBattery: ("on battery", "电池供电"),
+        .chargingLabel: ("charging", "充电中"),
+        .gpuCoresLabel: ("GPU cores", "GPU 核心"),
+        .batteryGood: ("Good", "良好"),
+        .batteryService: ("Service", "需维修"),
+        .powerWindow: ("IOReport · Energy Model · %.1f s window", "IOReport · Energy Model · %.1f 秒窗口")
     ]
 }

@@ -185,6 +185,10 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         agents.target = self
         menu.addItem(agents)
 
+        let hardware = NSMenuItem(title: model.t(.hardware), action: #selector(triggerHardware), keyEquivalent: "")
+        hardware.target = self
+        menu.addItem(hardware)
+
         let activity = NSMenuItem(title: model.t(.systemActivity), action: #selector(triggerActivity), keyEquivalent: "")
         activity.target = self
         menu.addItem(activity)
@@ -219,6 +223,11 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     @objc private func triggerAgents() {
         closePopover()
         model.openAgents()
+    }
+
+    @objc private func triggerHardware() {
+        closePopover()
+        model.openHardware()
     }
 
     @objc private func triggerActivity() {
