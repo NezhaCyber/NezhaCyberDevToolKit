@@ -21,6 +21,7 @@
 [![CI](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml/badge.svg)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/NezhaCyber/NezhaCyberDevToolKit?style=flat-square&color=2F855A)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases)
 [![文档](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-HTML%20%2B%20%E6%88%AA%E5%9B%BE-0A84FF?style=flat-square)](docs/index.html)
+[![作者](https://img.shields.io/badge/%E4%BD%9C%E8%80%85-ctkqiang-0A84FF?style=flat-square&logo=github&logoColor=white)](https://github.com/ctkqiang)
 
 <sub>[English](README.md) · 简体中文 · [文档站](docs/index.html)</sub>
 
@@ -460,8 +461,8 @@ git push origin v1.1.0
 
 ## 致谢
 
-由 **哪吒网络安全 (NezhaCyber)** 开发。产品品牌仅出现在“关于”页面、上文所述的菜单栏图标
-以及本致谢中。
+由 **哪吒网络安全 (NezhaCyber)** 开发 — [@ctkqiang](https://github.com/ctkqiang)。
+产品品牌仅出现在“关于”页面、上文所述的菜单栏图标以及本致谢中。
 
 `docs/assets/brand/` 中的品牌资产以矢量母版为准：`app-icon.svg`、`mark.svg`、
 `wordmark-light.svg`、`wordmark-dark.svg`、`social-preview.svg` 与
