@@ -5,6 +5,7 @@ enum Ecosystem: String, CaseIterable, Codable, Identifiable, Sendable {
     case xcode
     case android
     case ai
+    case agent
     case docker
     case node
     case go
@@ -28,6 +29,7 @@ enum Ecosystem: String, CaseIterable, Codable, Identifiable, Sendable {
             return .languages
         case .docker, .system: return .infrastructure
         case .ai: return .ai
+        case .agent: return .agents
         }
     }
 }
@@ -39,6 +41,7 @@ enum FilterGroup: String, CaseIterable, Identifiable, Sendable {
     case android
     case languages
     case ai
+    case agents
     case infrastructure
 
     var id: String { rawValue }
@@ -51,6 +54,7 @@ enum FilterGroup: String, CaseIterable, Identifiable, Sendable {
         case .android: return .filterAndroid
         case .languages: return .filterLanguages
         case .ai: return .filterAI
+        case .agents: return .filterAgents
         case .infrastructure: return .filterInfrastructure
         }
     }
@@ -64,6 +68,7 @@ enum FilterGroup: String, CaseIterable, Identifiable, Sendable {
         case .languages:
             return [.node, .go, .python, .rust, .java, .dotnet, .cpp, .ruby, .php].contains(ecosystem)
         case .ai: return ecosystem == .ai
+        case .agents: return ecosystem == .agent
         case .infrastructure: return ecosystem == .docker || ecosystem == .system
         }
     }

@@ -7,7 +7,6 @@ struct SettingsView: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 16) {
-                header
                 workspaceCard
                 exclusionsCard
                 behaviorCard
@@ -17,25 +16,12 @@ struct SettingsView: View {
                 aboutCard
             }
             .padding(.horizontal, 24)
-            .padding(.vertical, 22)
+            .padding(.vertical, 20)
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
         }
-        .background(PopoverBackdrop())
+        .background(Color(nsColor: .windowBackgroundColor))
         .frame(minWidth: 620, minHeight: 640)
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(model.t(.settingsTitle))
-                .font(Typography.title(22, weight: .semibold))
-                .foregroundColor(Palette.ink)
-            Spacer()
-            Text("v\(AppVersion.current)")
-                .font(Typography.mono(10))
-                .foregroundColor(Palette.tertiary)
-        }
-        .padding(.bottom, 2)
     }
 
     private var workspaceCard: some View {
@@ -255,7 +241,7 @@ struct SettingsView: View {
             Text(model.t(.localOnly))
                 .font(Typography.caption(10))
                 .foregroundColor(Palette.tertiary)
-            Text("© \(AppVersion.year) NezhaCyber · MIT License")
+            Text(verbatim: "\(AppVersion.copyright) · MIT License")
                 .font(Typography.caption(9.5))
                 .foregroundColor(Palette.tertiary)
         }
@@ -360,7 +346,5 @@ enum AppVersion {
         return version ?? "1.0.0"
     }
 
-    static var year: Int {
-        Calendar.current.component(.year, from: Date())
-    }
+    static let copyright = "© 2027 哪吒网络安全 (NezhaCyber)"
 }

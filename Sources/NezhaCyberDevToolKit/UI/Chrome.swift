@@ -35,6 +35,9 @@ struct HeaderView: View {
                             model.openExpanded()
                         }
                     }
+                    IconButton(systemName: "sparkles", help: model.t(.aiTools)) {
+                        model.openAgents()
+                    }
                     IconButton(systemName: "gearshape", help: model.t(.settings)) {
                         model.openSettings()
                     }
@@ -108,8 +111,8 @@ struct HeaderView: View {
             .help(model.scanProgressDetail)
         } else {
             Text(model.scanAgeText)
-                .font(Typography.caption(9.5))
-                .foregroundColor(Palette.tertiary)
+                .font(Typography.caption(10))
+                .foregroundColor(Palette.secondary)
                 .lineLimit(1)
         }
     }

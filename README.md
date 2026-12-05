@@ -1,8 +1,16 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/wordmark-dark.png">
+  <img src="docs/assets/brand/wordmark-light.png" width="460" alt="NezhaCyberDevToolKit">
+</picture>
+
 # NezhaCyberDevToolKit
 
 **A native macOS menu bar utility for inspecting and reclaiming developer cache space.**
+
+A dark navy tile with a mint-to-azure **N** monogram — the mark is also drawn as a
+template glyph in the menu bar, so the app is recognisable at 18 × 18 points.
 
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?style=flat-square&logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square&logo=swift&logoColor=white)](https://swift.org)
@@ -11,8 +19,10 @@
 [![Local only](https://img.shields.io/badge/local--only-no%20telemetry-4A5568?style=flat-square)](#privacy)
 [![English / 中文](https://img.shields.io/badge/English%20%2F%20%E4%B8%AD%E6%96%87-4A5568?style=flat-square)](README.zh-CN.md)
 [![CI](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml/badge.svg)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/NezhaCyber/NezhaCyberDevToolKit?style=flat-square&color=2F855A)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases)
+[![Docs](https://img.shields.io/badge/Docs-HTML%20%2B%20screenshots-0A84FF?style=flat-square)](docs/index.html)
 
-<sub>English · [简体中文](README.zh-CN.md)</sub>
+<sub>English · [简体中文](README.zh-CN.md) · [Documentation site](docs/index.html)</sub>
 
 </div>
 
@@ -28,9 +38,9 @@ It removes **on-disk** caches only. It does not purge RAM, logs, credentials, br
 
 ## Features
 
-- **Menu bar summary** — the status item shows the reclaimable total; clicking it opens a compact popover anchored beneath the icon.
+- **Menu bar summary** — a custom 18 pt **N** template glyph, a monospaced reclaimable total, an animated determinate scanning ring, a localised tooltip and an accessibility label. Clicking opens the popover; right-clicking opens a menu with the current total, item count and refresh age.
 - **Granular cleanup** — one row per cache or artifact. Safe Cache, Rebuild Required and Caution tiers are shown inline.
-- **Native interaction** — an AppKit status item and `NSPopover`, SwiftUI content, system accent color, automatic light/dark appearance, Reduce Motion support, native confirmation controls and animated totals.
+- **Native interaction** — an AppKit status item and `NSPopover`, an AI Tools status window, SwiftUI content, system accent color, automatic light/dark appearance, Reduce Motion support, native confirmation controls and animated totals.
 - **Live system dashboard** — CPU, memory and storage gauges show used versus total, percentages, sparkline history and exact tooltips at the top of the popover.
 - **System activity** — a dedicated window lists the top CPU and memory processes plus every detected browser (Chrome, Firefox, Safari, Edge, Brave, Arc, Opera, Vivaldi and Chromium), including running state, process count, CPU and memory.
 - **Configurable monitoring** — choose real-time, 5, 15, 30 or 50 minutes, or 1 hour. Monitoring runs only while the popover or System Activity window is open.
@@ -39,12 +49,59 @@ It removes **on-disk** caches only. It does not purge RAM, logs, credentials, br
 - **Flutter APK sweeper** — aggregated `.apk` discovery inside `build/` directories across workspace roots, with a file list and a single sweep action.
 - **Broader language coverage** — Python (pip, uv, Poetry, Conda), Rust (Cargo, rustup), Java (Maven, Ivy, JetBrains), .NET (NuGet), C/C++ (ccache, sccache) alongside Flutter, Xcode, Android, Node.js, Go, Ruby and PHP.
 - **AI/ML caches** — Hugging Face hub and datasets, PyTorch, Keras, Ollama, LM Studio, Whisper, MLX and Cursor/Windsurf caches. Model credentials and access tokens are excluded from every target.
+- **AI tool status** — detects Claude Code, OpenCode, Antigravity CLI, Qwen Code, Gemini CLI, Codex CLI, GitHub Copilot CLI, Aider, Cursor Agent, Doubao, WorkBuddy and DeepSeek Harness. The AI Tools window shows installed/running state, live process memory and cache totals, with a Clean button for each cache folder. Skills, MCP servers, plugins, sessions and configuration are never cleanup targets.
 - **Administrator-gated system caches** — a fixed list of shared caches is available, but only after macOS administrator authentication. These rows are always permanent, never Trash.
 - **Process awareness** — Xcode, Android Studio, Gradle, Docker, Flutter and AI runtime processes are detected before their caches are touched.
 - **Trash by default** — `FileManager.trashItem` unless permanent deletion is explicitly selected.
 - **Audit log** — every success, refusal and failure is appended to a rotating local log.
 - **Bilingual** — English and Simplified Chinese, following the system language or selectable in Settings.
 - **Local-first** — no accounts, no telemetry, no network requests and no third-party packages.
+
+## The menu bar
+
+<div align="center">
+<img src="docs/assets/screenshots/status-item-en.png" width="208" alt="NezhaCyberDevToolKit status item">
+<img src="docs/assets/screenshots/menu-bar-en.png" width="100%" alt="NezhaCyberDevToolKit in the macOS menu bar">
+</div>
+
+The status item is the whole product surface for most of the day, so it is
+treated as a first-class view rather than an SF Symbol with a number beside it.
+
+| State | Icon | Text | Tooltip |
+|-------|------|------|---------|
+| Idle | 18 pt **N** monogram, rendered as a template image at 2× | Reclaimable total from `show_size_in_menu_bar`, e.g. `30.8 GB` | Summary, exact allocated bytes, item count and last scan age |
+| Scanning | Determinate progress ring, updated as providers finish | Previous total, or `…` until the first result | `Scanning 6 of 15 providers`, items found so far |
+| No results | **N** glyph | `0 B` | No cache targets found |
+| Icon only | **N** glyph | hidden | Same tooltip and accessibility label |
+
+Right-clicking the item opens a menu whose header repeats the current total and
+the scan age, followed by Rescan, System Activity, Settings, Open full window and
+Quit. The glyph, title, tooltip and accessibility label are all localised; the
+template image follows light/dark menu bar appearance and the selected state
+automatically.
+
+## AI tools
+
+<div align="center">
+<img src="docs/assets/screenshots/agents-en.png" width="560" alt="AI Tools window">
+</div>
+
+The AI Tools window is a live status board for AI coding tools on the Mac. It
+detects Claude Code, OpenCode, Antigravity CLI, Qwen Code, Gemini CLI, Codex
+CLI, GitHub Copilot CLI, Aider, Cursor Agent, Doubao, WorkBuddy and DeepSeek
+Harness, then reports whether each one is installed or running, its current RSS
+memory across matching processes and helpers, and the allocated size of its
+cache folders.
+
+- Each cache folder has its own **Clean cache** button and confirmation; the
+  same rows appear in the popover behind the **AI Tools** filter.
+- Process snapshots refresh every five seconds while the window is open.
+- Only explicit cache folders are registered. Skills, MCP server definitions,
+  plugins, sessions, conversation history, attachments and configuration are
+  never cleanup targets.
+- The path guard adds a second layer by refusing any path containing `skills`,
+  `mcp`, `plugins` or `extensions`, and by protecting Claude projects, Gemini
+  config, and DeepSeek Harness profiles/sessions/attachments.
 
 ## Supported toolchains
 
@@ -61,6 +118,7 @@ It removes **on-disk** caches only. It does not purge RAM, logs, credentials, br
 | **.NET** | NuGet global packages and HTTP cache | — |
 | **C / C++** | ccache and sccache | — |
 | **AI / ML** | Hugging Face hub/datasets, PyTorch, Keras, Ollama models, LM Studio, Whisper, MLX, Cursor/Windsurf caches | — |
+| **AI coding tools** | Claude Code, OpenCode, Antigravity CLI, Qwen, Gemini, Codex, Copilot, Aider, Cursor Agent, Doubao, WorkBuddy, DeepSeek Harness — status, process memory and cache folders | — |
 | **System** | Fixed shared-cache allowlist under `/Library` (requires administrator authentication) | — |
 | **Docker** | `Docker.raw`, Colima/Lima/Rancher Desktop VM disks (inspect-only), build cache, dangling/unused images, stopped containers; volumes are inspect-only | — |
 | **Ruby** | gem home, Bundler cache, Homebrew download cache | `vendor/bundle/` |
@@ -84,16 +142,29 @@ The APK card aggregates every `*.apk` found beneath a `build/` directory in the 
 ## Interface
 
 <div align="center">
-<img src="docs/popover.png" width="440" alt="NezhaCyberDevToolKit popover">
-<img src="docs/system-activity.png" width="520" alt="NezhaCyberDevToolKit system activity">
+<img src="docs/assets/screenshots/popover-en.png" width="430" alt="Popover, English">
+<img src="docs/assets/screenshots/system-activity-en.png" width="560" alt="System Activity, English">
 </div>
 
+<div align="center">
+<img src="docs/assets/screenshots/settings-en.png" width="430" alt="Settings, English">
+<img src="docs/assets/screenshots/popover-zh.png" width="430" alt="面板，中文">
+</div>
+
+The screenshots above are generated from the running app, not mockups. The
+status item, popover, System Activity window and Settings window are captured at
+2× against a neutral backdrop by `scripts/screenshots.sh`; the app exposes a
+small, deterministic `--screenshot session` harness so the documentation can be
+regenerated after any UI change. Simplified Chinese variants live beside the
+English files in `docs/assets/screenshots/`.
+
 - 440 × 620 pt popover with a native `NSPopover` presentation.
-- Status item rendered with an SF Symbol; the reclaimable total sits beside it.
-- System materials, semantic label colors and the macOS accent color; no custom brand color in the product chrome.
+- Custom `N` status glyph drawn with `NSBezierPath`; the reclaimable total sits beside it in a monospaced-digit font.
+- Native titlebars on Settings, System Activity and Overview; the popover keeps the system glass but adds a light adaptive tint for contrast, so it stays readable over dark and light desktops.
+- Semantic label colors and the macOS accent color; no custom brand color in the product chrome.
 - Animated size totals, row insertion/removal, disclosure of the APK list and inline confirmation states.
 - Settings window with workspace roots, exclusions, deletion mode, process guard, language and audit access.
-- Branding and product attribution appear only in **About** and the credits of this repository.
+- Branding and product attribution appear only in **About** and the credits of this repository; the menu bar icon is the only brand mark shown in normal use.
 
 ## Architecture
 
@@ -121,7 +192,9 @@ Sources/NezhaCyberDevToolKit/
 ├── App/
 │   ├── AppDelegate.swift          status item, windows, activation policy
 │   ├── AppModel.swift             state, scanning, cleanup and settings bindings
-│   └── MenuBarController.swift    NSStatusItem, popover, context menu
+│   ├── MenuBarController.swift    NSStatusItem, popover, context menu
+│   ├── StatusBar.swift            menu bar presentation and template glyphs
+│   └── ScreenshotMode.swift       documentation screenshot harness + backdrop
 ├── Models/Models.swift            ecosystems, safety tiers, targets, receipts
 ├── Core/
 │   ├── AppPaths.swift             config and state locations
@@ -133,12 +206,24 @@ Sources/NezhaCyberDevToolKit/
 │   ├── BlockSizer.swift           APFS-aware allocated-size walker
 │   ├── ScanSupport.swift          scan context, toolchain paths, target factory
 │   ├── ProjectScanner.swift       workspace project discovery + APK finder
+│   ├── AgentCatalog.swift         AI tool detection, caches and memory samples
 │   └── Providers/                 Flutter, Android, Xcode, Node, Go, Docker, Ruby/PHP
 ├── Cleaner/
 │   ├── PathGuard.swift            canonical allowlist, blocklist, symlink and .git rules
 │   ├── CleanEngine.swift          Trash/permanent deletion, Docker prune, APK sweep
 │   └── AuditLog.swift             rotating TSV audit trail
-└── UI/                            popover, APK card, rows, settings, theme
+└── UI/                            popover, AI tools, APK card, rows, settings, theme
+
+scripts/
+├── build-app.sh                   release .app bundle, ad-hoc signature
+├── generate-icons.sh              SVG brand masters -> PNG + AppIcon.icns
+├── generate_xcodeproj.rb          regenerate the Xcode project
+└── screenshots.sh                 bilingual documentation screenshots
+
+docs/
+├── index.html                     bilingual documentation site
+├── ARCHITECTURE.md                runtime and deletion invariants
+└── assets/                        brand masters, screenshots, styles
 ```
 
 The Xcode project, app product, repository and Swift package share the name `NezhaCyberDevToolKit`.
@@ -167,9 +252,9 @@ when available; tests do not require Docker. The GitHub
 Actions workflow in `.github/workflows/ci.yml` runs the SwiftPM build, the
 SwiftPM tests and an unsigned Xcode Debug build on macOS.
 
-UI behavior is verified manually against real scans. There is no automated UI
-test target: the popover depends on the window server, system materials and
-accessibility settings.
+UI behavior is verified manually against real scans and re-checked with the
+screenshot harness. There is no automated UI test target: the popover depends
+on the window server, system materials and accessibility settings.
 
 ## Safety model
 
@@ -187,6 +272,55 @@ accessibility settings.
 Docker actions are limited to `docker builder prune -f`, `docker image prune -f`, `docker image prune -a -f` (unused images) and `docker container prune -f` (stopped containers). Volumes, running containers and in-use images are never touched; volumes, VM disk images and `Docker.raw` are inspect-only. NezhaCyberDevToolKit also detects Colima, Lima and Rancher Desktop VM disk images so a large runtime disk is visible even when Docker Desktop is not the active context. The Docker section shows the daemon state when it is unreachable.
 
 > NezhaCyberDevToolKit is intentionally **not sandboxed**: reading `~/Library`, `~/.gradle`, SDK directories and arbitrary workspace roots requires broad file access. Local builds are ad-hoc signed. Mac App Store distribution would require security-scoped bookmarks and a different storage layer.
+
+## Install a release
+
+Published releases contain an ad-hoc signed universal macOS app (Apple silicon
+and Intel) as both a drag-to-Applications **DMG** and a **PKG** installer, plus
+`SHA256SUMS.txt` and bilingual `INSTALL.md`. Download the latest release from
+[GitHub Releases](https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases):
+
+```bash
+cd ~/Downloads
+shasum -a 256 --check SHA256SUMS.txt
+open NezhaCyberDevToolKit-1.1.0.dmg
+# or: open NezhaCyberDevToolKit-1.1.0.pkg
+```
+
+For the DMG, drag the app to Applications and right-click → **Open** on the
+first launch. The PKG is installed by right-clicking it and choosing Open; its
+postinstall clears quarantine after the installer is approved.
+
+The app has no Dock icon. Look for the **N** mark and the reclaimable total in
+the menu bar. Removing the quarantine attribute is only needed for downloaded
+builds because the release is signed ad hoc, without an Apple Developer ID.
+
+### Local DMG / PKG (no Apple account)
+
+For handing the app to someone without an Apple Developer account, build a
+local release folder containing a drag-to-Applications DMG, a PKG installer, a
+checksum file and bilingual install notes:
+
+```bash
+./scripts/package-release.sh
+```
+
+Artifacts land in `dist/release/`:
+
+```
+NezhaCyberDevToolKit-1.1.0.dmg
+NezhaCyberDevToolKit-1.1.0.pkg
+SHA256SUMS.txt
+INSTALL.md
+```
+
+The app is universal and ad hoc signed; the DMG and PKG are not Developer ID
+signed or notarised. On first launch after a download, macOS will ask the user
+to confirm: right-click → **Open**, or run
+`xattr -dr com.apple.quarantine /Applications/NezhaCyberDevToolKit.app`. The PKG
+postinstall removes the quarantine attribute after the user approves the
+installer. A locally built app (`dist/NezhaCyberDevToolKit.app`) has no
+quarantine and can be opened directly.
 
 ## Build and run
 
@@ -305,14 +439,64 @@ Columns: timestamp · mode · action (`target`, `apk`, `docker`) · outcome · b
 - It is not sandboxed; Mac App Store distribution would require security-scoped bookmarks.
 - Validation and deletion are not atomic against a concurrent local process; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Continuous integration and releases
+
+Two workflows keep the repository cheap to run and honest about what ships.
+
+**`ci.yml`** runs on pushes to `main` and on pull requests, with a concurrency
+group that cancels superseded runs and `paths-ignore` for documentation-only
+changes. It builds the Swift package with tests, runs `swift test` and performs
+an unsigned Xcode Debug build — three checks in one job, on one macOS runner.
+
+**`release.yml`** is the only workflow that publishes: it runs on `v*` tags
+(and manual dispatch), validates that the tag matches `MARKETING_VERSION`, then
+uses `scripts/package-release.sh` to build a universal app, a branded
+drag-to-Applications DMG and a PKG installer. It mounts and verifies the DMG,
+verifies the PKG payload and postinstall, checks both `arm64`/`x86_64` slices
+and the checksums, and publishes the DMG, PKG, `SHA256SUMS.txt` and
+`INSTALL.md` with `gh release create` against the built-in `GITHUB_TOKEN`. No
+third-party release actions are used, and no release workflow runs on ordinary
+pushes.
+
+`scripts/watch-actions.sh --once` prints the latest runs and exits non-zero on
+a failure; without `--once` it keeps polling. It needs an authenticated `gh`
+(`gh auth login`) and is the quickest way to watch a release without leaving a
+terminal open on the Actions page.
+
+```bash
+git tag -a v1.1.0 -m "NezhaCyberDevToolKit 1.1.0"
+git push origin v1.1.0
+```
+
+The release job is idempotent: an existing release for the tag is skipped
+rather than rebuilt, so a re-run cannot produce duplicate assets or burn
+minutes.
+
 ## Status
 
-The current implementation covers the menu bar application, fifteen ecosystem providers (including AI/ML and administrator-gated system caches), the APK sweeper, guarded cleanup, Trash/permanent modes, rotating audit logging, process warnings, bilingual UI with automatic appearance, animated transitions and Reduce Motion support. The test suite contains 41 XCTest cases and the Xcode project builds without third-party dependencies.
+The current implementation covers the menu bar application, the custom status
+bar presentation (monogram, determinate scanning ring, localised tooltip and
+right-click summary), sixteen providers (fifteen toolchains plus AI tool
+status and cache discovery), the APK sweeper, guarded cleanup, Trash/permanent
+modes, rotating audit logging, process warnings, bilingual UI with automatic
+appearance, animated transitions and Reduce Motion support. The AI Tools window
+reports installed/running AI coding tools, their process memory and cache
+folders while protecting skills, MCP servers, plugins, sessions and
+configuration. The test suite contains 55 XCTest cases and the Xcode project
+builds without third-party dependencies. Documentation screenshots are
+generated by the app itself and live in `docs/assets/screenshots`.
 
 ## Credits
 
-Developed by **NezhaCyber**. Product branding is deliberately limited to the About section and this credits section.
+Developed by **哪吒网络安全 (NezhaCyber)**. Product branding is deliberately limited to the
+About screen, the menu bar mark referenced above, and this credits section.
+
+The brand assets in `docs/assets/brand/` are vector-first: `app-icon.svg`,
+`mark.svg`, `wordmark-light.svg`, `wordmark-dark.svg`,
+`social-preview.svg` and `dmg-background.svg`. `scripts/generate-icons.sh`
+renders the PNG sizes and `Resources/AppIcon.icns` from those masters with `rsvg-convert` and
+`iconutil`; the generated files are committed so builds need no extra tools.
 
 ## License
 
-[MIT](LICENSE) © 2026 NezhaCyber.
+[MIT](LICENSE) © 2027 哪吒网络安全 (NezhaCyber).

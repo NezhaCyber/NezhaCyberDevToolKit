@@ -17,6 +17,7 @@ extension Ecosystem {
         case .ruby: return "diamond.fill"
         case .php: return "globe"
         case .ai: return "cpu"
+        case .agent: return "sparkles"
         case .system: return "lock.shield"
         }
     }

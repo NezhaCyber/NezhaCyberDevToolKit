@@ -39,20 +39,17 @@ struct SystemActivityView: View {
             .frame(maxWidth: 900)
             .frame(maxWidth: .infinity)
         }
-        .background(PopoverBackdrop())
+        .background(Color(nsColor: .windowBackgroundColor))
         .frame(minWidth: 680, minHeight: 600)
         .animation(reduceMotion ? nil : Motion.spring, value: model.systemSnapshot?.sampledAt)
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(model.t(.systemActivity))
-                .font(Typography.title(22, weight: .semibold))
-                .foregroundColor(Palette.ink)
-            Spacer()
+        HStack(alignment: .center, spacing: 10) {
             Text(model.systemUpdatedText)
                 .font(Typography.caption(10))
                 .foregroundColor(Palette.tertiary)
+            Spacer(minLength: 8)
             Menu {
                 Picker("", selection: model.binding(\.monitorInterval)) {
                     ForEach(MonitorInterval.allCases) { interval in

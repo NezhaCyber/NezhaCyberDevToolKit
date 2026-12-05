@@ -21,6 +21,11 @@ bundled root helper or daemon.
 - `AppDelegate` installs an `NSStatusItem`, an `NSPopover`, an optional
   expanded `NSWindow` and an optional Settings window. The process runs with
   `NSApplication.ActivationPolicy.accessory`.
+- `MenuBarController` owns the status item. `StatusBarPresentation` is a
+  value type that derives the title, tooltip, accessibility label and menu
+  summary from the model without touching AppKit; `StatusBarGlyph` renders the
+  template monogram and the determinate scanning ring. This split keeps the
+  menu bar wording testable while the AppKit layer stays a thin renderer.
 - `AppModel` is a `@MainActor` observable object. It owns the persisted
   configuration, the current scan result, process warnings and cleanup state.
 - A rescan builds a `ScanContext` off the main actor. `ScanRunner` starts the
@@ -28,6 +33,10 @@ bundled root helper or daemon.
   filesystem work on a cooperative worker. Providers cover Flutter, Xcode,
   Android, AI/ML, Node.js, Go, Python, Rust, Java/JVM, .NET, C/C++, Ruby, PHP,
   Docker and a fixed shared-system cache list.
+- `AgentCacheScanner` is the sixteenth provider. It returns only the cache
+  folders registered in `AgentCatalog`; a separate `AgentDetector` samples
+  installed CLIs/apps and running process memory when the AI Tools window is
+  open or after a scan. The two data sets are joined by `AgentCatalog.statuses`.
 - Providers return `ScanBatch` values. The scan task collects them without
   touching published state. Each completed batch reports a `ScanProgress`
   with completed/total provider counts and items found, which drives the
@@ -43,6 +52,58 @@ bundled root helper or daemon.
   is reference-counted: it starts when the popover or expanded/activity window
   opens and stops when the last consumer closes. The refresh interval is
   configurable from 2 seconds (Real time) to 1 hour.
+
+## Menu bar presentation
+
+The status item is driven by two Combine pipelines: one for the derived
+`menuBarTitle` plus configuration, scanning state and scan progress; another
+for the target list plus the last scan timestamp. Both call
+`refreshStatusItem()`, which rebuilds a `StatusBarPresentation` and applies it
+in a single transaction (image, attributed title, tooltip, accessibility
+label). Coalescing through the model means no view ever observes a half-updated
+state.
+
+Glass is deliberately not stacked: `NSPopover` and the native window titlebars
+provide the system material, while the popover adds a single adaptive tint and
+the utility windows use `windowBackgroundColor` with opaque cards. An earlier
+revision placed an `NSVisualEffectView` inside the popover and under every
+window, which doubled the blur and produced a flat gray wash on dark desktops.
+
+`StatusBarGlyph` draws vector paths into a 36 × 36 px `NSBitmapImageRep` whose
+logical size is 18 × 18 pt, then marks the `NSImage` as a template. AppKit tints
+it for light and dark menu bars, the selected state and the menu item image.
+The scanning ring is a full-circle track at 22% alpha plus a progress arc that
+starts at −90°; the glyph is replaced on every `ScanProgress` update, so the
+ring advances as providers finish rather than spinning independently.
+
+The status item length remains `NSStatusItem.variableLength`; the title uses a
+monospaced-digit system font at 11.5 pt and `imageHugsTitle` so the icon and
+number form one optical unit. `show_size_in_menu_bar` hides the title but keeps
+the tooltip and accessibility label intact.
+
+## AI tools
+
+`AgentCatalog` is the single registry for AI coding tools: Claude Code,
+OpenCode, Antigravity CLI, Qwen Code, Gemini CLI, Codex CLI, GitHub Copilot CLI,
+Aider, Cursor Agent, Doubao, WorkBuddy and DeepSeek Harness. Each definition
+lists executable names, app bundles, install-data directories, process matching
+tokens and an explicit set of cache folders. Only those cache folders become
+`ScanTarget` values (ecosystem `.agent`); skills, MCP definitions, plugins,
+sessions, conversation history, attachments and configuration are never
+registered.
+
+`AgentDetector` reads one `ps -axo pid=,rss=,args=` table, matches each tool's
+tokens against the full command line, and sums RSS for matching CLI processes
+and desktop helpers. `AppModel.refreshAgents()` joins those snapshots with the
+latest measured cache targets and publishes `AgentStatus` values. The AI Tools
+window refreshes the snapshot every five seconds while open; the same cache
+targets are available in the main popover through the AI Tools filter.
+
+The path guard applies a second, independent layer: `skills`, `mcp`, `plugins`
+and `extensions` components are rejected, and the agent data roots
+(`~/.claude/projects`, `~/.gemini/config`, `~/.dsh/profiles`, sessions,
+attachments) are explicitly protected even if a future provider accidentally
+adds them to the cache catalog.
 
 ## Measurement
 
@@ -202,16 +263,59 @@ are exposed. Volumes, VM disk images and running containers are never deleted.
 The repository ships XCTest coverage for block sizing, path guard behavior
 (including the privileged system allowlist), TOML configuration, cleanup
 receipts, audit rotation, APK and AI/language cache discovery, Docker size
-parsing, authorization cancellation and bounded subprocess execution. The
-suite currently contains 41 tests. System monitoring is verified manually
-against real Chrome, Safari and helper processes because the sampler reads live
-host state. The CI workflow runs `swift
-build --build-tests`, `swift test` and an unsigned Xcode Debug build on a
-macOS runner.
+parsing, authorization cancellation and bounded subprocess execution.
+`StatusBarTests` covers the menu bar title, ellipsis state, progress clamping,
+English and Chinese tooltips, accessibility wording and screenshot request
+parsing. `AgentTests` covers the AI tool catalog, cache candidate generation,
+skills/MCP protection and cache/status joining. The suite currently contains 55 tests. System monitoring is verified
+manually against real Chrome, Safari and helper processes because the sampler
+reads live host state. The CI workflow runs `swift build --build-tests`,
+`swift test` and an unsigned Xcode Debug build on a macOS runner.
 
-UI behavior is verified manually with real scans; there is no automated UI
-test target at this stage. The absence is intentional: the popover depends on
-system appearance, materials, accessibility settings and a window server.
+UI behavior is verified manually with real scans and can be re-checked with the
+screenshot harness; there is no automated UI test target at this stage. The
+absence is intentional: the popover depends on system appearance, materials,
+accessibility settings and a window server.
+
+## Documentation screenshots
+
+`scripts/screenshots.sh` launches the built app with `--screenshot session`.
+The app performs one scan, then presents four surfaces in order: the menu bar
+item, the popover, AI Tools, System Activity and Settings. After each surface settles it
+writes a manifest with the on-screen rectangle in points plus the backing scale,
+and waits for a `<mode>.done` marker. The shell takes a single full-screen
+capture per surface and crops it with ImageMagick; a neutral `NSWindow`
+backdrop is ordered above other applications' windows so the popover and
+utility windows are not photographed over unrelated content. The app exits when
+the `session.done` marker appears.
+
+`open(1)` drops `--args` for this bundle on the current macOS release, so the
+harness also accepts a short-lived JSON request at
+`/tmp/nezha-screenshot-request.json`. The request is removed as soon as it is
+read; normal launches never enter screenshot mode. Generated images are
+committed under `docs/assets/screenshots/` in English and Simplified Chinese.
+
+## Release pipeline
+
+`ci.yml` uses a concurrency group, cancels superseded runs and ignores
+documentation-only changes. It performs the SwiftPM build, the tests and an
+unsigned Xcode Debug build in one job. `release.yml` is tag-driven
+(`v*` plus manual dispatch), validates the tag against `MARKETING_VERSION`,
+builds a universal bundle, DMG and PKG through `scripts/package-release.sh`,
+mounts and verifies the DMG, verifies the PKG payload and postinstall, checks
+both architecture slices and checksums, and publishes the DMG, PKG,
+`SHA256SUMS.txt` and `INSTALL.md` with `gh release create` using the workflow
+token. The job checks for an existing release first so re-runs are idempotent.
+Only `actions/checkout` and an optional Homebrew `create-dmg` install are used;
+ordinary pushes never consume release minutes.
+
+`scripts/package-release.sh` produces the same app bundle locally for users who
+do not have an Apple Developer account: a universal ad hoc signed `.app`, a
+drag-to-Applications DMG with a branded background, and a PKG whose postinstall
+script removes the quarantine attribute after the user approves the installer.
+Neither the DMG nor the PKG is Developer ID signed or notarised; the first
+launch confirmation is therefore expected and documented in the generated
+`INSTALL.md`.
 
 ## Known limitations
 
@@ -241,3 +345,9 @@ system appearance, materials, accessibility settings and a window server.
   different access model with security-scoped bookmarks.
 - Path validation and deletion are not atomic against a hostile local process;
   see the race-condition note above.
+- The screenshot harness needs a logged-in graphical session and Screen
+  Recording permission for the calling terminal. It is documentation tooling,
+  not part of the product's runtime.
+- Release builds are ad hoc signed. Without a Developer ID certificate and
+  notarisation, macOS Gatekeeper still requires removing the quarantine
+  attribute on other machines.

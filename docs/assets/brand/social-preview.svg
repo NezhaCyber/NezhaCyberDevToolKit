@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="NezhaCyberDevToolKit social preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D1B2C"/>
+      <stop offset="1" stop-color="#05080D"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0.2" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#37E2C6" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#37E2C6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C3654"/>
+      <stop offset="1" stop-color="#060A10"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7DF7DB"/>
+      <stop offset="1" stop-color="#2F8EF7"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" fill="url(#aura)"/>
+
+  <g transform="translate(96 76)">
+    <rect width="196" height="196" rx="45" fill="url(#tile)" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <path d="M 76 164 L 76 46 L 132 164 L 132 46" fill="none" stroke="url(#mark)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="332" y="176" font-family="SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="66" font-weight="700" fill="#F4F8FC" letter-spacing="-1.2">NezhaCyber<tspan font-weight="300" fill="#A9BACB">DevToolKit</tspan></text>
+  <text x="334" y="230" font-family="SF Pro Text, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="28" fill="#93A6B8">Reclaim developer cache space on macOS.</text>
+
+  <g font-family="SF Pro Text, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#8FA3B6">
+    <rect x="96" y="352" width="520" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
+    <text x="96" y="420">Native menu bar utility</text>
+    <text x="96" y="458">15 toolchains + AI tools · granular cleanup</text>
+    <text x="96" y="496">Local only · no telemetry · MIT</text>
+  </g>
+
+  <text x="1120" y="560" text-anchor="end" font-family="SF Pro Text, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="20" fill="#5C7186">github.com/NezhaCyber/NezhaCyberDevToolKit</text>
+</svg>

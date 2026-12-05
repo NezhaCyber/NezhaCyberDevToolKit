@@ -7,6 +7,10 @@ import SwiftUI
 final class AppModel: ObservableObject {
     let paths: AppPaths
 
+    /// Set only by the documentation screenshot runner so both languages can be
+    /// captured from one binary without touching the user's configuration.
+    var languageOverride: ResolvedLanguage?
+
     @Published private(set) var config: AppConfig
     @Published private(set) var targets: [ScanTarget] = []
     @Published private(set) var apks: [ApkFile] = []
@@ -21,6 +25,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var systemSnapshot: SystemSnapshot?
     @Published private(set) var systemHistory: [SystemHistoryPoint] = []
     @Published private(set) var isRefreshingSystem = false
+    @Published private(set) var agentStatuses: [AgentStatus] = []
 
     @Published var filter: FilterGroup = .all
     @Published var searchText = ""
@@ -31,6 +36,7 @@ final class AppModel: ObservableObject {
     var openSettingsAction: (() -> Void)?
     var openExpandedAction: (() -> Void)?
     var openActivityAction: (() -> Void)?
+    var openAgentsAction: (() -> Void)?
 
     private let configStore: ConfigStore
     private var scanTask: Task<Void, Never>?
@@ -41,6 +47,7 @@ final class AppModel: ObservableObject {
     private let systemSampler = SystemSampler()
     private var monitorTask: Task<Void, Never>?
     private var monitorConsumers = 0
+    private var agentTask: Task<Void, Never>?
 
     init(paths: AppPaths = .live) {
         let store = ConfigStore(paths: paths)
@@ -55,11 +62,12 @@ final class AppModel: ObservableObject {
         processTask?.cancel()
         toastTask?.cancel()
         monitorTask?.cancel()
+        agentTask?.cancel()
     }
 
     // MARK: - Derived state
 
-    var language: ResolvedLanguage { config.language.resolve() }
+    var language: ResolvedLanguage { languageOverride ?? config.language.resolve() }
 
     var totalReclaimable: Int64 {
         targets.filter { $0.action.isCleanable }.reduce(0) { $0 + $1.bytes }
@@ -227,6 +235,7 @@ final class AppModel: ObservableObject {
         scanning = false
         lastScanAt = Date()
         updateMenuBar()
+        refreshAgents()
         if scanQueued {
             scanQueued = false
             rescan()
@@ -322,6 +331,7 @@ final class AppModel: ObservableObject {
             }
             showToast(message, kind: .success)
             updateMenuBar()
+            refreshAgents()
         case .dockerBuilderPrune, .dockerImagePrune, .dockerContainerPrune, .dockerUnusedImages:
             let message = receipt.bytes > 0
                 ? f(.freedExact, ByteFormat.precise(receipt.bytes), ByteFormat.exact(receipt.bytes))
@@ -466,6 +476,31 @@ final class AppModel: ObservableObject {
     func openSettings() { openSettingsAction?() }
     func openExpanded() { openExpandedAction?() }
     func openActivity() { openActivityAction?() }
+    func openAgents() {
+        refreshAgents()
+        openAgentsAction?()
+    }
+
+    /// Re-samples installed/running AI tools and joins the result with the
+    /// cache targets produced by the last scan.
+    func refreshAgents() {
+        let home = paths.home
+        let targets = self.targets
+        agentTask?.cancel()
+        agentTask = Task { [weak self] in
+            let statuses = await Task.detached(priority: .utility) {
+                let snapshots = AgentDetector.snapshots(home: home)
+                return AgentCatalog.statuses(home: home, snapshots: snapshots, targets: targets)
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.agentStatuses = statuses
+        }
+    }
+
+    func cacheTargets(for agent: AgentStatus) -> [ScanTarget] {
+        let ids = Set(agent.caches.compactMap(\.targetID))
+        return targets.filter { ids.contains($0.id) }
+    }
 
     // MARK: - System monitoring
 

@@ -64,8 +64,8 @@ target.build_configurations.each do |config|
   settings["ENABLE_HARDENED_RUNTIME"] = "YES"
   settings["ENABLE_APP_SANDBOX"] = "NO"
   settings["GENERATE_INFOPLIST_FILE"] = "NO"
-  settings["MARKETING_VERSION"] = "1.0.0"
-  settings["CURRENT_PROJECT_VERSION"] = "1"
+  settings["MARKETING_VERSION"] = "1.1.0"
+  settings["CURRENT_PROJECT_VERSION"] = "2"
   settings["COMBINE_HIDPI_IMAGES"] = "YES"
   settings["SWIFT_EMIT_LOC_STRINGS"] = "NO"
   settings["ENABLE_USER_SCRIPT_SANDBOXING"] = "NO"
@@ -79,6 +79,8 @@ add_sources(app_group, SOURCES_ROOT, target)
 resources_group = project.main_group.new_group("Resources", "Resources")
 resources_group.new_file("Info.plist")
 resources_group.new_file("NezhaCyberDevToolKit.entitlements")
+icon = resources_group.new_file("AppIcon.icns")
+target.add_resources([icon])
 
 project.save
 

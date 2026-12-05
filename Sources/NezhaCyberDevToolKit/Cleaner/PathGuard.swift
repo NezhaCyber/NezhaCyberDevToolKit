@@ -97,6 +97,7 @@ enum CacheCatalog {
 
     static func allowedRoots(home: URL, toolchain: ToolchainPaths) -> [URL] {
         var roots = fixedRoots(home: home)
+        roots.append(contentsOf: AgentCatalog.cacheRoots(home: home))
         if let flutter = toolchain.flutterRoot {
             roots.append(flutter.appendingPathComponent("bin/cache"))
         }
@@ -268,6 +269,13 @@ struct PathGuard: Sendable {
             if name == ".git" || name == ".ssh" || name == ".gnupg" || name == ".aws" {
                 throw CleanRefusal.protectedPath(canonical.path)
             }
+            if AgentCatalog.protectedComponents.contains(name) {
+                throw CleanRefusal.protectedPath(canonical.path)
+            }
+        }
+
+        if AgentCatalog.isProtectedPath(canonical.path, home: home) {
+            throw CleanRefusal.protectedPath(canonical.path)
         }
 
         let gitDirectory = canonical.appendingPathComponent(".git")

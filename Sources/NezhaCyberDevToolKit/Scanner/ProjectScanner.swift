@@ -258,6 +258,7 @@ enum ScanRunner {
         DotNetCacheScanner(),
         NativeCacheScanner(),
         AICacheScanner(),
+        AgentCacheScanner(),
         DockerScanner(),
         SystemCacheScanner(),
         RubyPHPScanner(),

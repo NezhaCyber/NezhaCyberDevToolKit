@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FDA6D7EC8DA47D21FB5678F1"
+               BlueprintIdentifier = "965E4F424831998328DFFCD6"
                BuildableName = "NezhaCyberDevToolKit.app"
                BlueprintName = "NezhaCyberDevToolKit"
                ReferencedContainer = "container:NezhaCyberDevToolKit.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FDA6D7EC8DA47D21FB5678F1"
+            BlueprintIdentifier = "965E4F424831998328DFFCD6"
             BuildableName = "NezhaCyberDevToolKit.app"
             BlueprintName = "NezhaCyberDevToolKit"
             ReferencedContainer = "container:NezhaCyberDevToolKit.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FDA6D7EC8DA47D21FB5678F1"
+            BlueprintIdentifier = "965E4F424831998328DFFCD6"
             BuildableName = "NezhaCyberDevToolKit.app"
             BlueprintName = "NezhaCyberDevToolKit"
             ReferencedContainer = "container:NezhaCyberDevToolKit.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FDA6D7EC8DA47D21FB5678F1"
+            BlueprintIdentifier = "965E4F424831998328DFFCD6"
             BuildableName = "NezhaCyberDevToolKit.app"
             BlueprintName = "NezhaCyberDevToolKit"
             ReferencedContainer = "container:NezhaCyberDevToolKit.xcodeproj">

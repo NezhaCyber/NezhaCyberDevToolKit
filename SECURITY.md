@@ -40,6 +40,12 @@ problem.
 - Docker volume deletion is not implemented. Docker actions prune build
   cache, dangling images, unused images and stopped containers only. Docker,
   Colima, Lima and Rancher Desktop VM disk images are inspect-only.
+- AI tool cleanup is limited to explicit cache folders (Claude Code, OpenCode,
+  Antigravity CLI, Qwen, Gemini, Codex, Copilot, Aider, Cursor Agent, Doubao,
+  WorkBuddy and DeepSeek Harness). Skills, MCP definitions, plugins, sessions,
+  conversation history and configuration are never registered as targets, and
+  the path guard rejects paths containing `skills`, `mcp`, `plugins` or
+  `extensions` even if a future provider makes a mistake.
 
 ## Accepted limitations
 
@@ -49,6 +55,29 @@ problem.
 - Full Disk Access may be required to inspect protected directories; the app
   does not request elevated privileges.
 - Ad-hoc signed local builds are not notarised.
+
+## Release integrity
+
+Releases are built from an annotated tag by `.github/workflows/release.yml` on a
+GitHub-hosted macOS runner, not on a maintainer laptop. The workflow validates
+that the tag matches `MARKETING_VERSION`, builds the universal app
+(`arm64` + `x86_64`) as a DMG and PKG, verifies the ad hoc code signature,
+bundle metadata and both artifacts, and publishes them with `SHA256SUMS.txt`
+and `INSTALL.md`.
+
+Verify a download before running it:
+
+```bash
+cd ~/Downloads
+shasum -a 256 --check SHA256SUMS.txt
+```
+
+The release is signed ad hoc rather than with an Apple Developer ID and is not
+notarised, so Gatekeeper requires clearing the quarantine attribute on another
+Mac. Local DMG/PKG artifacts from `scripts/package-release.sh` follow the same
+model; the PKG postinstall clears quarantine only after the user approves the
+unsigned installer. That fact is documented in the README; a checksum match still confirms the
+bytes are the ones the workflow built.
 
 ## Safe defaults
 

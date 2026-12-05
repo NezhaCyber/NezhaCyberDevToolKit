@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NezhaCyberDevToolKit — developer cache manager for macOS</title>
+<meta name="description" content="A native macOS menu bar utility that shows what developer caches can release without touching source code. Local only, granular cleanup, bilingual.">
+<meta property="og:title" content="NezhaCyberDevToolKit">
+<meta property="og:description" content="Reclaim developer cache space on macOS. Native menu bar, 15 toolchains, AI tool status, granular cleanup, no telemetry.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/brand/social-preview.png">
+<meta name="theme-color" content="#0d1b2b">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-lang="en">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <img src="assets/brand/app-icon-128.png" width="30" height="30" alt="">
+      <span>NezhaCyberDevToolKit</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#overview" data-target="overview"><span class="en-only">Overview</span><span class="zh-only">概览</span></a>
+      <a href="#menu-bar" data-target="menu-bar"><span class="en-only">Menu bar</span><span class="zh-only">菜单栏</span></a>
+      <a href="#ai-tools" data-target="ai-tools"><span class="en-only">AI Tools</span><span class="zh-only">AI 工具</span></a>
+      <a href="#screens" data-target="screens"><span class="en-only">Screenshots</span><span class="zh-only">截图</span></a>
+      <a href="#coverage" data-target="coverage"><span class="en-only">Toolchains</span><span class="zh-only">工具链</span></a>
+      <a href="#safety" data-target="safety"><span class="en-only">Safety</span><span class="zh-only">安全</span></a>
+      <a href="#install" data-target="install"><span class="en-only">Install</span><span class="zh-only">安装</span></a>
+      <a href="#releases" data-target="releases"><span class="en-only">CI/CD</span><span class="zh-only">CI/CD</span></a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</header>
+
+<div id="top"></div>
+
+<!-- ============================== ENGLISH ============================== -->
+<div class="lang active" data-lang="en" lang="en">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="kicker">
+          <span class="chip"><span class="dot"></span>macOS 13+</span>
+          <span class="chip">Swift 5.9 · SwiftUI + AppKit</span>
+          <span class="chip">Local only · no telemetry</span>
+        </div>
+        <h1>Reclaim developer cache space, one path at a time.</h1>
+        <p class="lead">NezhaCyberDevToolKit lives in the macOS menu bar and reports the
+          space developer caches can release without touching source code. Every cache,
+          artifact and APK gets its own row, its own exact size and its own Clean action.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases/latest">Download for macOS</a>
+          <a class="button secondary" href="https://github.com/NezhaCyber/NezhaCyberDevToolKit">View source</a>
+        </div>
+        <p class="muted" style="font-size:13px;margin:0">55 XCTest cases. No third-party
+          dependencies. MIT licensed.</p>
+      </div>
+      <div class="hero-shot">
+        <div class="status-strip">
+          <img src="assets/screenshots/menu-bar-en.png" width="3360" height="48" alt="The NezhaCyberDevToolKit status item in the macOS menu bar">
+        </div>
+        <div class="popover-frame">
+          <img src="assets/screenshots/popover-en.png" width="1060" height="1420" alt="The popover showing system metrics and cache targets">
+        </div>
+        <p class="hero-note">The real app, captured at 2× by the screenshot harness.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="overview">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What it does</span>
+        <h2>Storage insight that never edits your projects.</h2>
+        <p class="lead">The app answers one question: what can be removed without touching
+          source code or an active toolchain? It presents the answer per path, with a
+          measured footprint and a safety classification. There is deliberately no
+          “remove everything” command.</p>
+      </div>
+      <div class="grid three">
+        <article class="card">
+          <div class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"></circle><path d="m20.2 20.2-4.3-4.3"></path></svg></div>
+          <h3>Inspect with exact numbers</h3>
+          <p>Sizes are allocated disk bytes in decimal units. Hover any value for the exact
+            byte count, file count and modification timestamp.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7"></path><path d="M6.4 7l.8 12.1A1.9 1.9 0 0 0 9.1 21h5.8a1.9 1.9 0 0 0 1.9-1.8L17.6 7"></path><path d="M10.2 11v5.4M13.8 11v5.4"></path></svg></div>
+          <h3>Reclaim granularly</h3>
+          <p>One row per cache or artifact, tagged Safe Cache, Rebuild Required or Caution.
+            Trash is the default; permanent deletion is opt-in and always confirmed.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l1.9 4.5 4.5 1.9-4.5 1.9L12 16.2l-1.9-4.5L5.6 9.8l4.5-1.9z"></path><path d="M18.6 15.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"></path></svg></div>
+          <h3>Stay on macOS rails</h3>
+          <p>Native status item and popover, native titlebars, an adaptive tinted popover
+            surface, automatic light and dark appearance, Reduce Motion, localised
+            tooltips and accessibility labels.</p>
+        </article>
+      </div>
+      <ul class="feature-list" style="margin-top:28px">
+        <li>15 toolchains plus AI tool status, including AI/ML and administrator-gated system caches</li>
+        <li>AI tool status: Claude Code, OpenCode, Antigravity, Qwen, DeepSeek Harness and more</li>
+        <li>Live CPU, memory and storage dashboard with sparkline history</li>
+        <li>System Activity window with top processes and every detected browser</li>
+        <li>Flutter APK sweeper across workspace roots</li>
+        <li>Process awareness before Xcode, Gradle, Docker or Flutter caches are touched</li>
+        <li>Rotating TSV audit log for every success, refusal and failure</li>
+        <li>English and Simplified Chinese, following the system or selected manually</li>
+        <li>No accounts, no network requests and no third-party Swift packages</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="menu-bar">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">The menu bar</span>
+        <h2>A status item built like a real view.</h2>
+        <p class="lead">An 18-point template monogram, a monospaced total, a determinate
+          scanning ring and a localised tooltip. The mark adapts to light and dark menu
+          bars because it is a template image, not a baked PNG.</p>
+      </div>
+      <div class="status-layout">
+        <div class="status-card">
+          <div class="menu-bar">
+            <img src="assets/screenshots/menu-bar-en.png" width="3360" height="48" alt="Status item in the menu bar">
+          </div>
+          <div class="status-close">
+            <img src="assets/screenshots/status-item-en.png" width="208" height="46" alt="Close-up of the N status item and reclaimable total">
+            <span>Idle: N monogram + reclaimable total.<br>Scanning: determinate ring, no spinner.</span>
+          </div>
+        </div>
+        <div>
+          <div class="table-wrap">
+            <table class="data state-table">
+              <thead>
+                <tr><th>State</th><th>Icon</th><th>Text / tooltip</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Idle</td><td>18 pt N template glyph</td><td>Total, plus exact bytes, item count and scan age on hover</td></tr>
+                <tr><td>Scanning</td><td>Determinate progress ring</td><td>Previous total or “…” — tooltip reports providers scanned and items found</td></tr>
+                <tr><td>No results</td><td>N glyph</td><td>“No cache targets found”</td></tr>
+                <tr><td>Icon only</td><td>N glyph</td><td>Hide the number; the tooltip and VoiceOver label remain</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="font-size:13.5px;margin-top:14px">Right-click repeats the
+            current total and scan age at the top of the menu, then offers Rescan, System
+            Activity, Settings, Open full window and Quit. Left-click opens the popover.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="ai-tools">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">AI tools</span>
+        <h2>Your AI coding tools, with real memory and cache numbers.</h2>
+        <p class="lead">The AI Tools window detects Claude Code, OpenCode, Antigravity CLI,
+          Qwen Code, Gemini CLI, Codex CLI, GitHub Copilot CLI, Aider, Cursor Agent,
+          Doubao, WorkBuddy and DeepSeek Harness. It reports installed/running state,
+          current process memory and cache totals, and lets you clean each cache folder
+          individually. Skills, MCP servers, plugins, sessions and configuration are
+          never registered as cleanup targets.</p>
+      </div>
+      <div class="grid two" style="align-items:start">
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/agents-en.png" width="1912" height="1768" loading="lazy" alt="AI Tools window with agent status, memory and cache rows"></div>
+          <figcaption><strong>AI Tools</strong><span>Installed · running · memory · caches</span></figcaption>
+        </figure>
+        <ul class="feature-list">
+          <li>Detects installed CLIs and desktop apps, including cache-only leftovers</li>
+          <li>Shows RSS memory across every matching process and helper</li>
+          <li>Aggregates cache folders per tool and exposes one Clean action per folder</li>
+          <li>Warns while a tool is running; quit it for the cleanest result</li>
+          <li>Skills, MCP definitions, plugins, sessions and configuration are protected</li>
+          <li>Refreshes every five seconds while the window is open</li>
+          <li>Mirrored in the popover as an AI Tools filter and sectioned cache rows</li>
+          <li>English and Simplified Chinese status wording</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Screenshots</span>
+        <h2>Generated from the running app.</h2>
+        <p class="lead">These are not mockups. The status item, popover, System Activity
+          window and Settings window are presented in turn, captured at 2× and cropped by
+          <code>scripts/screenshots.sh</code>.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/popover-en.png" width="1060" height="1420" loading="lazy" alt="Popover with system overview and cache targets"></div>
+          <figcaption><strong>Popover</strong><span>English · 440 × 620 pt</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/system-activity-en.png" width="1752" height="1552" loading="lazy" alt="System Activity window"></div>
+          <figcaption><strong>System Activity</strong><span>Top CPU / memory, browsers</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/settings-en.png" width="1552" height="1712" loading="lazy" alt="Settings window"></div>
+          <figcaption><strong>Settings</strong><span>Workspace roots, deletion mode, language</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/popover-zh.png" width="1060" height="1420" loading="lazy" alt="Simplified Chinese popover"></div>
+          <figcaption><strong>简体中文界面</strong><span>Language follows the system or Settings</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="coverage">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Coverage</span>
+        <h2>The toolchains developers actually use.</h2>
+        <p class="lead">Fifteen providers run concurrently and publish results as they
+          finish. Global caches, build artifacts and APKs are all measured with the same
+          allocated-size walker.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Toolchain</th><th>What is measured</th></tr></thead>
+          <tbody>
+            <tr><td>Flutter / Dart</td><td><code>~/.pub-cache</code>, Flutter SDK cache, <code>build/</code>, <code>.dart_tool/</code>, APK outputs</td></tr>
+            <tr><td>Xcode / Swift</td><td>DerivedData, Archives, DeviceSupport, simulator caches, CocoaPods, SwiftPM cache</td></tr>
+            <tr><td>Android / Gradle</td><td>Gradle caches and wrapper dists, Studio caches, SDK images, NDK, module <code>build/</code></td></tr>
+            <tr><td>Node.js</td><td>npm, pnpm, Yarn, Bun caches, Playwright and Puppeteer browsers, <code>node_modules/</code></td></tr>
+            <tr><td>Languages</td><td>Go, Python (pip / uv / Poetry / Conda), Rust, Maven, Ivy, JetBrains, NuGet, ccache, sccache</td></tr>
+            <tr><td>AI / ML</td><td>Hugging Face hub and datasets, PyTorch, Keras, Ollama, LM Studio, Whisper, MLX, Cursor / Windsurf</td></tr>
+            <tr><td>AI tools</td><td>Claude Code, OpenCode, Antigravity CLI, Qwen, Gemini, Codex, Copilot, Aider, Cursor Agent, Doubao, WorkBuddy, DeepSeek Harness — status, memory and cache folders; skills/MCP excluded</td></tr>
+            <tr><td>Docker</td><td>Build cache, dangling and unused images, stopped containers; volumes and VM disks inspect-only</td></tr>
+            <tr><td>Ruby / PHP</td><td>gem home, Bundler, Homebrew downloads, Composer, <code>vendor/bundle/</code></td></tr>
+            <tr><td>System</td><td>A fixed shared-cache allowlist under <code>/Library</code>, gated by the macOS administrator prompt</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Safety model</span>
+        <h2>Deletion is the exception, not the default.</h2>
+        <p class="lead">Validation happens before anything moves. The app is intentionally
+          not sandboxed because it reads well-known caches across the home folder and
+          configured workspaces; that access is paired with canonical path checks.</p>
+      </div>
+      <ol class="safety">
+        <li>Canonical path first: <code>lstat</code>, then symlink resolution and standardisation.</li>
+        <li>Allowlist: known global cache roots, or an approved artifact component inside a workspace root.</li>
+        <li>Blocklist: system folders, the home directory, workspace roots, and sensitive folders such as <code>.ssh</code>, <code>.aws</code> and Keychains.</li>
+        <li>Symlinks are rejected as targets and skipped while sizing and deleting.</li>
+        <li>Any path component named <code>.git</code> is refused.</li>
+        <li>Running developer tools produce a warning; the strict guard turns warnings into refusals.</li>
+        <li>Trash by default, with permanent deletion opt-in and confirmations showing exact bytes.</li>
+        <li>Administrator-gated system caches use a static, quoted-path <code>osascript</code> command and are always permanent.</li>
+        <li>Every success, refusal and failure is appended to a rotating local audit log.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Install</span>
+        <h2>Download a release, or build it in a minute.</h2>
+        <p class="lead">The release is an ad hoc signed universal macOS app
+          (Apple silicon + Intel) with a SHA-256 checksum. No Apple Developer
+          account is required to run it locally.</p>
+      </div>
+      <div class="install-grid">
+        <div class="card">
+          <h3>Download</h3>
+          <ol class="steps">
+            <li>Open <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases/latest">GitHub Releases</a> and download the latest <code>.dmg</code> or <code>.pkg</code>, plus <code>SHA256SUMS.txt</code>.</li>
+            <li>Verify the checksum. The build is ad hoc signed, so the first launch needs right-click → Open or a quarantine reset.</li>
+            <li>Drag the DMG app to Applications, or install the PKG. Look for the N in the menu bar.</li>
+          </ol>
+<pre><code>cd ~/Downloads
+shasum -a 256 --check SHA256SUMS.txt
+open NezhaCyberDevToolKit-1.1.0.dmg
+# or: open NezhaCyberDevToolKit-1.1.0.pkg
+xattr -dr com.apple.quarantine "/Applications/NezhaCyberDevToolKit.app"</code></pre>
+        </div>
+        <div class="card">
+          <h3>Build from source</h3>
+          <p>Swift 5.9+ and macOS 13 or later. No third-party dependencies.</p>
+<pre><code>git clone https://github.com/NezhaCyber/NezhaCyberDevToolKit.git
+cd NezhaCyberDevToolKit
+swift build -c release
+swift test
+./scripts/build-app.sh
+open dist/NezhaCyberDevToolKit.app</code></pre>
+          <p class="muted" style="font-size:13px">Open the Xcode project for the native
+            target, or regenerate it after moving files with
+            <code>ruby scripts/generate_xcodeproj.rb</code>. To produce a local
+            DMG/PKG without an Apple account, run
+            <code>./scripts/package-release.sh</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="releases">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">CI / CD</span>
+        <h2>Cheap by default, deliberate about shipping.</h2>
+        <p class="lead">Two workflows, one macOS runner each. Documentation-only changes
+          do not consume build minutes, and release jobs never run on ordinary pushes.</p>
+      </div>
+      <div class="pipeline">
+        <article class="card">
+          <span class="tag">Continuous integration</span>
+          <h3><code>ci.yml</code></h3>
+          <p>Runs on pushes to <code>main</code> and pull requests, with concurrency
+            groups that cancel superseded runs and <code>paths-ignore</code> for docs.
+            Builds the Swift package with tests, runs <code>swift test</code> and performs
+            an unsigned Xcode Debug build.</p>
+        </article>
+        <article class="card">
+          <span class="tag publish">Release</span>
+          <h3><code>release.yml</code></h3>
+          <p>Tag-driven only (<code>v*</code> or manual dispatch). Validates the tag
+            against <code>MARKETING_VERSION</code>, builds a universal app with
+            <code>scripts/build-app.sh</code>, verifies the signature, bundle
+            metadata and both architecture slices, writes a SHA-256 and publishes
+            with <code>gh release create</code>. No third-party actions.</p>
+        </article>
+      </div>
+<pre style="margin-top:20px"><code>git tag -a v1.1.0 -m "NezhaCyberDevToolKit 1.1.0"
+git push origin v1.1.0</code></pre>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/brand/app-icon-128.png" width="44" height="44" alt="">
+          <div>
+            <strong style="color:var(--ink)">NezhaCyberDevToolKit</strong><br>
+            Developer cache manager for macOS. © 2027 哪吒网络安全 (NezhaCyber). MIT licensed.
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit">GitHub</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases">Releases</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/blob/main/README.md">README</a>
+          <a href="ARCHITECTURE.md">Architecture</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/blob/main/SECURITY.md">Security</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/blob/main/LICENSE">License</a>
+        </div>
+      </div>
+      <p class="footer-note">No network requests, no telemetry, no accounts. Brand artwork is
+        vector-first; see <code>docs/assets/brand</code> and
+        <code>scripts/generate-icons.sh</code>.</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ============================== 中文 ============================== -->
+<div class="lang" data-lang="zh" lang="zh-Hans">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="kicker">
+          <span class="chip"><span class="dot"></span>macOS 13+</span>
+          <span class="chip">Swift 5.9 · SwiftUI + AppKit</span>
+          <span class="chip">完全本地 · 无遥测</span>
+        </div>
+        <h1>逐条回收开发者缓存，而不是一键清空。</h1>
+        <p class="lead">NezhaCyberDevToolKit 常驻 macOS 菜单栏，展示在不触碰源码的前提下
+          开发者缓存可以释放多少空间。每个缓存、构建产物和 APK 都有独立一行、准确大小
+          与独立的清理操作。</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases/latest">下载 macOS 版本</a>
+          <a class="button secondary" href="https://github.com/NezhaCyber/NezhaCyberDevToolKit">查看源码</a>
+        </div>
+        <p class="muted" style="font-size:13px;margin:0">50 个 XCTest 用例；
+          无第三方依赖；MIT 许可证。</p>
+      </div>
+      <div class="hero-shot">
+        <div class="status-strip">
+          <img src="assets/screenshots/menu-bar-zh.png" width="3360" height="48" alt="NezhaCyberDevToolKit 在 macOS 菜单栏">
+        </div>
+        <div class="popover-frame">
+          <img src="assets/screenshots/popover-zh.png" width="1060" height="1420" alt="面板：系统指标与缓存条目">
+        </div>
+        <p class="hero-note">来自真实运行的应用，由截图脚本以 2× 分辨率拍摄。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="overview-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">它做什么</span>
+        <h2>只提供洞察，不改动你的工程。</h2>
+        <p class="lead">应用只回答一个问题：在不触碰源码、不打断正在运行的工具链的前提下，
+          哪些内容可以删除？答案按路径给出，并附带实测占用与安全分级。应用有意不提供
+          “全部清理”命令。</p>
+      </div>
+      <div class="grid three">
+        <article class="card">
+          <div class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"></circle><path d="m20.2 20.2-4.3-4.3"></path></svg></div>
+          <h3>精确查看</h3>
+          <p>大小按磁盘实际分配字节、十进制单位统计。悬停即可查看精确字节数、文件数量与
+            修改时间。</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7"></path><path d="M6.4 7l.8 12.1A1.9 1.9 0 0 0 9.1 21h5.8a1.9 1.9 0 0 0 1.9-1.8L17.6 7"></path><path d="M10.2 11v5.4M13.8 11v5.4"></path></svg></div>
+          <h3>逐项回收</h3>
+          <p>每个缓存或产物一行，标记为安全缓存、需重新构建或谨慎操作。默认移入废纸篓；
+            永久删除需主动开启并二次确认。</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l1.9 4.5 4.5 1.9-4.5 1.9L12 16.2l-1.9-4.5L5.6 9.8l4.5-1.9z"></path><path d="M18.6 15.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"></path></svg></div>
+          <h3>遵循 macOS 规范</h3>
+          <p>原生状态栏与弹窗、原生标题栏、自适应着色面板、强调色、自动明暗外观、减弱动态效果、
+            本地化提示与辅助功能标签。</p>
+        </article>
+      </div>
+      <ul class="feature-list" style="margin-top:28px">
+        <li>十五类工具链 + AI 工具状态，含 AI/ML 与需管理员认证的系统缓存</li>
+        <li>AI 工具状态：Claude Code、OpenCode、Antigravity、Qwen、DeepSeek Harness 等</li>
+        <li>CPU、内存、存储实时看板与历史迷你曲线</li>
+        <li>系统活动窗口：高占用进程与全部已检测浏览器</li>
+        <li>跨工作区的 Flutter APK 清理</li>
+        <li>清理 Xcode、Gradle、Docker、Flutter 缓存前的进程感知</li>
+        <li>可轮转的 TSV 审计日志，记录成功、拒绝与失败</li>
+        <li>中英双语，可跟随系统或手动选择</li>
+        <li>无账号、无网络请求、无第三方 Swift 依赖</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="menu-bar-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">菜单栏</span>
+        <h2>把状态栏当作一个正式视图。</h2>
+        <p class="lead">18 pt 模板字标、等宽数字总量、确定性扫描进度环与本地化提示。图标是
+          模板图而非固定 PNG，因此会自动适配明暗菜单栏与选中状态。</p>
+      </div>
+      <div class="status-layout">
+        <div class="status-card">
+          <div class="menu-bar">
+            <img src="assets/screenshots/menu-bar-zh.png" width="3360" height="48" alt="菜单栏中的状态栏项目">
+          </div>
+          <div class="status-close">
+            <img src="assets/screenshots/status-item-zh.png" width="208" height="46" alt="N 图标与可回收总量特写">
+            <span>空闲：N 字形 + 可回收总量。<br>扫描中：确定性进度环，不是转圈。</span>
+          </div>
+        </div>
+        <div>
+          <div class="table-wrap">
+            <table class="data state-table">
+              <thead>
+                <tr><th>状态</th><th>图标</th><th>文本 / 提示</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>空闲</td><td>18 pt N 模板图标</td><td>总量；悬停显示精确字节、项数与上次扫描时间</td></tr>
+                <tr><td>扫描中</td><td>确定性进度环</td><td>上一次总量或“…”；提示显示已扫描扫描器与发现项数</td></tr>
+                <tr><td>无结果</td><td>N 字形</td><td>“未发现缓存项目”</td></tr>
+                <tr><td>仅图标</td><td>N 字形</td><td>隐藏数字，提示与旁白标签保留</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="font-size:13.5px;margin-top:14px">右键菜单顶部重复当前总量与
+            扫描时间，随后是重新扫描、系统活动、设置、打开完整窗口与退出；左键打开面板。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="ai-tools-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">AI 工具</span>
+        <h2>你的 AI 编码工具：真实内存与缓存一目了然。</h2>
+        <p class="lead">AI 工具窗口会检测 Claude Code、OpenCode、Antigravity CLI、Qwen Code、
+          Gemini CLI、Codex CLI、GitHub Copilot CLI、Aider、Cursor Agent、Doubao、
+          WorkBuddy 与 DeepSeek Harness，显示是否安装、是否运行、当前进程内存与缓存总量，
+          并允许逐个清理缓存目录。技能、MCP 服务、插件、会话与配置永远不会成为清理目标。</p>
+      </div>
+      <div class="grid two" style="align-items:start">
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/agents-zh.png" width="1912" height="1768" loading="lazy" alt="AI 工具窗口：状态、内存与缓存"></div>
+          <figcaption><strong>AI 工具</strong><span>已安装 · 运行中 · 内存 · 缓存</span></figcaption>
+        </figure>
+        <ul class="feature-list">
+          <li>识别已安装的命令行工具与桌面应用，也能发现仅剩缓存的工具</li>
+          <li>汇总所有匹配进程及辅助进程的 RSS 内存</li>
+          <li>按工具聚合缓存目录，每个目录都有独立清理按钮</li>
+          <li>工具运行中会提示；退出后清理效果最好</li>
+          <li>技能、MCP 定义、插件、会话与配置受保护</li>
+          <li>窗口打开时每五秒刷新一次状态</li>
+          <li>面板中同步提供 AI 工具筛选与缓存条目</li>
+          <li>中英文状态文案</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">截图</span>
+        <h2>全部来自真实运行的应用。</h2>
+        <p class="lead">不是设计稿。状态栏、面板、系统活动与设置窗口依次呈现，以 2× 捕获，
+          并由 <code>scripts/screenshots.sh</code> 裁切生成。</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/popover-zh.png" width="1060" height="1420" loading="lazy" alt="中文面板：系统概览与缓存条目"></div>
+          <figcaption><strong>面板</strong><span>简体中文 · 440 × 620 pt</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/system-activity-zh.png" width="1752" height="1552" loading="lazy" alt="系统活动窗口"></div>
+          <figcaption><strong>系统活动</strong><span>CPU / 内存高占用与浏览器</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/settings-zh.png" width="1552" height="1712" loading="lazy" alt="设置窗口"></div>
+          <figcaption><strong>设置</strong><span>工作区、删除方式、语言</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame"><img src="assets/screenshots/popover-en.png" width="1060" height="1420" loading="lazy" alt="English popover"></div>
+          <figcaption><strong>English UI</strong><span>跟随系统语言或手动切换</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="coverage-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">覆盖范围</span>
+        <h2>开发者真正在用的工具链。</h2>
+        <p class="lead">十六个扫描器并发运行，完成即发布结果。全局缓存、构建产物与 APK
+          都使用同一套实际占用统计。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>工具链</th><th>统计内容</th></tr></thead>
+          <tbody>
+            <tr><td>Flutter / Dart</td><td><code>~/.pub-cache</code>、Flutter SDK 缓存、<code>build/</code>、<code>.dart_tool/</code>、APK 产物</td></tr>
+            <tr><td>Xcode / Swift</td><td>DerivedData、Archives、DeviceSupport、模拟器缓存、CocoaPods、SwiftPM 缓存</td></tr>
+            <tr><td>Android / Gradle</td><td>Gradle 缓存与 wrapper、Studio 缓存、SDK 镜像、NDK、模块 <code>build/</code></td></tr>
+            <tr><td>Node.js</td><td>npm、pnpm、Yarn、Bun 缓存，Playwright 与 Puppeteer 浏览器，<code>node_modules/</code></td></tr>
+            <tr><td>语言工具链</td><td>Go、Python（pip / uv / Poetry / Conda）、Rust、Maven、Ivy、JetBrains、NuGet、ccache、sccache</td></tr>
+            <tr><td>AI / ML</td><td>Hugging Face hub 与 datasets、PyTorch、Keras、Ollama、LM Studio、Whisper、MLX、Cursor / Windsurf</td></tr>
+            <tr><td>AI 工具</td><td>Claude Code、OpenCode、Antigravity CLI、Qwen、Gemini、Codex、Copilot、Aider、Cursor Agent、Doubao、WorkBuddy、DeepSeek Harness —— 状态、内存与缓存目录；技能 / MCP 不清理</td></tr>
+            <tr><td>Docker</td><td>构建缓存、悬空与未使用镜像、已停止容器；卷与虚拟机磁盘仅展示</td></tr>
+            <tr><td>Ruby / PHP</td><td>gem home、Bundler、Homebrew 下载、Composer、<code>vendor/bundle/</code></td></tr>
+            <tr><td>系统</td><td><code>/Library</code> 下固定共享缓存白名单，需 macOS 管理员认证</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">安全模型</span>
+        <h2>删除是例外，而不是默认。</h2>
+        <p class="lead">所有校验都在删除之前完成。应用有意不启用沙盒，因为需要读取主目录
+          下的常见缓存与配置的工作区；与这种访问权限配套的是规范化路径校验。</p>
+      </div>
+      <ol class="safety">
+        <li>先规范化路径：<code>lstat</code> 校验，再解析符号链接并标准化。</li>
+        <li>白名单：已知全局缓存根目录，或工作区内受认可的产物目录。</li>
+        <li>黑名单：系统目录、主目录、工作区根，以及 <code>.ssh</code>、<code>.aws</code>、钥匙串等敏感目录。</li>
+        <li>符号链接既不能作为目标，也会在统计与删除时跳过。</li>
+        <li>任何包含 <code>.git</code> 组件的路径都会被拒绝。</li>
+        <li>开发工具运行时会提示；严格保护开启后直接拒绝。</li>
+        <li>默认移入废纸篓；永久删除需主动开启，确认条显示精确字节数。</li>
+        <li>管理员系统缓存使用固定、带引号路径的 <code>osascript</code> 命令，且始终永久删除。</li>
+        <li>每次成功、拒绝与失败都会写入本地轮转审计日志。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="install-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">安装</span>
+        <h2>下载发行版，或一分钟内自行构建。</h2>
+        <p class="lead">发行版是 ad-hoc 签名、同时支持 Apple silicon 与 Intel 的通用
+          macOS 应用，附带 SHA-256 校验文件。本地运行不需要付费 Apple 开发者账号。</p>
+      </div>
+      <div class="install-grid">
+        <div class="card">
+          <h3>下载</h3>
+          <ol class="steps">
+            <li>打开 <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases/latest">GitHub Releases</a>，下载最新 <code>.dmg</code> 或 <code>.pkg</code>，以及 <code>SHA256SUMS.txt</code>。</li>
+            <li>校验 SHA-256。构建使用 ad-hoc 签名，首次启动需右键 → 打开，或移除隔离属性。</li>
+            <li>DMG 拖入应用程序，或安装 PKG。在菜单栏寻找 N 图标。</li>
+          </ol>
+<pre><code>cd ~/Downloads
+shasum -a 256 --check SHA256SUMS.txt
+open NezhaCyberDevToolKit-1.1.0.dmg
+# 或：open NezhaCyberDevToolKit-1.1.0.pkg
+xattr -dr com.apple.quarantine "/Applications/NezhaCyberDevToolKit.app"</code></pre>
+        </div>
+        <div class="card">
+          <h3>从源码构建</h3>
+          <p>需要 Swift 5.9+ 与 macOS 13 及以上，无第三方依赖。</p>
+<pre><code>git clone https://github.com/NezhaCyber/NezhaCyberDevToolKit.git
+cd NezhaCyberDevToolKit
+swift build -c release
+swift test
+./scripts/build-app.sh
+open dist/NezhaCyberDevToolKit.app</code></pre>
+          <p class="muted" style="font-size:13px">可直接打开 Xcode 工程；移动文件后可运行
+            <code>ruby scripts/generate_xcodeproj.rb</code> 重新生成工程。需要无
+            Apple 账号的本地 DMG/PKG 时，运行
+            <code>./scripts/package-release.sh</code>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="releases-zh">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">CI / CD</span>
+        <h2>默认克制，发布谨慎。</h2>
+        <p class="lead">两个 workflow，各用一个 macOS runner。纯文档变更不会消耗构建分钟，
+          普通推送也不会触发发布。</p>
+      </div>
+      <div class="pipeline">
+        <article class="card">
+          <span class="tag">持续集成</span>
+          <h3><code>ci.yml</code></h3>
+          <p>在推送到 <code>main</code> 与 Pull Request 时运行；concurrency 会取消过期
+            运行，<code>paths-ignore</code> 跳过文档变更。执行 SwiftPM 构建与测试，以及
+            未签名的 Xcode Debug 构建。</p>
+        </article>
+        <article class="card">
+          <span class="tag publish">发布</span>
+          <h3><code>release.yml</code></h3>
+          <p>仅由 <code>v*</code> tag 或手动触发。校验 tag 与
+            <code>MARKETING_VERSION</code> 一致，调用
+            <code>scripts/build-app.sh</code> 构建通用应用，验证签名、bundle 元数据与
+            两种架构切片，生成 SHA-256，并用 <code>gh release create</code> 发布。
+            不使用第三方 action。</p>
+        </article>
+      </div>
+<pre style="margin-top:20px"><code>git tag -a v1.1.0 -m "NezhaCyberDevToolKit 1.1.0"
+git push origin v1.1.0</code></pre>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/brand/app-icon-128.png" width="44" height="44" alt="">
+          <div>
+            <strong style="color:var(--ink)">NezhaCyberDevToolKit</strong><br>
+            macOS 开发者缓存管理器。© 2027 哪吒网络安全 (NezhaCyber)。MIT 许可证。
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit">GitHub</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases">发行版</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/blob/main/README.zh-CN.md">中文 README</a>
+          <a href="ARCHITECTURE.md">架构</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/blob/main/SECURITY.md">安全策略</a>
+          <a href="https://github.com/NezhaCyber/NezhaCyberDevToolKit/blob/main/LICENSE">许可证</a>
+        </div>
+      </div>
+      <p class="footer-note">无网络请求、无遥测、无账号。品牌资产以矢量母版为准，见
+        <code>docs/assets/brand</code> 与 <code>scripts/generate-icons.sh</code>。</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-set-lang]'));
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('.lang'));
+
+  function apply(lang) {
+    var resolved = lang === 'zh' ? 'zh' : 'en';
+    document.body.dataset.lang = resolved;
+    document.documentElement.lang = resolved === 'zh' ? 'zh-Hans' : 'en';
+    document.querySelectorAll('.nav a[data-target]').forEach(function (link) {
+      var base = link.dataset.target;
+      var id = resolved === 'zh' && document.getElementById(base + '-zh') ? base + '-zh' : base;
+      link.setAttribute('href', '#' + id);
+    });
+    blocks.forEach(function (block) {
+      block.classList.toggle('active', block.dataset.lang === resolved);
+    });
+    buttons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === resolved));
+    });
+    try { localStorage.setItem('nezha-docs-lang', resolved); } catch (error) {}
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () { apply(button.dataset.setLang); });
+  });
+
+  var saved = null;
+  var forced = new URLSearchParams(window.location.search).get('lang');
+  if (forced === 'en' || forced === 'zh') {
+    saved = forced;
+  }
+  if (!saved) {
+    try { saved = localStorage.getItem('nezha-docs-lang'); } catch (error) {}
+  }
+  if (!saved) {
+    saved = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  apply(saved);
+})();
+</script>
+
+</body>
+</html>

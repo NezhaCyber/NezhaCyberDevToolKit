@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release, for example v1.1.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build DMG + PKG and publish
+    runs-on: macos-14
+    timeout-minutes: 40
+
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+      - name: Validate tag and skip existing release
+        id: check
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' must match vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          PROJECT_VERSION="$(grep -m1 'MARKETING_VERSION = ' NezhaCyberDevToolKit.xcodeproj/project.pbxproj \
+            | sed -E 's/.*MARKETING_VERSION = ([^;]+);.*/\1/')"
+          if [[ "$VERSION" != "$PROJECT_VERSION" ]]; then
+            echo "::error::Tag $TAG does not match MARKETING_VERSION $PROJECT_VERSION"
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::warning::Release $TAG already exists; nothing to publish."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # create-dmg gives the branded window and Applications drop link. If the
+      # formula is unavailable, package-release.sh falls back to a plain
+      # hdiutil DMG with the same Applications symlink.
+      - name: Install DMG tooling
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          if ! command -v create-dmg >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 \
+              brew install create-dmg || echo "::warning::create-dmg unavailable; using hdiutil fallback"
+          fi
+
+      - name: Build universal app, DMG and PKG
+        if: steps.check.outputs.exists != 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          UNIVERSAL: '1'
+        run: ./scripts/package-release.sh
+
+      - name: Verify release artifacts
+        if: steps.check.outputs.exists != 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          DMG="dist/release/NezhaCyberDevToolKit-${VERSION}.dmg"
+          PKG="dist/release/NezhaCyberDevToolKit-${VERSION}.pkg"
+          test -f "$DMG"
+          test -f "$PKG"
+          test -f dist/release/SHA256SUMS.txt
+          test -f dist/release/INSTALL.md
+          hdiutil verify "$DMG"
+          (cd dist/release && shasum -a 256 --check SHA256SUMS.txt)
+
+          MOUNT="$(mktemp -d)"
+          trap 'hdiutil detach "$MOUNT" >/dev/null 2>&1 || true' EXIT
+          hdiutil attach -readonly -noverify -mountpoint "$MOUNT" "$DMG" >/dev/null
+          APP="$MOUNT/NezhaCyberDevToolKit.app"
+          test -x "$APP/Contents/MacOS/NezhaCyberDevToolKit"
+          codesign --verify --strict --verbose=2 "$APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist" \
+            | grep -qx "dev.nezha.cyber.devtoolkit"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist" \
+            | grep -qx "$VERSION"
+          lipo -info "$APP/Contents/MacOS/NezhaCyberDevToolKit" | tee /tmp/lipo.txt
+          grep -q 'arm64' /tmp/lipo.txt
+          grep -q 'x86_64' /tmp/lipo.txt
+          hdiutil detach "$MOUNT" >/dev/null
+          trap - EXIT
+
+          PAYLOAD_BASE="$(mktemp -d)"
+          PAYLOAD="$PAYLOAD_BASE/pkg"
+          pkgutil --expand-full "$PKG" "$PAYLOAD"
+          PKG_APP="$PAYLOAD/Payload/Applications/NezhaCyberDevToolKit.app"
+          test -x "$PKG_APP/Contents/MacOS/NezhaCyberDevToolKit"
+          codesign --verify --strict --verbose=2 "$PKG_APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PKG_APP/Contents/Info.plist" \
+            | grep -qx "$VERSION"
+          grep -q 'xattr -dr com.apple.quarantine' "$PAYLOAD/Scripts/postinstall"
+
+      - name: Publish GitHub release
+        if: steps.check.outputs.exists != 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" \
+            "dist/release/NezhaCyberDevToolKit-${VERSION}.dmg" \
+            "dist/release/NezhaCyberDevToolKit-${VERSION}.pkg" \
+            "dist/release/SHA256SUMS.txt" \
+            "dist/release/INSTALL.md" \
+            --title "NezhaCyberDevToolKit ${VERSION}" \
+            --generate-notes \
+            --verify-tag

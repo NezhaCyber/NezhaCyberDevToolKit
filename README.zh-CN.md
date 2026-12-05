@@ -1,8 +1,16 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/wordmark-dark.png">
+  <img src="docs/assets/brand/wordmark-light.png" width="460" alt="NezhaCyberDevToolKit">
+</picture>
+
 # NezhaCyberDevToolKit
 
 **原生 macOS 菜单栏开发者缓存管理工具。**
+
+深海军蓝圆角底、薄荷绿到蔚蓝渐变的 **N** 字标；同一字形也会以 18 pt
+模板图标出现在菜单栏，因此应用在菜单栏也能被一眼认出。
 
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?style=flat-square&logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square&logo=swift&logoColor=white)](https://swift.org)
@@ -11,8 +19,10 @@
 [![本地运行](https://img.shields.io/badge/%E6%9C%AC%E5%9C%B0%E8%BF%90%E8%A1%8C-%E6%97%A0%E9%81%A5%E6%B5%8B-4A5568?style=flat-square)](#隐私)
 [![中文 / English](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%20%2F%20English-4A5568?style=flat-square)](README.md)
 [![CI](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml/badge.svg)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/NezhaCyber/NezhaCyberDevToolKit?style=flat-square&color=2F855A)](https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases)
+[![文档](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-HTML%20%2B%20%E6%88%AA%E5%9B%BE-0A84FF?style=flat-square)](docs/index.html)
 
-<sub>[English](README.md) · 简体中文</sub>
+<sub>[English](README.md) · 简体中文 · [文档站](docs/index.html)</sub>
 
 </div>
 
@@ -28,7 +38,7 @@
 
 ## 功能
 
-- **菜单栏汇总**：状态栏显示可回收总量，点击后在图标下方打开紧凑面板。
+- **菜单栏汇总**：自绘 18 pt **N** 模板图标、等宽字体可回收总量、随扫描推进的确定性进度环、本地化提示与辅助功能标签；左键打开面板，右键菜单显示当前总量、项数与扫描时间。
 - **逐项清理**：每个缓存或产物一行，显示安全缓存、需重新构建、谨慎操作三档分级。
 - **原生交互**：AppKit 状态栏与 `NSPopover`、SwiftUI 内容、系统强调色、自动明暗模式、支持“减弱动态效果”、原生确认控件和数字动画。
 - **实时系统看板**：面板顶部显示 CPU、内存、存储的已用量/总量、百分比、迷你历史曲线与精确数值提示。
@@ -40,12 +50,53 @@
 - **Flutter APK 清理**：聚合工作区内 `build/` 目录下的 `.apk`，支持展开文件列表与一键清理。
 - **更广的语言覆盖**：Python（pip、uv、Poetry、Conda）、Rust（Cargo、rustup）、Java（Maven、Ivy、JetBrains）、.NET（NuGet）、C/C++（ccache、sccache），以及 Flutter、Xcode、Android、Node.js、Go、Ruby 与 PHP。
 - **AI/ML 缓存**：Hugging Face hub/datasets、PyTorch、Keras、Ollama、LM Studio、Whisper、MLX，以及 Cursor/Windsurf 缓存。模型凭据和访问令牌不在任何清理目标内。
+- **AI 工具状态**：检测 Claude Code、OpenCode、Antigravity CLI、Qwen Code、Gemini CLI、Codex CLI、GitHub Copilot CLI、Aider、Cursor Agent、Doubao、WorkBuddy 与 DeepSeek Harness；AI 工具窗口显示安装/运行状态、当前进程内存与缓存总量，并可逐个缓存目录清理。技能、MCP 服务、插件、会话与配置永远不会成为清理目标。
 - **管理员系统缓存**：内置固定共享缓存白名单；仅在 macOS 管理员认证后清理，且始终永久删除，不使用废纸篓。
 - **进程感知**：清理前检测 Xcode、Android Studio、Gradle、Docker、Flutter 与 AI 运行时进程。
 - **默认移入废纸篓**：只有主动选择后才执行永久删除。
 - **审计日志**：成功、拒绝和失败操作都会写入本地轮转日志。
 - **中英双语**：跟随系统语言，或在设置中手动切换。
 - **本地优先**：无账号、无遥测、无网络请求、无第三方依赖。
+
+## 菜单栏
+
+<div align="center">
+<img src="docs/assets/screenshots/status-item-zh.png" width="208" alt="NezhaCyberDevToolKit 状态栏图标">
+<img src="docs/assets/screenshots/menu-bar-zh.png" width="100%" alt="macOS 菜单栏中的 NezhaCyberDevToolKit">
+</div>
+
+状态栏是应用一天中使用时间最长的界面，因此它被当作独立视图设计，而不是
+“一个 SF Symbol 加一个数字”。
+
+| 状态 | 图标 | 文本 | 提示 |
+|------|------|------|------|
+| 空闲 | 18 pt **N** 字形，2× 模板图 | 由 `show_size_in_menu_bar` 决定的可回收量，例如 `30.8 GB` | 汇总、精确分配字节、项数与上次扫描时间 |
+| 扫描中 | 确定性进度环，随扫描器完成更新 | 上一次总量；首次扫描时显示 `…` | `正在扫描 6 / 15 个扫描器`、发现项数 |
+| 无结果 | **N** 字形 | `0 B` | 未发现缓存项目 |
+| 仅图标 | **N** 字形 | 隐藏 | 相同提示与辅助功能标签 |
+
+右键菜单顶部重复当前总量与扫描时间，随后是重新扫描、系统活动、设置、打开完整
+窗口与退出。字形、标题、提示和辅助功能文案均已本地化；模板图自动适配明暗菜单栏
+和选中状态。
+
+## AI 工具
+
+<div align="center">
+<img src="docs/assets/screenshots/agents-zh.png" width="560" alt="AI 工具窗口">
+</div>
+
+AI 工具窗口是 Mac 上 AI 编码工具的实时状态板：检测 Claude Code、OpenCode、
+Antigravity CLI、Qwen Code、Gemini CLI、Codex CLI、GitHub Copilot CLI、Aider、
+Cursor Agent、Doubao、WorkBuddy 与 DeepSeek Harness，显示安装/运行状态、匹配进程
+与辅助进程的当前 RSS 内存，以及各缓存目录的实际占用。
+
+- 每个缓存目录都有独立的**清理缓存**按钮与确认；面板中的 **AI 工具** 筛选也会列出
+  相同的缓存条目。
+- 窗口打开时每五秒刷新一次进程快照。
+- 只登记明确的缓存目录。技能、MCP 服务定义、插件、会话、会话历史、附件与配置永远
+  不会成为清理目标。
+- 路径守卫还会拒绝包含 `skills`、`mcp`、`plugins` 或 `extensions` 的路径，并保护
+  Claude projects、Gemini config 以及 DeepSeek Harness 的 profiles/sessions/attachments。
 
 ## 支持的工具链
 
@@ -62,6 +113,7 @@
 | **.NET** | NuGet 全局包与 HTTP 缓存 | — |
 | **C / C++** | ccache、sccache | — |
 | **AI / ML** | Hugging Face hub/datasets、PyTorch、Keras、Ollama 模型、LM Studio、Whisper、MLX、Cursor/Windsurf 缓存 | — |
+| **AI 工具** | Claude Code、OpenCode、Antigravity CLI、Qwen、Gemini、Codex、Copilot、Aider、Cursor Agent、Doubao、WorkBuddy、DeepSeek Harness —— 状态、进程内存与缓存目录 | — |
 | **System** | `/Library` 下固定共享缓存白名单（需要管理员认证） | — |
 | **Docker** | `Docker.raw`、Colima/Lima/Rancher Desktop 虚拟机磁盘（仅展示）、build cache、悬空/未使用镜像、已停止容器；卷仅展示 | — |
 | **Ruby** | gem home、Bundler 缓存、Homebrew 下载缓存 | `vendor/bundle/` |
@@ -85,16 +137,27 @@ APK 卡片汇总工作区 `build/` 目录下所有 `*.apk`，显示 APK 数量�
 ## 界面
 
 <div align="center">
-<img src="docs/popover.png" width="440" alt="NezhaCyberDevToolKit 面板">
-<img src="docs/system-activity.png" width="520" alt="NezhaCyberDevToolKit 系统活动">
+<img src="docs/assets/screenshots/popover-zh.png" width="430" alt="面板，中文">
+<img src="docs/assets/screenshots/system-activity-zh.png" width="560" alt="系统活动，中文">
 </div>
 
+<div align="center">
+<img src="docs/assets/screenshots/settings-zh.png" width="430" alt="设置，中文">
+<img src="docs/assets/screenshots/popover-en.png" width="430" alt="Popover, English">
+</div>
+
+以上截图来自实际运行的应用，而非设计稿。状态栏、面板、系统活动与设置窗口由
+`scripts/screenshots.sh` 在 2× 分辨率下拍摄，并置于中性背景前；应用内置小型、
+确定性的 `--screenshot session` 截图入口，UI 变更后可重新生成文档截图。英文版本
+与中文文件并列存放在 `docs/assets/screenshots/`。
+
 - 440 × 620 pt 面板，使用原生 `NSPopover` 呈现。
-- 状态栏使用 SF Symbol，旁边显示可回收总量。
-- 系统材质、语义化文本颜色和 macOS 强调色；产品界面不出现自定义品牌主色。
+- 自绘 `N` 字形状态栏图标，旁边以等宽数字显示可回收总量。
+- 设置、系统活动与概览窗口使用原生标题栏；面板保留系统玻璃效果并叠加轻微自适应着色，深浅桌面下都保持可读。
+- 语义化文本颜色和 macOS 强调色；产品界面不出现自定义品牌主色。
 - 数字变化、列表插入/移除、APK 列表展开和内联确认均带过渡动画。
 - 设置窗口包含工作区、排除目录、删除方式、进程保护、语言与审计入口。
-- 品牌和产品归属只出现在**关于**页面以及仓库的 Credits 中。
+- 品牌和产品归属只出现在**关于**页面与本仓库的 Credits；日常使用中唯一的品牌元素是菜单栏图标。
 
 ## 架构
 
@@ -122,7 +185,9 @@ Sources/NezhaCyberDevToolKit/
 ├── App/
 │   ├── AppDelegate.swift          状态栏、窗口、激活策略
 │   ├── AppModel.swift             状态、扫描、清理与设置绑定
-│   └── MenuBarController.swift    NSStatusItem、弹窗、右键菜单
+│   ├── MenuBarController.swift    NSStatusItem、弹窗、右键菜单
+│   ├── StatusBar.swift            菜单栏展示与模板图标
+│   └── ScreenshotMode.swift       文档截图入口与背景窗口
 ├── Models/Models.swift            工具链、安全等级、目标与回执
 ├── Core/
 │   ├── AppPaths.swift             配置与状态目录
@@ -134,12 +199,26 @@ Sources/NezhaCyberDevToolKit/
 │   ├── BlockSizer.swift           按块统计的目录遍历
 │   ├── ScanSupport.swift          扫描上下文、工具链路径、目标构建
 │   ├── ProjectScanner.swift       工作区工程发现与 APK 查找
+│   ├── AgentCatalog.swift         AI 工具检测、缓存与内存采样
 │   └── Providers/                 Flutter、Android、Xcode、Node、Go、Docker、Ruby/PHP
 ├── Cleaner/
 │   ├── PathGuard.swift            规范化白名单、黑名单、符号链接与 .git 规则
 │   ├── CleanEngine.swift          废纸篓/永久删除、Docker prune、APK 清理
 │   └── AuditLog.swift             可轮转的 TSV 审计日志
-└── UI/                            面板、APK 卡片、列表行、设置、主题
+└── UI/                            面板、AI 工具、APK 卡片、列表行、设置、主题
+
+scripts/
+├── build-app.sh                   生成 release .app 与 ad-hoc 签名
+├── package-release.sh             生成本地 DMG + PKG + 校验与安装说明
+├── generate-icons.sh              SVG 品牌母版 -> PNG 与 AppIcon.icns
+├── generate_xcodeproj.rb          重新生成 Xcode 工程
+├── screenshots.sh                 生成中英双语文档截图
+└── watch-actions.sh               轮询最近的 GitHub Actions 运行
+
+docs/
+├── index.html                     中英双语文档站
+├── ARCHITECTURE.md                运行时与删除不变量
+└── assets/                        品牌母版、截图与样式
 ```
 
 Xcode 工程、App 产品、仓库与 Swift package 统一使用名称 `NezhaCyberDevToolKit`。
@@ -159,9 +238,9 @@ swift build --build-tests
 swift test
 ```
 
-测试覆盖实际占用统计、符号链接与硬链接、路径守卫（含管理员白名单）、TOML 配置、清理回执与审计轮转、APK 发现、AI/语言缓存发现、Docker 大小解析、管理员授权取消以及带超时的子进程执行。`.github/workflows/ci.yml` 会在 macOS runner 上执行 SwiftPM 构建、测试和未签名的 Xcode Debug 构建。
+测试覆盖实际占用统计、符号链接与硬链接、路径守卫（含管理员白名单）、TOML 配置、清理回执与审计轮转、APK 发现、AI/语言缓存发现、Docker 大小解析、管理员授权取消以及带超时的子进程执行。`StatusBarTests` 覆盖菜单栏各状态、本地化、辅助功能文案、进度边界与截图请求解析；`AgentTests` 覆盖 AI 工具目录、缓存候选、技能/MCP 保护与状态合并。`.github/workflows/ci.yml` 会在 macOS runner 上执行 SwiftPM 构建、测试和未签名的 Xcode Debug 构建。
 
-界面行为通过真实扫描人工验证；当前没有自动化 UI 测试。悬浮面板依赖窗口服务器、系统材质和辅助功能设置。
+界面行为通过真实扫描人工验证，并可用截图脚本复核；当前没有自动化 UI 测试。悬浮面板依赖窗口服务器、系统材质和辅助功能设置。
 
 ## 安全模型
 
@@ -179,6 +258,51 @@ swift test
 Docker 操作仅限 `docker builder prune -f`、`docker image prune -f`、`docker image prune -a -f`（未使用镜像）与 `docker container prune -f`（已停止容器）。卷、运行中的容器和正在使用的镜像不会被触碰；卷、虚拟机磁盘与 `Docker.raw` 仅展示。NezhaCyberDevToolKit 也会识别 Colima、Lima 与 Rancher Desktop 虚拟机磁盘，即使当前 context 不是 Docker Desktop 也能看到运行时占用。Docker 服务不可用时，面板会显示守护进程状态。
 
 > NezhaCyberDevToolKit 有意**不启用沙盒**：读取 `~/Library`、`~/.gradle`、SDK 与任意工作区需要广泛文件权限。本地构建使用 ad-hoc 签名。若要上架 Mac App Store，需要改用安全作用域书签和不同的存储层。
+
+## 安装发行版
+
+发行页提供 ad-hoc 签名、同时支持 Apple silicon 与 Intel 的通用 macOS 应用，
+包含拖拽安装 **DMG**、**PKG** 安装包、`SHA256SUMS.txt` 与中英 `INSTALL.md`。
+从 [GitHub Releases](https://github.com/NezhaCyber/NezhaCyberDevToolKit/releases)
+下载最新发行版：
+
+```bash
+cd ~/Downloads
+shasum -a 256 --check SHA256SUMS.txt
+open NezhaCyberDevToolKit-1.1.0.dmg
+# 或：open NezhaCyberDevToolKit-1.1.0.pkg
+```
+
+DMG 安装：把应用拖入应用程序，首次启动右键 → **打开**。PKG：右键
+`NezhaCyberDevToolKit-1.1.0.pkg` → **打开**；用户确认安装后，postinstall 会清除
+隔离属性。
+
+应用没有 Dock 图标，请在菜单栏寻找 **N** 图标与可回收总量。由于发行版使用
+ad-hoc 签名（没有 Apple Developer ID），从网络下载的包需要移除隔离属性。
+
+### 本地 DMG / PKG（无需 Apple 账号）
+
+需要把应用交给没有 Apple Developer 账号的用户时，可生成本地发行目录，包含
+拖拽安装 DMG、PKG 安装包、校验文件与中英安装说明：
+
+```bash
+./scripts/package-release.sh
+```
+
+产物位于 `dist/release/`：
+
+```
+NezhaCyberDevToolKit-1.1.0.dmg
+NezhaCyberDevToolKit-1.1.0.pkg
+SHA256SUMS.txt
+INSTALL.md
+```
+
+应用为通用二进制并使用 ad-hoc 签名；DMG 与 PKG 没有 Developer ID 签名或公证。
+下载后首次启动时 macOS 会要求确认：右键点击应用 → **打开**，或执行
+`xattr -dr com.apple.quarantine /Applications/NezhaCyberDevToolKit.app`。
+PKG 的 postinstall 会在用户确认安装后移除隔离属性。本地直接构建的
+`dist/NezhaCyberDevToolKit.app` 没有隔离属性，可直接打开。
 
 ## 构建与运行
 
@@ -297,14 +421,54 @@ monitor_interval = "realtime"   # realtime | fiveMinutes | fifteenMinutes | thir
 - 未启用沙盒；上架 Mac App Store 需要安全作用域书签。
 - 路径校验与实际删除不是原子操作，并发本地进程存在竞态，详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
+## 持续集成与发布
+
+两个 workflow 让仓库的 Actions 用量保持克制，也让产物来源清晰。
+
+**`ci.yml`** 在推送到 `main` 与 Pull Request 时运行，使用 concurrency 取消
+过期运行，并通过 `paths-ignore` 跳过纯文档变更。它在同一个 macOS runner、同一
+个 job 中执行 SwiftPM 构建与测试以及未签名的 Xcode Debug 构建。
+
+**`release.yml`** 是唯一会发布的 workflow：仅在 `v*` tag（或手动触发）运行，
+先校验 tag 与 `MARKETING_VERSION` 一致，再用 `scripts/package-release.sh` 构建
+通用应用、带品牌布局的拖拽 DMG 与 PKG 安装包。workflow 会挂载并校验 DMG、
+校验 PKG 载荷与 postinstall、检查 `arm64`/`x86_64` 架构与 SHA-256，最后通过内置
+`GITHUB_TOKEN` 调用 `gh release create`，发布 DMG、PKG、`SHA256SUMS.txt` 与
+`INSTALL.md`。整个过程不使用第三方发布 action，普通推送也不会触发发布任务。
+
+`scripts/watch-actions.sh --once` 会打印最近运行并在失败时返回非零；去掉
+`--once` 可循环轮询。它需要已认证的 `gh`（`gh auth login`），是在终端里盯发布
+状态、无需一直开着 Actions 页面的最快方式。
+
+```bash
+git tag -a v1.1.0 -m "NezhaCyberDevToolKit 1.1.0"
+git push origin v1.1.0
+```
+
+发布 job 具有幂等性：tag 已存在 Release 时直接跳过，避免重复构建、重复上传
+资产或浪费 Actions 分钟数。
+
 ## 状态
 
-当前实现覆盖菜单栏应用、十五类工具链/缓存扫描（包含 AI/ML 与管理员系统缓存）、APK 清理、受控删除、废纸篓/永久删除、审计轮转、进程提示、中英双语、自动外观、过渡动画与“减弱动态效果”支持。测试套件包含 41 个 XCTest 用例，Xcode 工程无第三方依赖。
+当前实现覆盖菜单栏应用、自绘状态栏展示（字标、确定性扫描进度环、本地化提示与
+右键汇总）、十六个扫描器（十五类工具链 + AI 工具状态与缓存）、APK 清理、受控删除、
+废纸篓/永久删除、审计轮转、进程提示、中英双语、自动外观、过渡动画与“减弱动态
+效果”支持。AI 工具窗口会报告已安装/运行中的 AI 编码工具、进程内存与缓存目录，同时
+保护技能、MCP 服务、插件、会话与配置。测试套件包含 55 个 XCTest 用例，Xcode 工程
+无第三方依赖。
+文档截图由应用自身生成，存放在 `docs/assets/screenshots`。
 
 ## 致谢
 
-由 **NezhaCyber** 开发。产品品牌仅出现在“关于”页面和本致谢中。
+由 **哪吒网络安全 (NezhaCyber)** 开发。产品品牌仅出现在“关于”页面、上文所述的菜单栏图标
+以及本致谢中。
+
+`docs/assets/brand/` 中的品牌资产以矢量母版为准：`app-icon.svg`、`mark.svg`、
+`wordmark-light.svg`、`wordmark-dark.svg`、`social-preview.svg` 与
+`dmg-background.svg`。
+`scripts/generate-icons.sh` 使用 `rsvg-convert` 与 `iconutil` 从母版生成各尺寸
+PNG 与 `Resources/AppIcon.icns`；生成结果已提交，构建时无需额外工具。
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 NezhaCyber。
+[MIT](LICENSE) © 2027 哪吒网络安全 (NezhaCyber)。

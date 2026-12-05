@@ -51,7 +51,11 @@ struct PopoverRootView: View {
         }
         .frame(width: expanded ? nil : 440, height: expanded ? nil : 620)
         .frame(maxWidth: expanded ? .infinity : nil, maxHeight: expanded ? .infinity : nil)
-        .background(PopoverBackdrop())
+        .background(
+            expanded
+                ? Color(nsColor: .windowBackgroundColor)
+                : Color(nsColor: .windowBackgroundColor).opacity(0.58)
+        )
         .animation(reduceMotion ? nil : Motion.spring, value: model.toast?.id)
     }
 

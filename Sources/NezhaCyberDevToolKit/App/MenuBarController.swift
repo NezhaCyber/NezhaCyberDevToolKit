@@ -18,12 +18,13 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
     func install() {
         guard let button = statusItem.button else { return }
-        button.image = StatusIcon.make()
+        button.image = StatusBarGlyph.idle()
         button.imagePosition = .imageLeading
+        button.imageHugsTitle = true
         button.target = self
         button.action = #selector(handleStatusClick)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        button.font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        button.font = NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .medium)
         button.toolTip = "Cache manager"
 
         let hosting = NSHostingController(rootView: PopoverRootView(model: model))
@@ -34,13 +35,25 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         popover.animates = true
         popover.delegate = self
 
+        observeModel()
+        applyStatusItem(presentation())
+    }
+
+    /// Keeps the status item in sync with scanning, configuration and results.
+    private func observeModel() {
         model.$menuBarTitle
-            .combineLatest(model.$config)
+            .combineLatest(model.$config, model.$scanning, model.$scanProgress)
             .receive(on: RunLoop.main)
-            .sink { [weak self] title, config in
-                Task { @MainActor [weak self] in
-                    self?.applyTitle(title, showSize: config.showSizeInMenuBar)
-                }
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in self?.refreshStatusItem() }
+            }
+            .store(in: &cancellables)
+
+        model.$targets
+            .combineLatest(model.$lastScanAt)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in self?.refreshStatusItem() }
             }
             .store(in: &cancellables)
 
@@ -56,13 +69,64 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
                 }
             }
             .store(in: &cancellables)
+    }
 
-        applyTitle(model.menuBarTitle, showSize: model.config.showSizeInMenuBar)
+    private func refreshStatusItem() {
+        applyStatusItem(presentation())
+    }
+
+    private func presentation() -> StatusBarPresentation {
+        StatusBarPresentation.make(
+            showSize: model.config.showSizeInMenuBar,
+            totalReclaimable: model.totalReclaimable,
+            itemCount: model.cleanableCount,
+            lastScanText: model.scanAgeText,
+            scanning: model.scanning,
+            scanProgress: model.scanProgress,
+            language: model.language
+        )
+    }
+
+    private func applyStatusItem(_ presentation: StatusBarPresentation) {
+        guard let button = statusItem.button else { return }
+        button.image = presentation.isScanning
+            ? StatusBarGlyph.scanning(progress: presentation.progress)
+            : StatusBarGlyph.idle()
+        button.title = presentation.title.isEmpty ? "" : "  \(presentation.title)"
+        button.toolTip = presentation.tooltip
+        button.setAccessibilityLabel(presentation.accessibilityLabel)
     }
 
     func closePopover() {
         guard popover.isShown else { return }
         popover.performClose(nil)
+    }
+
+    /// Presentation hook used by the documentation screenshot runner.
+    func showPopover() {
+        guard !popover.isShown, let button = statusItem.button else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        DispatchQueue.main.async {
+            self.popover.contentViewController?.view.window?.makeFirstResponder(nil)
+        }
+    }
+
+    func pinPopoverForPresentation() {
+        popover.behavior = .applicationDefined
+    }
+
+    func restorePopoverBehavior() {
+        popover.behavior = model.config.pinPopover ? .applicationDefined : .transient
+    }
+
+    var statusItemScreenRect: NSRect? {
+        guard let button = statusItem.button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
+    var popoverScreenFrame: NSRect? {
+        popover.contentViewController?.view.window?.frame
     }
 
     func popoverWillShow(_ notification: Notification) {
@@ -71,14 +135,6 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
     func popoverDidClose(_ notification: Notification) {
         model.endMonitoring()
-    }
-
-    private func applyTitle(_ title: String, showSize: Bool) {
-        guard let button = statusItem.button else { return }
-        button.title = showSize ? " \(title)" : ""
-        let detail = model.totalDetail
-        button.toolTip = "Cache manager — \(title) \(model.t(.totalReclaimable)) · \(ByteFormat.exact(model.totalReclaimable))"
-        button.setAccessibilityLabel("Cache manager \(title). \(detail)")
     }
 
     @objc private func handleStatusClick() {
@@ -95,20 +151,39 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             return
         }
         model.rescanIfNeeded()
-        NSApp.activate(ignoringOtherApps: true)
-        guard let button = statusItem.button else { return }
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        DispatchQueue.main.async {
-            self.popover.contentViewController?.view.window?.makeFirstResponder(nil)
-        }
+        showPopover()
     }
 
     private func showMenu() {
         let menu = NSMenu()
+        let presentation = presentation()
+
+        let header = NSMenuItem(title: presentation.menuHeader, action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        let icon = StatusBarGlyph.idle()
+        icon.size = NSSize(width: 16, height: 16)
+        header.image = icon
+        menu.addItem(header)
+
+        let detail = NSMenuItem(title: presentation.menuDetail, action: nil, keyEquivalent: "")
+        detail.isEnabled = false
+        detail.attributedTitle = NSAttributedString(
+            string: presentation.menuDetail,
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 11),
+                .foregroundColor: NSColor.secondaryLabelColor
+            ]
+        )
+        menu.addItem(detail)
+        menu.addItem(.separator())
 
         let rescan = NSMenuItem(title: model.t(.rescan), action: #selector(triggerRescan), keyEquivalent: "r")
         rescan.target = self
         menu.addItem(rescan)
+
+        let agents = NSMenuItem(title: model.t(.aiTools), action: #selector(triggerAgents), keyEquivalent: "")
+        agents.target = self
+        menu.addItem(agents)
 
         let activity = NSMenuItem(title: model.t(.systemActivity), action: #selector(triggerActivity), keyEquivalent: "")
         activity.target = self
@@ -141,6 +216,11 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         model.rescan()
     }
 
+    @objc private func triggerAgents() {
+        closePopover()
+        model.openAgents()
+    }
+
     @objc private func triggerActivity() {
         closePopover()
         model.openActivity()
@@ -158,15 +238,5 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
     @objc private func triggerQuit() {
         NSApp.terminate(nil)
-    }
-}
-
-enum StatusIcon {
-    static func make() -> NSImage? {
-        let configuration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        guard let image = NSImage(systemSymbolName: "internaldrive", accessibilityDescription: "Cache manager")?
-            .withSymbolConfiguration(configuration) else { return nil }
-        image.isTemplate = true
-        return image
     }
 }

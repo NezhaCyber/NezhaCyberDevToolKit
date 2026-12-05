@@ -17,6 +17,7 @@ extension Ecosystem {
         case .php: return "PHP"
         case .docker: return "Docker"
         case .ai: return "AI / ML"
+        case .agent: return "AI Tools"
         case .system: return "System"
         }
     }

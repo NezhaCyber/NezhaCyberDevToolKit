@@ -41,6 +41,7 @@ enum Palette {
         case .ruby: return Color(nsColor: .systemPink)
         case .php: return Color(nsColor: .systemPurple)
         case .ai: return Color(nsColor: .systemPink)
+        case .agent: return Color(nsColor: .systemIndigo)
         case .system: return Color(nsColor: .systemGray)
         }
     }
@@ -85,32 +86,6 @@ struct AnimatedBytesText: View, Animatable {
             .font(font.monospacedDigit())
             .foregroundColor(color)
             .lineLimit(1)
-    }
-}
-
-struct VisualEffectBackground: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .popover
-    var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
-
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = material
-        view.blendingMode = blendingMode
-        view.state = .active
-        view.isEmphasized = true
-        return view
-    }
-
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {
-        view.material = material
-        view.blendingMode = blendingMode
-    }
-}
-
-struct PopoverBackdrop: View {
-    var body: some View {
-        VisualEffectBackground()
-            .ignoresSafeArea()
     }
 }
 

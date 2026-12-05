@@ -8,14 +8,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindowController?
     private var expandedWindow: NSWindowController?
     private var activityWindow: NSWindowController?
+    private var agentsWindow: NSWindowController?
     private var settingsObserver: WindowCloseObserver?
     private var expandedObserver: WindowCloseObserver?
     private var activityObserver: WindowCloseObserver?
+    private var agentsObserver: WindowCloseObserver?
+    private var screenshotSession: ScreenshotSession?
+    private var snapshotBackdrop: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
+        let screenshotRequest = ScreenshotRequest.current()
         let model = AppModel()
+        if let language = screenshotRequest?.language {
+            model.languageOverride = language
+        }
         let menuBar = MenuBarController(model: model)
         self.model = model
         self.menuBar = menuBar
@@ -23,10 +31,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.openSettingsAction = { [weak self] in self?.showSettings() }
         model.openExpandedAction = { [weak self] in self?.showExpanded() }
         model.openActivityAction = { [weak self] in self?.showActivity() }
+        model.openAgentsAction = { [weak self] in self?.showAgents() }
 
         installMainMenu()
         menuBar.install()
         model.startProcessMonitoring()
+
+        if let screenshotRequest {
+            model.rescan()
+            startScreenshotSession(screenshotRequest)
+            return
+        }
+
         model.rescan()
     }
 
@@ -151,9 +167,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let hosting = NSHostingController(rootView: view)
         let window = makeWindow(
             title: model!.t(.systemActivity),
-            size: NSSize(width: 780, height: 680),
+            size: NSSize(width: 780, height: 560),
             content: hosting,
-            minSize: NSSize(width: 680, height: 560)
+            minSize: NSSize(width: 680, height: 460)
         )
 
         let observer = WindowCloseObserver { [weak self] in
@@ -176,6 +192,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.async { window.makeFirstResponder(nil) }
     }
 
+    private func showAgents() {
+        menuBar?.closePopover()
+        if let window = agentsWindow?.window {
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            model?.refreshAgents()
+            return
+        }
+
+        let view = AgentToolsView(model: model!)
+        let hosting = NSHostingController(rootView: view)
+        let window = makeWindow(
+            title: model!.t(.aiTools),
+            size: NSSize(width: 860, height: 760),
+            content: hosting,
+            minSize: NSSize(width: 720, height: 560)
+        )
+
+        let observer = WindowCloseObserver { [weak self] in
+            self?.agentsWindow = nil
+            self?.agentsObserver = nil
+            self?.restoreActivationPolicy()
+        }
+        window.delegate = observer
+        agentsObserver = observer
+
+        let controller = NSWindowController(window: window)
+        agentsWindow = controller
+
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        model?.refreshAgents()
+        controller.showWindow(nil)
+        window.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { window.makeFirstResponder(nil) }
+    }
+
     private func makeWindow(
         title: String,
         size: NSSize,
@@ -184,14 +238,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     ) -> NSWindow {
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
         window.title = title
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.isMovableByWindowBackground = true
+        window.titleVisibility = .visible
+        window.titlebarAppearsTransparent = false
+        window.isMovableByWindowBackground = false
         window.isReleasedWhenClosed = false
         window.minSize = minSize
         window.contentViewController = content
@@ -200,8 +254,89 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return window
     }
 
+    // MARK: - Documentation screenshots
+
+    private func startScreenshotSession(_ request: ScreenshotRequest) {
+        guard let model, let menuBar else { return }
+        let session = ScreenshotSession(
+            request: request,
+            model: model,
+            menuBar: menuBar,
+            present: { [weak self] mode in self?.presentScreenshot(mode) },
+            windowFrame: { [weak self] mode in self?.screenshotWindowFrame(mode) },
+            close: { [weak self] in self?.closeScreenshotWindows() }
+        )
+        screenshotSession = session
+        session.start()
+    }
+
+    private func presentScreenshot(_ mode: ScreenshotMode) {
+        switch mode {
+        case .statusBar:
+            snapshotBackdrop?.orderOut(nil)
+            menuBar?.pinPopoverForPresentation()
+        case .popover:
+            ensureSnapshotBackdrop()
+            menuBar?.pinPopoverForPresentation()
+            menuBar?.showPopover()
+        case .agents:
+            ensureSnapshotBackdrop()
+            showAgents()
+            floatScreenshotWindow(agentsWindow?.window)
+        case .activity:
+            ensureSnapshotBackdrop()
+            showActivity()
+            floatScreenshotWindow(activityWindow?.window)
+        case .settings:
+            ensureSnapshotBackdrop()
+            showSettings()
+            floatScreenshotWindow(settingsWindow?.window)
+        case .expanded:
+            ensureSnapshotBackdrop()
+            showExpanded()
+            floatScreenshotWindow(expandedWindow?.window)
+        case .session:
+            break
+        }
+    }
+
+    private func ensureSnapshotBackdrop() {
+        guard snapshotBackdrop == nil, let screen = NSScreen.screens.first else { return }
+        let window = ScreenshotBackdropWindow(screen: screen)
+        snapshotBackdrop = window
+        window.orderFrontRegardless()
+    }
+
+    private func floatScreenshotWindow(_ window: NSWindow?) {
+        guard let window else { return }
+        // One level above the screenshot backdrop, and join the active Space so
+        // a standard titlebar window is never caught behind the backdrop.
+        window.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        window.collectionBehavior.insert(.canJoinAllSpaces)
+        window.orderFrontRegardless()
+    }
+
+    private func screenshotWindowFrame(_ mode: ScreenshotMode) -> NSRect? {
+        switch mode {
+        case .popover: return menuBar?.popoverScreenFrame
+        case .agents: return agentsWindow?.window?.frame
+        case .activity: return activityWindow?.window?.frame
+        case .settings: return settingsWindow?.window?.frame
+        case .expanded: return expandedWindow?.window?.frame
+        case .statusBar, .session: return nil
+        }
+    }
+
+    private func closeScreenshotWindows() {
+        menuBar?.closePopover()
+        settingsWindow?.close()
+        agentsWindow?.close()
+        activityWindow?.close()
+        expandedWindow?.close()
+    }
+
     private func restoreActivationPolicy() {
-        if settingsWindow == nil && expandedWindow == nil && activityWindow == nil {
+        if settingsWindow == nil && expandedWindow == nil && activityWindow == nil && agentsWindow == nil {
             NSApp.setActivationPolicy(.accessory)
         }
     }

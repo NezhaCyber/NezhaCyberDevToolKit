@@ -43,7 +43,7 @@ enum TextKey: String, CaseIterable, Sendable {
     case itemsLabel, apksLabel
     case rescan, scanning, settings, pin, unpin, expand, quit
     case searchPlaceholder, clear
-    case filterAll, filterMobile, filterXcode, filterAndroid, filterLanguages, filterAI, filterInfrastructure
+    case filterAll, filterMobile, filterXcode, filterAndroid, filterLanguages, filterAI, filterAgents, filterInfrastructure
     case safeCache, rebuildRequired, caution
     case apkTitle, apkSubtitle, viewList, hideList, sweepAll, sweepConfirmTitle, sweepConfirmBody
     case cancel, confirmSweep, apkSwept, apkSweepPartial, fileCount, lastModified
@@ -61,6 +61,8 @@ enum TextKey: String, CaseIterable, Sendable {
     case autoCleanSafe, autoCleanSafeHint, strictGuard, strictGuardHint
     case language, langSystem, langEnglish, langChinese, appearanceHint
     case rescanOnOpen, rescanOnOpenHint, showSizeInMenuBar
+    case statusBarSummary, statusBarTooltip, statusBarScanningTooltip, statusBarAccessibility
+    case statusBarMenuHeader, statusBarMenuDetail, statusBarScanDetail, statusBarEmpty
     case auditLog, auditLogHint, openLog, openConfigFolder, resetDefaults
     case localOnlyShort, auditShort, noWorkspaceRoots, noExclusions
     case about, version, localOnly, safetyNote, protectedNote
@@ -74,6 +76,10 @@ enum TextKey: String, CaseIterable, Sendable {
     case topCPU, topMemory, browsers, noBrowsers, notRunning, processCount
     case topConsumer, noActivity, updatedAt, activityHint
     case monitorInterval, monitorIntervalHint, intervalRealtime, interval5m, interval15m, interval30m, interval50m, interval1h
+    case aiTools, aiToolsHint, agentRunning, agentInstalled, agentCachesOnly, agentNotInstalled
+    case agentMemory, agentCache, agentProcesses, agentNoCaches, agentCleanCaches, agentRefresh
+    case agentDetectedCount, agentNotDetected, agentSkillsSafe, agentRunningWarning, agentNoExecutable
+    case agentCacheNote, agentIdle, agentDetected, agentCacheCount
 }
 
 enum L10n {
@@ -86,7 +92,7 @@ enum L10n {
         .appName: ("NezhaCyberDevToolKit", "NezhaCyberDevToolKit"),
         .tagline: ("Developer cache manager for macOS.", "macOS 开发者缓存管理器。"),
         .madeBy: ("Made by NezhaCyber", "由 NezhaCyber 打造"),
-        .totalReclaimable: ("reclaimable · allocated", "可回收（实际占用）"),
+        .totalReclaimable: ("Reclaimable", "可回收（实际占用）"),
         .totalDetail: ("%d cleanable items · %@ allocated on disk. Decimal units. Trash mode releases space only after the Trash is emptied.", "%d 个可清理项 · 实际占用 %@。采用十进制单位。废纸篓模式需清空废纸篓后才会释放空间。"),
         .allocationNote: ("Sizes are allocated disk bytes, decimal units.", "大小按磁盘实际分配字节统计，采用十进制单位。"),
         .scanProgressDetail: ("Scanned %d of %d providers · %d items found", "已扫描 %d / %d 个扫描器 · 发现 %d 项"),
@@ -116,6 +122,7 @@ enum L10n {
         .filterAndroid: ("Android", "Android"),
         .filterLanguages: ("Languages", "语言工具链"),
         .filterAI: ("AI / ML", "AI / ML"),
+        .filterAgents: ("AI Tools", "AI 工具"),
         .filterInfrastructure: ("Infra", "基础设施"),
 
         .safeCache: ("Safe Cache", "安全缓存"),
@@ -194,6 +201,14 @@ enum L10n {
         .rescanOnOpen: ("Rescan when the popover opens", "打开面板时重新扫描"),
         .rescanOnOpenHint: ("Refreshes stale data after five minutes.", "数据超过五分钟时自动刷新。"),
         .showSizeInMenuBar: ("Show reclaimable size in the menu bar", "在菜单栏显示可回收大小"),
+        .statusBarSummary: ("%@ reclaimable · %d items · %@ on disk", "%@ 可回收 · %d 项 · 实际占用 %@"),
+        .statusBarTooltip: ("Cache manager — %@.\nUpdated %@. Click for details.", "缓存管理器 — %@。\n更新于 %@。点击查看详情。"),
+        .statusBarScanningTooltip: ("Scanning %d of %d providers…\n%d items found so far.", "正在扫描 %d / %d 个扫描器…\n已发现 %d 项。"),
+        .statusBarAccessibility: ("Cache manager, %@ reclaimable across %d items. %@.", "缓存管理器，可回收 %@，共 %d 项。%@。"),
+        .statusBarMenuHeader: ("%@ reclaimable", "可回收 %@"),
+        .statusBarMenuDetail: ("%d items · updated %@", "%d 项 · 更新于 %@"),
+        .statusBarScanDetail: ("Scanning %d of %d providers", "正在扫描 %d / %d 个扫描器"),
+        .statusBarEmpty: ("Cache manager — no cache targets found.", "缓存管理器 — 未发现缓存项目。"),
         .auditLog: ("Audit log", "审计日志"),
         .auditLogHint: ("Every cleanup appends time, size and mode to cleanup.log.", "每次清理都会将时间、大小与方式写入 cleanup.log。"),
         .openLog: ("Open Log", "打开日志"),
@@ -253,6 +268,28 @@ enum L10n {
         .interval15m: ("15 minutes", "15 分钟"),
         .interval30m: ("30 minutes", "30 分钟"),
         .interval50m: ("50 minutes", "50 分钟"),
-        .interval1h: ("1 hour", "1 小时")
+        .interval1h: ("1 hour", "1 小时"),
+
+        .aiTools: ("AI Tools", "AI 工具"),
+        .aiToolsHint: ("Memory and cache status for installed AI coding tools. Skills, MCP servers, plugins and sessions are never touched.", "已安装 AI 编码工具的内存与缓存状态；不会删除技能、MCP、插件或会话。"),
+        .agentRunning: ("Running", "运行中"),
+        .agentInstalled: ("Installed", "已安装"),
+        .agentCachesOnly: ("Caches only", "仅发现缓存"),
+        .agentNotInstalled: ("Not installed", "未安装"),
+        .agentMemory: ("Memory", "内存"),
+        .agentCache: ("Cache", "缓存"),
+        .agentProcesses: ("%d processes", "%d 个进程"),
+        .agentNoCaches: ("No cleanable cache", "暂无可清理缓存"),
+        .agentCleanCaches: ("Clean cache", "清理缓存"),
+        .agentRefresh: ("Refresh", "刷新"),
+        .agentDetectedCount: ("%d detected · %d running", "检测到 %d 个 · 运行中 %d 个"),
+        .agentNotDetected: ("Not detected", "未检测到"),
+        .agentSkillsSafe: ("Skills · MCP · plugins · sessions protected", "技能 · MCP · 插件 · 会话受保护"),
+        .agentRunningWarning: ("Running — quit it before cleaning for best results.", "正在运行——建议退出后再清理。"),
+        .agentNoExecutable: ("Caches found, but no CLI or app was detected.", "发现缓存，但未检测到命令行或应用。"),
+        .agentCacheNote: ("Only cache folders are listed. Skills, MCP servers, plugins and sessions are excluded.", "仅列出缓存目录；技能、MCP、插件与会话不在清理范围内。"),
+        .agentIdle: ("Not running", "未运行"),
+        .agentDetected: ("Detected", "已检测"),
+        .agentCacheCount: ("%d folders", "%d 个目录")
     ]
 }
